@@ -1,0 +1,60 @@
+import type { AndroidSymbol } from 'expo-symbols';
+import type { SFSymbol } from 'sf-symbols-typescript';
+
+/**
+ * Concept → platform glyph (MOB-TOK-40/71): SF Symbols on iOS, Material Symbols on Android.
+ * The concept is shared with web; the glyph is native to each platform.
+ */
+export const icons = {
+  desk: { ios: 'tray.full', android: 'inbox' },
+  floor: { ios: 'square.grid.2x2', android: 'dashboard' },
+  home: { ios: 'house', android: 'home' },
+  approvals: { ios: 'checkmark.shield', android: 'verified_user' },
+  conversations: { ios: 'bubble.left.and.bubble.right', android: 'forum' },
+  customers: { ios: 'person.2', android: 'group' },
+  team: { ios: 'person.3', android: 'groups' },
+  alerts: { ios: 'bell', android: 'notifications' },
+  me: { ios: 'person.crop.circle', android: 'account_circle' },
+  billing: { ios: 'creditcard', android: 'credit_card' },
+  search: { ios: 'magnifyingglass', android: 'search' },
+  settings: { ios: 'gearshape', android: 'settings' },
+  voice: { ios: 'phone.fill', android: 'call' },
+  whatsapp: { ios: 'message.fill', android: 'chat' },
+  ai: { ios: 'sparkles', android: 'auto_awesome' },
+  verified: { ios: 'checkmark.seal.fill', android: 'verified' },
+  unverified: { ios: 'questionmark.circle', android: 'help' },
+  warning: { ios: 'exclamationmark.triangle.fill', android: 'warning' },
+  error: { ios: 'xmark.octagon.fill', android: 'error' },
+  info: { ios: 'info.circle', android: 'info' },
+  offline: { ios: 'wifi.slash', android: 'wifi_off' },
+  chevronRight: { ios: 'chevron.right', android: 'chevron_right' },
+  close: { ios: 'xmark', android: 'close' },
+  check: { ios: 'checkmark', android: 'check' },
+  eye: { ios: 'eye', android: 'visibility' },
+  eyeOff: { ios: 'eye.slash', android: 'visibility_off' },
+  lock: { ios: 'lock.fill', android: 'lock' },
+  mic: { ios: 'mic.fill', android: 'mic' },
+  micOff: { ios: 'mic.slash.fill', android: 'mic_off' },
+  speaker: { ios: 'speaker.wave.2.fill', android: 'volume_up' },
+  keypad: { ios: 'circle.grid.3x3.fill', android: 'dialpad' },
+  hold: { ios: 'pause.fill', android: 'pause' },
+  transfer: { ios: 'arrow.triangle.branch', android: 'call_split' },
+  tools: { ios: 'wrench.and.screwdriver', android: 'build' },
+  endCall: { ios: 'phone.down.fill', android: 'call_end' },
+  more: { ios: 'ellipsis', android: 'more_horiz' },
+  trendUp: { ios: 'arrow.up.right', android: 'trending_up' },
+  trendDown: { ios: 'arrow.down.right', android: 'trending_down' },
+  play: { ios: 'play.fill', android: 'play_arrow' },
+  pause: { ios: 'pause.fill', android: 'pause' },
+  filter: { ios: 'line.3.horizontal.decrease.circle', android: 'filter_list' },
+  chat: { ios: 'bubble.left.fill', android: 'chat_bubble' },
+  person: { ios: 'person.fill', android: 'person' },
+  image: { ios: 'photo', android: 'image' },
+  document: { ios: 'doc.text', android: 'description' },
+  camera: { ios: 'camera', android: 'photo_camera' },
+  attach: { ios: 'paperclip', android: 'attach_file' },
+  send: { ios: 'arrow.up.circle.fill', android: 'send' },
+  template: { ios: 'text.badge.checkmark', android: 'article' },
+} as const satisfies Record<string, { ios: SFSymbol; android: AndroidSymbol }>;
+
+export type IconName = keyof typeof icons;

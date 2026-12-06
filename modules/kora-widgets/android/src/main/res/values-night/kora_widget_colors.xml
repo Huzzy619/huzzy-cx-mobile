@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- From tokens/source.css (.dark). -->
+<resources>
+  <color name="kora_widget_bg">#151F25</color>
+  <color name="kora_widget_text">#F1F3F2</color>
+  <color name="kora_widget_muted">#94A19D</color>
+  <color name="kora_widget_critical">#F97066</color>
+  <color name="kora_widget_accent">#F1F3F2</color>
+  <color name="kora_widget_on_accent">#17232B</color>
+</resources>

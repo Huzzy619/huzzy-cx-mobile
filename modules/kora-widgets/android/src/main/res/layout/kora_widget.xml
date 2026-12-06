@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One layout for all three Kora widgets: a label, the number that matters, one line of detail
+     and an optional button. Text sizes follow the user's font scale (sp). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@+id/kora_widget_root"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:background="@drawable/kora_widget_background"
+  android:orientation="vertical"
+  android:padding="14dp">
+
+  <LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <TextView
+      android:id="@+id/kora_widget_title"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_weight="1"
+      android:ellipsize="end"
+      android:maxLines="1"
+      android:textColor="@color/kora_widget_muted"
+      android:textSize="13sp" />
+
+    <TextView
+      android:id="@+id/kora_widget_alert"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:textColor="@color/kora_widget_critical"
+      android:textSize="12sp"
+      android:textStyle="bold"
+      android:visibility="gone" />
+  </LinearLayout>
+
+  <TextView
+    android:id="@+id/kora_widget_value"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="4dp"
+    android:ellipsize="end"
+    android:maxLines="1"
+    android:textColor="@color/kora_widget_text"
+    android:textSize="22sp"
+    android:textStyle="bold" />
+
+  <TextView
+    android:id="@+id/kora_widget_detail"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="2dp"
+    android:ellipsize="end"
+    android:maxLines="2"
+    android:textColor="@color/kora_widget_muted"
+    android:textSize="13sp" />
+
+  <TextView
+    android:id="@+id/kora_widget_action"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="8dp"
+    android:background="@drawable/kora_widget_button"
+    android:minHeight="40dp"
+    android:gravity="center"
+    android:paddingStart="14dp"
+    android:paddingEnd="14dp"
+    android:textColor="@color/kora_widget_on_accent"
+    android:textSize="14sp"
+    android:textStyle="bold"
+    android:visibility="gone" />
+</LinearLayout>

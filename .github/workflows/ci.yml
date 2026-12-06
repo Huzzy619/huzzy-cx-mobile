@@ -1,0 +1,97 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Install codegen toolchain
+        run: npm ci --prefix tools/codegen
+
+      - name: Typecheck, enum and token checks
+        run: npm run typecheck
+
+      - name: Lint and formatting
+        run: npm run lint
+
+      - name: Check-script tests
+        run: npm run test:scripts
+
+      - name: API contract is current
+        run: npm run api:check
+
+      - name: Unit and component tests
+        run: npm test -- --ci
+
+      - name: Expo doctor
+        run: npx expo-doctor
+
+  android-smoke:
+    # Local Android build on the runner (no EAS account needed) + Maestro smoke flow.
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: 17
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Install
+        run: npm ci
+
+      - name: Build debug APK
+        env:
+          APP_ENV: development
+        run: |
+          npx expo prebuild --platform android --no-install
+          cd android && ./gradlew assembleDebug --no-daemon
+
+      - name: Install Maestro
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Run smoke flow on emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          script: |
+            adb install android/app/build/outputs/apk/debug/app-debug.apk
+            npx expo start --dev-client --port 8081 > /tmp/metro.log 2>&1 &
+            sleep 20
+            adb reverse tcp:8081 tcp:8081
+            maestro test e2e/smoke/launch.yaml

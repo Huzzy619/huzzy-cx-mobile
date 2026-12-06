@@ -1,0 +1,19 @@
+# M13 (MOB-SCOPE-10): turning data saver on shows "Data saver on" under every screen's header.
+appId: cx.kora.app.dev
+---
+- runFlow:
+    file: ../flows/sign-in-as.yaml
+    env: { ROLE: agent }
+- tapOn: 'Me'
+- tapOn: 'Settings'
+- tapOn:
+    id: 'pref-data-saver'
+- runFlow: ../flows/go-back.yaml
+- tapOn: 'Conversations'
+- assertVisible:
+    id: 'data-saver-on'
+# Off again so later flows start clean.
+- tapOn: 'Me'
+- tapOn: 'Settings'
+- tapOn:
+    id: 'pref-data-saver'

@@ -1,0 +1,110 @@
+/* Pinned copy of huzzy-cx/src/app/globals.css :root and .dark blocks @ 8429c77. Update with: npm run tokens:sync -- <path-to-globals.css> */
+:root {
+  --bg: #f7f8f7;
+  --bg-surface: #ffffff;
+  --bg-elev: #ffffff;
+  --bg-panel: #ffffff;
+  --text-primary: #17232b;
+  --text-secondary: #273740;
+  --text-muted: #5d6b6e;
+  --border: #e2e4e1;
+  --border-soft: #eceeea;
+  --accent: #f4764a;
+  --accent-light: #ff9a73;
+  /* Semantic roles (visual_tokens.md §2, AA-checked on both themes). */
+  --semantic-verified: #2f7a52;
+  --semantic-verified-bg: #e8f3ec;
+  --semantic-ai: #6d28d9;
+  --semantic-ai-bg: #efe9fd;
+  --semantic-degraded: #9a5b0b;
+  --semantic-degraded-bg: #fbf1e2;
+  --semantic-critical: #b42318;
+  --semantic-critical-bg: #fdecea;
+  --semantic-info: #1d6fa5;
+  --semantic-info-bg: #e7f1f8;
+  --brand-text: #b54318;
+  /* Text on a coral fill: always ink (5.75:1); white on coral is 2.8:1 (TOK-02). */
+  --on-brand: #17232b;
+  --success: var(--semantic-verified);
+  --danger: var(--semantic-critical);
+  --warn: var(--semantic-degraded);
+  --brand-ink: #17232b;
+  --selection: #ffc3ac;
+  --nav-muted: #59686a;
+
+  --ink: var(--text-primary);
+  --ink-soft: var(--text-secondary);
+  --paper: var(--bg);
+  --paper-deep: #eeece5;
+  --white: var(--bg-surface);
+  --line: var(--border);
+  --green: var(--success);
+  --mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Consolas, monospace;
+  --sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --display: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+
+  --background: var(--bg);
+  --foreground: var(--text-primary);
+  --card: var(--bg-elev);
+  --card-foreground: var(--text-primary);
+  --popover: var(--bg-elev);
+  --popover-foreground: var(--text-primary);
+  --primary: #17232b;
+  --primary-foreground: #fafafa;
+  --secondary: #eef1ef;
+  --secondary-foreground: var(--text-primary);
+  --muted: #eef1ef;
+  --muted-foreground: var(--text-muted);
+  --accent-surface: #eef1ef;
+  --accent-surface-foreground: var(--text-primary);
+  --destructive: var(--danger);
+  --radius: 0.65rem;
+}
+
+.dark {
+  --bg: #0d1418;
+  --bg-surface: #151f25;
+  --bg-elev: #1a252d;
+  --bg-panel: #151f25;
+  --text-primary: #f1f3f2;
+  --text-secondary: #cbd3d0;
+  --text-muted: #94a19d;
+  --border: #2a3a42;
+  --border-soft: #243138;
+  --accent: #f4764a;
+  --accent-light: #ff9a73;
+  --semantic-verified: #6fcf97;
+  --semantic-verified-bg: #16302a;
+  --semantic-ai: #a78bfa;
+  --semantic-ai-bg: #251d3d;
+  --semantic-degraded: #f0b45b;
+  --semantic-degraded-bg: #33260f;
+  --semantic-critical: #f97066;
+  --semantic-critical-bg: #3a1715;
+  --semantic-info: #6cb6e6;
+  --semantic-info-bg: #132a3a;
+  --brand-text: #ff9a73;
+  --on-brand: #17232b;
+  --success: var(--semantic-verified);
+  --danger: var(--semantic-critical);
+  --warn: var(--semantic-degraded);
+  --brand-ink: #f1f3f2;
+  --selection: #5a3428;
+  --nav-muted: #94a19d;
+  --ink: var(--text-primary);
+  --ink-soft: var(--text-secondary);
+  --paper: var(--bg);
+  --paper-deep: #0a1014;
+  --white: var(--bg-surface);
+  --line: var(--border);
+  --green: var(--success);
+  --primary: #f1f3f2;
+  --primary-foreground: #10181d;
+  --secondary: #1e2a31;
+  --secondary-foreground: var(--text-primary);
+  --muted: #1e2a31;
+  --muted-foreground: var(--text-muted);
+  --accent-surface: #22313a;
+  --accent-surface-foreground: var(--text-primary);
+  --destructive: var(--danger);
+}

@@ -1,0 +1,12 @@
+# M13 (MOB-PRIN-51): a supervisor's path by accessibility labels only. Preview mode (the Floor
+# shows its error state without a server; the controls must still be reachable and named).
+appId: cx.kora.app.dev
+---
+- runFlow:
+    file: ../flows/sign-in-as.yaml
+    env: { ROLE: supervisor }
+- tapOn: 'Floor'
+- assertVisible: 'Try again'
+- tapOn: 'Approvals'
+- tapOn: 'Account and settings'
+- assertVisible: 'Settings'

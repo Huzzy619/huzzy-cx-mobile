@@ -1,0 +1,8 @@
+# Sub-flow: back one screen with the edge swipe (iOS back gesture, Android gesture navigation).
+# The back button's label differs by platform and screen, so flows don't tap it.
+appId: cx.kora.app.dev
+---
+- swipe:
+    start: 1%, 50%
+    end: 90%, 50%
+    duration: 400

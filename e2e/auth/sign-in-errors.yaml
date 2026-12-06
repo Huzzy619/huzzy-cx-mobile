@@ -1,0 +1,16 @@
+# M02: wrong password shows the server's message inline and stays on sign-in.
+appId: cx.kora.app.dev
+---
+- launchApp:
+    clearState: true
+- tapOn: { id: 'login-submit' }
+- assertVisible: { id: 'login-error' }
+- tapOn: { id: 'login-email' }
+- inputText: 'nobody@example.test'
+- tapOn: { id: 'login-password' }
+- inputText: 'definitely-wrong'
+- tapOn: { id: 'login-submit' }
+- extendedWaitUntil:
+    visible: { id: 'login-error' }
+    timeout: 10000
+- assertVisible: { id: 'login-screen' }

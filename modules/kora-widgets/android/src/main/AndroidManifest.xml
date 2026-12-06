@@ -1,0 +1,32 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application>
+    <!-- Home-screen widgets (M12): queue health, fleet health, my day. -->
+    <receiver
+      android:name="cx.kora.widgets.QueueWidget"
+      android:exported="false"
+      android:label="@string/kora_widget_queue_label">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/kora_widget_queue" />
+    </receiver>
+    <receiver
+      android:name="cx.kora.widgets.FleetWidget"
+      android:exported="false"
+      android:label="@string/kora_widget_fleet_label">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/kora_widget_fleet" />
+    </receiver>
+    <receiver
+      android:name="cx.kora.widgets.DayWidget"
+      android:exported="false"
+      android:label="@string/kora_widget_day_label">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/kora_widget_day" />
+    </receiver>
+  </application>
+</manifest>

@@ -1,0 +1,11 @@
+# Sub-flow: real sign-in against the dev API with ${EMAIL} / ${PASSWORD} (account without MFA).
+# Run with: maestro test -e EMAIL=… -e PASSWORD=… e2e/auth/sign-in.yaml
+appId: cx.kora.app.dev
+---
+- launchApp:
+    clearState: true
+- tapOn: { id: 'login-email' }
+- inputText: ${EMAIL}
+- tapOn: { id: 'login-password' }
+- inputText: ${PASSWORD}
+- tapOn: { id: 'login-submit' }

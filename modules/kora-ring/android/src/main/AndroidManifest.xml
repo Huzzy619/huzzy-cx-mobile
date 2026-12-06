@@ -1,0 +1,9 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- Show the incoming call over the lock screen (Android 14+ asks the user to allow it). -->
+  <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+  <uses-permission android:name="android.permission.VIBRATE" />
+
+  <application>
+    <receiver android:name="cx.kora.ring.RingActionReceiver" android:exported="false" />
+  </application>
+</manifest>

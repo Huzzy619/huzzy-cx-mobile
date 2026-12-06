@@ -1,0 +1,17 @@
+# Smoke: the development build launches into sign-in, the server-free preview works, and the
+# M00 contract-check screen is reachable from Account → Developer.
+# Run: maestro test e2e/smoke/launch.yaml (after `npm run ios` or `npm run android`).
+appId: cx.kora.app.dev
+---
+- launchApp:
+    clearState: true
+- assertVisible: { id: 'login-screen' }
+- assertVisible: 'development'
+- tapOn: { id: 'preview-link' }
+- tapOn: { id: 'mock-role-agent' }
+- tapOn: { id: 'account-button' }
+- scrollUntilVisible:
+    element: { id: 'dev-contract' }
+- tapOn: { id: 'dev-contract' }
+- assertVisible: { id: 'env' }
+- assertVisible: { id: 'check-health' }

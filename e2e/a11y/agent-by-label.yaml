@@ -1,0 +1,18 @@
+# M13 (MOB-PRIN-51): an agent's main path found only by what VoiceOver / TalkBack read out
+# (accessibility labels and visible text), never by testID. Preview mode: no server needed.
+# Run with the screen reader on as well, once per release, on both platforms.
+appId: cx.kora.app.dev
+---
+- runFlow:
+    file: ../flows/sign-in-as.yaml
+    env: { ROLE: agent }
+- tapOn: 'Desk'
+- assertVisible: 'Your status: .*'
+- tapOn: 'Conversations'
+- tapOn: 'Customers'
+- tapOn: 'Me'
+- tapOn: 'Settings'
+- assertVisible: 'Data saver'
+- runFlow: ../flows/go-back.yaml
+- tapOn: 'Account and settings'
+- assertVisible: 'Notifications'

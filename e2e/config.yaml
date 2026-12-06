@@ -1,0 +1,8 @@
+# `maestro test e2e` runs these; e2e/flows/ holds sub-flows used via runFlow.
+# auth/* needs the dev API and EMAIL/PASSWORD (-e) for a seeded user without MFA.
+flows:
+  - 'smoke/*'
+  - 'shell/*'
+  - 'auth/*'
+  - 'a11y/*'
+  - 'settings/*'

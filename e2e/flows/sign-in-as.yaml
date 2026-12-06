@@ -1,0 +1,9 @@
+# Sub-flow: from a clean launch, preview the app as ${ROLE} (dev builds; no server, no tokens).
+appId: cx.kora.app.dev
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: 'preview-link'
+- tapOn:
+    id: 'mock-role-${ROLE}'

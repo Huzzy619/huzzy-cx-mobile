@@ -1,56 +1,21 @@
-# Welcome to your Expo app 👋
+# Kora CX Mobile
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+The Kora CX app for iOS and Android: escalations (WhatsApp and in-app voice), the supervisor floor and
+interventions, approvals, and fleet health — built with Expo and React Native.
 
-## Get started
+- Plan, design and sprints: [`../research/mobile/`](../research/mobile/README.md)
+- How to run, test and regenerate the API types: [`AGENTS.md`](AGENTS.md)
 
-1. Install dependencies
+## Status
 
-   ```bash
-   npm install
-   ```
+**M00 — repo, toolchain and typed API contract.** The app currently shows a contract-check screen (environment,
+API health, a typed `GET /api/v1/auth/me`). The design system and shell arrive in M01.
 
-2. Start the app
+## Test devices (M00 device matrix — fill in the actual models)
 
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
-```
-
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
-
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+| Tier                                   | Device      | OS            |
+| -------------------------------------- | ----------- | ------------- |
+| Reference low-end Android (2–3 GB RAM) | _to choose_ | Android 11–13 |
+| Mid Android                            | _to choose_ | Android 14–15 |
+| iPhone on iOS 26 (Liquid Glass)        | _to choose_ | iOS 26        |
+| iPhone on iOS 17/18 (fallback)         | _to choose_ | iOS 17/18     |

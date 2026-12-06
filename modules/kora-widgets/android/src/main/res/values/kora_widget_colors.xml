@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- From tokens/source.css (:root). The button is ink on light, not the orange accent:
+     white on #f4764a is below 4.5:1. -->
+<resources>
+  <color name="kora_widget_bg">#FFFFFF</color>
+  <color name="kora_widget_text">#17232B</color>
+  <color name="kora_widget_muted">#5D6B6E</color>
+  <color name="kora_widget_critical">#B42318</color>
+  <color name="kora_widget_accent">#17232B</color>
+  <color name="kora_widget_on_accent">#FFFFFF</color>
+</resources>

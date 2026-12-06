@@ -1,0 +1,5 @@
+src/api/schema.d.ts
+api/openapi.json
+tools/
+coverage/
+assets/

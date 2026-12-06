@@ -1,0 +1,46 @@
+/**
+ * English strings. Keys are concepts, not screens, so mobile can shorten copy without changing meaning
+ * (MOB-PRIN-60). Every user-facing string goes through t() so other languages can follow.
+ */
+export const en = {
+  'common.retry': 'Try again',
+  'common.cancel': 'Cancel',
+  'common.done': 'Done',
+  'common.close': 'Close',
+  'common.save': 'Save',
+  'common.reveal': 'Reveal',
+  'common.hide': 'Hide',
+  'common.openOnWeb': 'Open on web',
+  'common.copyLink': 'Copy link',
+  'common.updated': 'Updated {{ago}}',
+  'common.asOf': 'as of {{time}}',
+  'common.supportCode': 'Support code {{code}}',
+  'state.offline': 'Offline',
+  'state.offlineAsOf': 'Offline · as of {{time}}',
+  'state.errorTitle': "Couldn't load this",
+  'state.forbiddenTitle': "You don't have access to this",
+  'state.forbiddenBody': 'Ask your workspace owner if you need it.',
+  'state.backHome': 'Back to home',
+  'persona.gateTitle': "Your role isn't recognised",
+  'persona.gateBody': 'Ask your workspace owner to give you a role, or switch organisation.',
+  'tab.desk': 'Desk',
+  'tab.floor': 'Floor',
+  'tab.home': 'Home',
+  'tab.approvals': 'Approvals',
+  'tab.conversations': 'Conversations',
+  'tab.customers': 'Customers',
+  'tab.team': 'Team',
+  'tab.alerts': 'Alerts',
+  'tab.me': 'Me',
+  'tab.billing': 'Billing',
+  'provenance.ai': 'AI',
+  'provenance.verified': 'Verified',
+  'provenance.unverified': 'Unverified',
+  'provenance.customerSaid': 'Customer said',
+  'connection.reconnecting': 'Reconnecting live updates… Some data may be out of date.',
+  'connection.failed': 'Live updates unavailable. Showing data as of {{time}}.',
+  'connection.dataSaver': 'Data saver on',
+  'connection.offline': "You're offline. Showing data as of {{time}}.",
+} as const;
+
+export type MessageKey = keyof typeof en;

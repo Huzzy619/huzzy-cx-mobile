@@ -1,0 +1,48 @@
+# M01: each persona gets its own tab set, landing first (navigation.md §2); unknown roles hit the gate.
+appId: cx.kora.app.dev
+---
+# Agent
+- runFlow:
+    file: ../flows/sign-in-as.yaml
+    env: { ROLE: agent }
+- assertVisible: { id: 'placeholder-desk' }
+- assertVisible: 'Desk'
+- assertVisible: 'Conversations'
+- assertVisible: 'Customers'
+- assertVisible: 'Me'
+- assertNotVisible: 'Floor'
+# Supervisor
+- runFlow:
+    file: ../flows/sign-in-as.yaml
+    env: { ROLE: supervisor }
+# M09: the Floor is real now (preview has no server, so it shows its error state).
+- assertVisible: 'Floor'
+- assertVisible: 'Approvals'
+- assertNotVisible: 'Desk'
+# Owner
+- runFlow:
+    file: ../flows/sign-in-as.yaml
+    env: { ROLE: owner }
+- assertVisible: { id: 'placeholder-home' }
+- assertVisible: 'Floor'
+- assertVisible: 'Approvals'
+# Admin
+- runFlow:
+    file: ../flows/sign-in-as.yaml
+    env: { ROLE: admin }
+- assertVisible: { id: 'placeholder-home' }
+- assertVisible: 'Team'
+- assertVisible: 'Alerts'
+# Finance: single screen, no tab bar
+- runFlow:
+    file: ../flows/sign-in-as.yaml
+    env: { ROLE: finance }
+- assertVisible: { id: 'placeholder-billing' }
+- assertNotVisible: 'Conversations'
+# Unknown role fails closed
+- runFlow:
+    file: ../flows/sign-in-as.yaml
+    env: { ROLE: unknown-role }
+- assertVisible: { id: 'persona-gate' }
+- tapOn: { id: 'gate-sign-out' }
+- assertVisible: { id: 'mock-role-agent' }

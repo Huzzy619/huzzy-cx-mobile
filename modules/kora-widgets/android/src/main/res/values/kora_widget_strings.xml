@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="kora_widget_queue_label">Kora queue health</string>
+  <string name="kora_widget_queue_description">Customers waiting, longest wait and time in target for one queue.</string>
+  <string name="kora_widget_fleet_label">Kora today</string>
+  <string name="kora_widget_fleet_description">AI resolution, escalations and credits today.</string>
+  <string name="kora_widget_day_label">Kora my day</string>
+  <string name="kora_widget_day_description">Your status and conversations handled today.</string>
+</resources>
