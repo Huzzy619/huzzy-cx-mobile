@@ -1,7 +1,8 @@
 import { formatWait } from '@/core/format';
+import { enumLabel } from '@/core/labels';
 import { queryClient } from '@/lib/query/client';
 
-import type { Floor, FloorMetrics, FloorPerson, FloorQueue } from './api';
+import type { Floor, FloorLive, FloorMetrics, FloorPerson, FloorQueue } from './api';
 
 /**
  * The live floor (M09), pure so it is unit-tested. `queue.metrics` frames replace everything but
@@ -77,6 +78,39 @@ export function freshnessLabel(generatedAt: string, now: number, live: boolean):
   if (live) return 'Live';
   const seconds = Math.max(0, Math.round((now - Date.parse(generatedAt)) / 1000));
   return seconds < 5 ? 'Updated just now' : `Updated ${formatWait(seconds)} ago`;
+}
+
+// --- The opened queue or person ---------------------------------------------------------
+
+/** Only the id is kept, so the detail is read from the latest floor and stays live. */
+export type FloorSelection = { kind: 'queue' | 'person'; id: string };
+
+export type FloorDetail = { title: string; summary: string; rows: FloorLive[] };
+
+function queueSummary(queue: FloorQueue): string {
+  const parts = [
+    `${queue.waiting} waiting`,
+    queue.oldest_wait_seconds !== null ? `oldest ${formatWait(queue.oldest_wait_seconds)}` : null,
+    `target ${formatWait(queue.target_wait_seconds)}`,
+    queue.service_level !== null ? `${queue.service_level}% in target today` : null,
+    `${queue.abandoned_today} abandoned today`,
+  ];
+  return parts.filter(Boolean).join(' · ');
+}
+
+/** A summary line and the live conversations; null when nothing is selected or it has gone. */
+export function detailFor(floor: Floor, selected: FloorSelection | null): FloorDetail | null {
+  if (!selected) return null;
+  if (selected.kind === 'queue') {
+    const queue = floor.queues.find((row) => row.id === selected.id);
+    if (!queue) return null;
+    const rows = floor.live.filter((row) => row.queue === queue.name);
+    return { title: queue.name, summary: queueSummary(queue), rows };
+  }
+  const person = floor.people.find((row) => row.agent_id === selected.id);
+  if (!person) return null;
+  const rows = floor.live.filter((row) => row.agent_name === person.name);
+  return { title: person.name, summary: enumLabel('presence', person.presence), rows };
 }
 
 // --- Writing frames into the cache ------------------------------------------------------

@@ -1,5 +1,6 @@
 import { FlashList } from '@shopify/flash-list';
 import { Stack, useRouter } from 'expo-router';
+import { useHeaderHeight } from 'expo-router/react-navigation';
 import { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, View } from 'react-native';
 
@@ -32,6 +33,8 @@ export function ConversationsScreen() {
   const styles = useStyles();
   const theme = useTheme();
   const router = useRouter();
+  // The header is transparent on iOS: the controls start below it, and so does the list under them.
+  const headerHeight = useHeaderHeight();
   const persona = usePersona();
   const [view, setView] = useState(defaultView(persona));
   const [search, setSearch] = useState('');
@@ -63,7 +66,7 @@ export function ConversationsScreen() {
           ),
         }}
       />
-      <View style={styles.controls}>
+      <View style={[styles.controls, { marginTop: headerHeight }]}>
         <SearchField
           value={search}
           onChangeText={setSearch}

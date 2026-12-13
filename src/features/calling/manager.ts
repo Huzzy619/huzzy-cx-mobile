@@ -139,11 +139,12 @@ export function installCalls() {
 
 // --- Connecting ----------------------------------------------------------------------
 
-type Joined = { token: string; livekit_url: string; on_hold?: boolean };
+type Joined = { token: string; media_url: string; on_hold?: boolean };
 
 function mediaHandlers(incoming: boolean, span?: ReturnType<typeof Sentry.startInactiveSpan>): MediaHandlers {
   return {
     onConnected: () => {
+      if (!isLive(state())) return; // hung up while connecting
       const { uuid } = state();
       if (uuid) deps.system.connected(uuid, incoming);
       dispatch({ type: 'MEDIA_CONNECTED', at: deps.now() });
@@ -172,25 +173,43 @@ async function join(
 ) {
   const { uuid } = state();
   if (!uuid) return false;
+  // The call can end during any await below; nothing more may be opened for it then.
+  const over = () => state().uuid !== uuid || !isLive(state());
   const span = Sentry.startInactiveSpan({ name: 'call.accept_to_audio', op: 'call.connect' });
   clearTranscript();
   router.push(route);
   try {
     await ensureSetup();
+    if (over()) return abandon(span);
     if (incoming) deps.system.answered(uuid, call.label || 'Kora call');
     else deps.system.start(uuid, call.label || 'Kora call');
     // Accept while the system UI animates (MOB-CALL-13), then connect with that one token.
     const joined = await getToken();
+    if (over()) return abandon(span);
     await deps.media.configureAudio();
-    await deps.media.connect(joined.livekit_url, joined.token, mediaHandlers(incoming, span), { publishMic });
+    if (over()) return abandon(span);
+    await deps.media.connect(joined.media_url, joined.token, mediaHandlers(incoming, span), { publishMic });
+    if (over()) return abandon(span);
     if (joined.on_hold) dispatch({ type: 'HOLD', onHold: true });
     return true;
   } catch (error) {
+    if (over()) return abandon(span);
     span.end();
     const message = error instanceof ApiError && error.status < 500 ? error.message : 'The call could not connect.';
     dispatch({ type: 'END', reason: 'failed', at: deps.now(), error: message });
     return false;
   }
+}
+
+/** The call ended while it was still connecting: close whatever was opened after that. */
+async function abandon(span: ReturnType<typeof Sentry.startInactiveSpan>) {
+  span.end();
+  // A newer call owns the media now, so leave it alone.
+  if (!isLive(state())) {
+    await deps.media.disconnect().catch(() => undefined);
+    await deps.media.stopAudio().catch(() => undefined);
+  }
+  return false;
 }
 
 /** Start a call that didn't ring (Desk accept, rejoin). */
@@ -203,8 +222,8 @@ function startOutgoing(call: CallInfo, getToken: () => Promise<Joined>) {
 
 async function acceptToken(assignmentId: string): Promise<Joined> {
   const accepted = await acceptVoice(assignmentId, { assignmentId });
-  if (!accepted.token || !accepted.livekit_url) throw new Error('This escalation has no live call.');
-  return { token: accepted.token, livekit_url: accepted.livekit_url };
+  if (!accepted.token || !accepted.media_url) throw new Error('This escalation has no live call.');
+  return { token: accepted.token, media_url: accepted.media_url };
 }
 
 /** Accept from the Desk card (calling.md §2.2). If that offer is ringing, this answers the ring. */
@@ -391,7 +410,7 @@ export async function joinAsSupervisor(
   } catch (error) {
     return problem(error, 'Couldn’t join the call. Try again.');
   }
-  const { token, livekit_url: url } = started;
+  const { token, media_url: url } = started;
   if (!token || !url) return { ok: false, error: 'This conversation has no live audio to join.' };
 
   const call: CallInfo = {
@@ -402,11 +421,15 @@ export async function joinAsSupervisor(
     intervention: { id: started.id, agentName: started.agent_name },
   };
   dispatch({ type: 'START', call, uuid: Crypto.randomUUID(), mode: started.mode });
-  const joined = await join(call, async () => ({ token, livekit_url: url }), false, {
+  const joined = await join(call, async () => ({ token, media_url: url }), false, {
     route: `/intervention/${target.interactionId}`,
     publishMic: speaks(started.mode),
   });
-  if (!joined) return { ok: false, error: state().error ?? 'Couldn’t join the call.' };
+  if (!joined) {
+    // No error means they left while it was connecting: nothing to tell them.
+    const { error } = state();
+    return error ? { ok: false, error } : { ok: true };
+  }
   if (speaks(started.mode)) void syncIntervention(started.id).catch(() => undefined);
   return { ok: true };
 }

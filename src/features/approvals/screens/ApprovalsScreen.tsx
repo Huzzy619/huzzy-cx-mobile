@@ -19,9 +19,16 @@ export function ApprovalsScreen() {
   const query = useApprovals(tab);
   const styles = useStyles();
 
+  // One scroll view under the transparent header, so the tabs sit below it (not under the status bar)
+  // and stay reachable when a tab is empty.
   return (
-    <View style={styles.screen}>
-      <View style={styles.tabs}>
+    <ScrollView
+      style={styles.screen}
+      contentInsetAdjustmentBehavior="automatic"
+      contentContainerStyle={styles.content}
+      testID="approvals-screen"
+    >
+      <View>
         <SegmentedControl
           segments={[
             { value: 'pending', label: 'Waiting' },
@@ -43,7 +50,7 @@ export function ApprovalsScreen() {
       >
         {(rows) => <ApprovalList rows={rows} tab={tab} />}
       </Screen>
-    </View>
+    </ScrollView>
   );
 }
 
@@ -66,7 +73,7 @@ function ApprovalList({ rows, tab }: { rows: ApprovalSummary[]; tab: Tab }) {
   );
 
   return (
-    <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.content}>
+    <View style={styles.list}>
       {groups.needsYou.length > 0 ? (
         <Section title="Needs you">
           <View style={styles.cards}>{groups.needsYou.map(card)}</View>
@@ -86,7 +93,7 @@ function ApprovalList({ rows, tab }: { rows: ApprovalSummary[]; tab: Tab }) {
           if (rejecting && (await reject(rejecting, reason))) setRejecting(null);
         }}
       />
-    </ScrollView>
+    </View>
   );
 }
 
@@ -102,7 +109,7 @@ function useNow(ms: number) {
 
 const useStyles = makeStyles((t) => ({
   screen: { flex: 1, backgroundColor: t.colors.canvas },
-  tabs: { paddingHorizontal: t.sizes.gutter, paddingTop: t.space.md },
   content: { padding: t.sizes.gutter, gap: t.space.xl, paddingBottom: t.space.huge },
+  list: { gap: t.space.xl },
   cards: { gap: t.space.sm },
 }));

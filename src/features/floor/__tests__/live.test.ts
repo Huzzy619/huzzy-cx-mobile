@@ -1,5 +1,5 @@
 import type { Floor } from '../api';
-import { floorAlerts, freshnessLabel, mergeMetrics, mergePresence } from '../live';
+import { detailFor, floorAlerts, freshnessLabel, mergeMetrics, mergePresence } from '../live';
 
 jest.mock('@/lib/query/client', () => ({ queryClient: { setQueriesData: jest.fn() } }));
 
@@ -56,5 +56,30 @@ describe('live floor', () => {
     expect(freshnessLabel(floor.generated_at, at + 20_000, true)).toBe('Live');
     expect(freshnessLabel(floor.generated_at, at + 2_000, false)).toBe('Updated just now');
     expect(freshnessLabel(floor.generated_at, at + 20_000, false)).toBe('Updated 20s ago');
+  });
+
+  const liveRow = (id: string, queueName: string, agentName: string) =>
+    ({ interaction_id: id, queue: queueName, agent_name: agentName }) as Floor['live'][number];
+  const busy: Floor = {
+    ...floor,
+    live: [liveRow('i1', 'Queue q1', 'Agent a1'), liveRow('i2', 'Queue q2', 'Agent a2')],
+  };
+
+  it('details a queue or a person with only their own conversations', () => {
+    const ofQueue = detailFor(busy, { kind: 'queue', id: 'q1' });
+    expect(ofQueue).toMatchObject({ title: 'Queue q1', rows: [{ interaction_id: 'i1' }] });
+    expect(ofQueue?.summary).toContain('1 waiting');
+    expect(detailFor(busy, { kind: 'person', id: 'a1' })).toMatchObject({
+      title: 'Agent a1',
+      rows: [{ interaction_id: 'i1' }],
+    });
+  });
+
+  it('reads the latest numbers, and closes when the queue or person has gone', () => {
+    const later = { ...busy, queues: [{ ...queue('q1', 10), waiting: 4 }] };
+    expect(detailFor(later, { kind: 'queue', id: 'q1' })?.summary).toContain('4 waiting');
+    expect(detailFor(busy, { kind: 'queue', id: 'gone' })).toBeNull();
+    expect(detailFor(busy, { kind: 'person', id: 'gone' })).toBeNull();
+    expect(detailFor(busy, null)).toBeNull();
   });
 });

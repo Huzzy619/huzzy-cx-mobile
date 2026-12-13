@@ -223,6 +223,14 @@ export const STATUS_LABEL: Record<Phase, string> = {
   ended: 'Call ended',
 };
 
+/** The line under the caller's name, shared by the call screen and the call bar. */
+export function callStatusLabel(state: CallState, now: number): string {
+  if (state.phase !== 'active') return STATUS_LABEL[state.phase];
+  if (state.onHold) return 'On hold';
+  if (state.interrupted) return 'Held for another call';
+  return elapsedLabel(state.connectedAt, now);
+}
+
 export const END_LABEL: Record<EndReason, string> = {
   local: 'You ended the call',
   remote: 'The customer hung up',

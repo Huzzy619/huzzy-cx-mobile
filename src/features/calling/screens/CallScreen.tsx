@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Platform, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { agentAudienceCopy, MODE_TONE } from '@/core/interventions';
@@ -8,24 +8,14 @@ import { maskPII } from '@/core/pii';
 import { haptic } from '@/lib/haptics';
 import { usePrivateScreen } from '@/lib/privacy';
 import { makeStyles, toneColors, useTheme } from '@/theme';
-import { Badge, Button, Icon, Text, toast } from '@/ui';
+import { Badge, Button, Icon, Text } from '@/ui';
 import type { IconName } from '@/ui';
 
+import { CallControls } from '../components/CallControls';
 import { Keypad } from '../components/Keypad';
 import { TranscriptView } from '../components/TranscriptView';
-import {
-  answerRing,
-  hangUp,
-  rejectRing,
-  resetCall,
-  sendDigit,
-  showRoutePicker,
-  toggleHold,
-  toggleMute,
-  toggleSpeaker,
-  useCall,
-} from '../manager';
-import { elapsedLabel, END_LABEL, isLive, STATUS_LABEL, type InterventionMode } from '../machine';
+import { answerRing, hangUp, rejectRing, resetCall, sendDigit, useCall } from '../manager';
+import { callStatusLabel, END_LABEL, isLive, type CallState, type InterventionMode } from '../machine';
 import { useTranscript } from '../transcript';
 
 const QUALITY_LABEL = {
@@ -59,7 +49,6 @@ export function CallScreen({
   // The live transcript is customer data: no screenshots, blurred in the app switcher (M13).
   usePrivateScreen('call');
   const styles = useStyles();
-  const router = useRouter();
   const insets = useSafeAreaInsets();
   const call = useCall();
   const [now, setNow] = useState(() => Date.now());
@@ -74,45 +63,11 @@ export function CallScreen({
   }, []);
 
   const live = isLive(call);
-  const status =
-    call.phase === 'active'
-      ? call.onHold
-        ? 'On hold'
-        : call.interrupted
-          ? 'Held for another call'
-          : elapsedLabel(call.connectedAt, now)
-      : STATUS_LABEL[call.phase];
   const label = locked ? 'Kora call' : call.call?.label ? maskPII(call.call.label) : 'Customer';
 
-  if (locked && call.call?.intervention && call.phase !== 'ended') {
-    // A supervisor's call over the app lock: no customer context, just leave or unlock (M09).
-    return (
-      <View style={[styles.screen, styles.center, { paddingTop: insets.top }]} testID="call-screen-locked">
-        <Text variant="headline">Supervising a call</Text>
-        <Button title="Leave call" variant="critical" onPress={() => void hangUp()} />
-        {onUnlock ? <Button title="Unlock Kora" variant="ghost" onPress={onUnlock} /> : null}
-      </View>
-    );
-  }
-
-  if (!call.call || call.phase === 'idle') {
-    return (
-      <View style={[styles.screen, styles.center, { paddingTop: insets.top }]}>
-        <Text variant="body" color="textMuted">
-          No call in progress.
-        </Text>
-        <Button title="Back" variant="secondary" onPress={() => router.back()} />
-      </View>
-    );
-  }
-
-  async function hold() {
-    haptic.confirm();
-    const result = await toggleHold();
-    if (!result.ok) toast({ kind: 'error', message: 'Hold did not change. Try again.' });
-    else if (result.holdAudio === false && !call.onHold)
-      toast({ kind: 'info', message: 'On hold. The customer hears silence: hold music is unavailable.' });
-  }
+  // A supervisor's call over the app lock: no customer context, just leave or unlock (M09).
+  if (locked && call.call?.intervention && call.phase !== 'ended') return <LockedSupervision onUnlock={onUnlock} />;
+  if (!call.call || call.phase === 'idle') return <NoCall />;
 
   return (
     <View
@@ -134,7 +89,7 @@ export function CallScreen({
           color={call.phase === 'reconnecting' ? 'degraded' : 'textSecondary'}
           testID="call-status"
         >
-          {status}
+          {callStatusLabel(call, now)}
         </Text>
         {live && QUALITY_LABEL[call.quality] ? (
           <Badge
@@ -146,71 +101,12 @@ export function CallScreen({
 
       {call.supervisorMode && live ? <SupervisorBanner mode={call.supervisorMode} /> : null}
 
-      {call.phase === 'ringing' ? (
-        <RingingControls />
-      ) : call.phase === 'ended' ? (
-        <View style={styles.center}>
-          <Text variant="body" color="textSecondary" style={styles.endText} testID="call-ended">
-            {call.error ?? (call.endReason ? END_LABEL[call.endReason] : 'Call ended')}
-          </Text>
-          <Button
-            title="Close"
-            variant="secondary"
-            onPress={() => {
-              resetCall();
-              if (router.canGoBack()) router.back();
-            }}
-          />
-        </View>
-      ) : keypad ? (
-        <View style={styles.center}>
-          <Keypad onKey={(key) => void sendDigit(key)} />
-          <Button title="Hide keypad" variant="ghost" onPress={() => setKeypad(false)} />
-        </View>
-      ) : (
-        <View style={styles.grid}>
-          <Control
-            icon={call.muted ? 'micOff' : 'mic'}
-            label={call.muted ? 'Unmute' : 'Mute'}
-            on={call.muted}
-            onPress={toggleMute}
-            testID="call-mute"
-          />
-          <Control
-            icon="keypad"
-            label="Keypad"
-            onPress={() => setKeypad(true)}
-            disabled={call.phase !== 'active'}
-            testID="call-keypad-open"
-          />
-          <Control
-            icon="speaker"
-            label={Platform.OS === 'ios' ? 'Audio' : call.speaker ? 'Speaker on' : 'Speaker'}
-            on={call.speaker}
-            // iOS: the system picker covers speaker, Bluetooth and AirPlay (MOB-CALL-22).
-            onPress={Platform.OS === 'ios' ? showRoutePicker : () => void toggleSpeaker()}
-            onLongPress={() => void toggleSpeaker()}
-            testID="call-speaker"
-          />
-          <Control
-            icon="hold"
-            label={call.onHold ? 'Resume' : 'Hold'}
-            on={call.onHold}
-            onPress={() => void hold()}
-            disabled={call.busy || call.phase === 'connecting'}
-            testID="call-hold"
-          />
-          {!locked && renderTransfer ? (
-            <Control
-              icon="transfer"
-              label="Transfer"
-              onPress={() => setTransfer(true)}
-              disabled={call.phase !== 'active'}
-              testID="call-transfer"
-            />
-          ) : null}
-        </View>
-      )}
+      <CallBody
+        call={call}
+        keypad={keypad}
+        onKeypad={setKeypad}
+        onTransfer={!locked && renderTransfer ? () => setTransfer(true) : undefined}
+      />
 
       {!locked && live && !keypad && hasTranscript ? (
         <View style={styles.transcript}>
@@ -219,29 +115,7 @@ export function CallScreen({
       ) : null}
 
       {call.phase !== 'ended' && call.phase !== 'ringing' ? (
-        <View style={styles.footer}>
-          <Pressable
-            onPress={() => {
-              haptic.warning();
-              void hangUp();
-            }}
-            style={styles.end}
-            accessibilityRole="button"
-            accessibilityLabel="End call"
-            testID="call-end"
-          >
-            <Icon name="endCall" size={30} color="onCritical" />
-          </Pressable>
-          {locked && onUnlock ? <Button title="Unlock Kora" variant="ghost" onPress={onUnlock} /> : null}
-          {!locked && live ? (
-            <Button
-              title="Minimise"
-              variant="ghost"
-              onPress={() => (router.canGoBack() ? router.back() : router.replace('/desk'))}
-              testID="call-minimise"
-            />
-          ) : null}
-        </View>
+        <CallFooter locked={locked} live={live} onUnlock={onUnlock} />
       ) : null}
 
       {renderTransfer && call.call
@@ -259,40 +133,106 @@ export function CallScreen({
   );
 }
 
-function Control({
-  icon,
-  label,
-  on = false,
-  disabled = false,
-  onPress,
-  onLongPress,
-  testID,
+function LockedSupervision({ onUnlock }: { onUnlock?: () => void }) {
+  const styles = useStyles();
+  const insets = useSafeAreaInsets();
+  return (
+    <View style={[styles.screen, styles.center, { paddingTop: insets.top }]} testID="call-screen-locked">
+      <Text variant="headline">Supervising a call</Text>
+      <Button title="Leave call" variant="critical" onPress={() => void hangUp()} />
+      {onUnlock ? <Button title="Unlock Kora" variant="ghost" onPress={onUnlock} /> : null}
+    </View>
+  );
+}
+
+function NoCall() {
+  const styles = useStyles();
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  return (
+    <View style={[styles.screen, styles.center, { paddingTop: insets.top }]}>
+      <Text variant="body" color="textMuted">
+        No call in progress.
+      </Text>
+      <Button title="Back" variant="secondary" onPress={() => router.back()} />
+    </View>
+  );
+}
+
+/** The middle of the screen: answer or decline, how it ended, the keypad, or the controls. */
+function CallBody({
+  call,
+  keypad,
+  onKeypad,
+  onTransfer,
 }: {
-  icon: IconName;
-  label: string;
-  on?: boolean;
-  disabled?: boolean;
-  onPress: () => void;
-  onLongPress?: () => void;
-  testID?: string;
+  call: CallState;
+  keypad: boolean;
+  onKeypad: (open: boolean) => void;
+  onTransfer?: () => void;
 }) {
   const styles = useStyles();
-  return (
-    <Pressable
-      onPress={onPress}
-      onLongPress={onLongPress}
-      disabled={disabled}
-      style={[styles.control, disabled && styles.disabled]}
-      accessibilityRole="button"
-      accessibilityState={{ selected: on, disabled }}
-      accessibilityLabel={label}
-      testID={testID}
-    >
-      <View style={[styles.circle, on && styles.circleOn]}>
-        <Icon name={icon} size={26} color={on ? 'onBrand' : 'textPrimary'} />
+  if (call.phase === 'ringing') return <RingingControls />;
+  if (call.phase === 'ended') return <EndedCall call={call} />;
+  if (keypad) {
+    return (
+      <View style={styles.center}>
+        <Keypad onKey={(key) => void sendDigit(key)} />
+        <Button title="Hide keypad" variant="ghost" onPress={() => onKeypad(false)} />
       </View>
-      <Text variant="footnote">{label}</Text>
-    </Pressable>
+    );
+  }
+  return <CallControls onOpenKeypad={() => onKeypad(true)} onTransfer={onTransfer} />;
+}
+
+function EndedCall({ call }: { call: CallState }) {
+  const styles = useStyles();
+  const router = useRouter();
+  return (
+    <View style={styles.center}>
+      <Text variant="body" color="textSecondary" style={styles.endText} testID="call-ended">
+        {call.error ?? (call.endReason ? END_LABEL[call.endReason] : 'Call ended')}
+      </Text>
+      <Button
+        title="Close"
+        variant="secondary"
+        onPress={() => {
+          resetCall();
+          if (router.canGoBack()) router.back();
+        }}
+      />
+    </View>
+  );
+}
+
+/** End the call, unlock, or minimise back to the rest of the app. */
+function CallFooter({ locked, live, onUnlock }: { locked: boolean; live: boolean; onUnlock?: () => void }) {
+  const styles = useStyles();
+  const router = useRouter();
+  return (
+    <View style={styles.footer}>
+      <Pressable
+        onPress={() => {
+          haptic.warning();
+          void hangUp();
+        }}
+        style={styles.end}
+        accessibilityRole="button"
+        accessibilityLabel="End call"
+        testID="call-end"
+      >
+        <Icon name="endCall" size={30} color="onCritical" />
+      </Pressable>
+      {locked && onUnlock ? <Button title="Unlock Kora" variant="ghost" onPress={onUnlock} /> : null}
+      {!locked && live ? (
+        <Button
+          title="Minimise"
+          variant="ghost"
+          onPress={() => (router.canGoBack() ? router.back() : router.replace('/desk'))}
+          testID="call-minimise"
+        />
+      ) : null}
+    </View>
   );
 }
 
@@ -391,24 +331,7 @@ const useStyles = makeStyles((t) => ({
   },
   head: { alignItems: 'center', gap: t.space.xs },
   endText: { textAlign: 'center' },
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'center',
-    gap: t.space.xl,
-    paddingHorizontal: t.space.lg,
-  },
   control: { alignItems: 'center', gap: t.space.xs, width: 84 },
-  disabled: { opacity: 0.4 },
-  circle: {
-    width: 68,
-    height: 68,
-    borderRadius: 34,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: t.colors.sunken,
-  },
-  circleOn: { backgroundColor: t.colors.brand },
   footer: { alignItems: 'center', gap: t.space.md },
   ringing: {
     flex: 1,

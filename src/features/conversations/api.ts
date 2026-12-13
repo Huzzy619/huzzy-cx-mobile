@@ -9,6 +9,7 @@ export type Conversation = components['schemas']['InteractionRead'];
 export type ConversationPage = components['schemas']['PagedInteractionRead'];
 export type TimelineItem = components['schemas']['TimelineItemOut'];
 export type Transcript = components['schemas']['TranscriptRead'];
+export type TranscriptTurn = components['schemas']['TranscriptTurn'];
 export type Recording = components['schemas']['RecordingRead'];
 export type Summary = components['schemas']['InteractionSummaryRead'];
 export type ToolCall = components['schemas']['InteractionToolOut'];
@@ -177,9 +178,10 @@ export async function playbackUrl(interactionId: string, recordingId: string) {
 // --- Pure helpers ------------------------------------------------------------------
 
 export type Speaker = 'customer' | 'ai' | 'agent' | 'system';
-export type Turn = { speaker: Speaker; text: string };
+/** `atSeconds` counts from the recording's start (or the call's when there is none), so it can seek. */
+export type Turn = { speaker: Speaker; text: string; atSeconds?: number | null; interrupted?: boolean };
 
-const SPEAKERS: Record<string, Speaker> = {
+export const SPEAKERS: Record<string, Speaker> = {
   user: 'customer',
   customer: 'customer',
   caller: 'customer',

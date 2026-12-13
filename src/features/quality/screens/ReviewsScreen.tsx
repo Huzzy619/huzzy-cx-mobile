@@ -1,7 +1,7 @@
 import { Stack, useRouter } from 'expo-router';
 import { View } from 'react-native';
 
-import { timeAgo } from '@/core/format';
+import { humanize, timeAgo } from '@/core/format';
 import { makeStyles } from '@/theme';
 import { Badge, ListRow, Screen } from '@/ui';
 
@@ -28,7 +28,7 @@ export function ReviewsScreen({ title = 'Quality reviews' }: { title?: string })
               {rows.map((review, index) => (
                 <ListRow
                   key={review.id}
-                  title={`${review.rubric_key ? `${review.rubric_key} · ` : ''}${timeAgo(review.graded_at ?? review.created_at)}`}
+                  title={`${review.rubric_key ? `${humanize(review.rubric_key)} · ` : ''}${timeAgo(review.graded_at ?? review.created_at)}`}
                   subtitle={reviewLine(review)}
                   trailing={<Badge label={scoreText(review)} tone={review.total_score == null ? 'neutral' : 'info'} />}
                   chevron

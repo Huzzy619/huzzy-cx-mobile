@@ -1,5 +1,6 @@
 import {
   ANDROID_CHANNELS,
+  backgroundAction,
   CATEGORIES,
   foregroundPresentation,
   isApprovalReject,
@@ -140,4 +141,15 @@ describe('approval pushes (M10)', () => {
       '/approvals/r1',
     );
   });
+});
+
+it('maps a notification button to its background work, or to opening the app', () => {
+  const approval = { ...data, type: 'high_risk_action.pending_approval', requestId: 'r1' };
+  expect(backgroundAction(data, 'acknowledge')).toBe('acknowledge');
+  expect(backgroundAction(data, 'decline')).toBe('decline');
+  expect(backgroundAction(approval, 'reject')).toBe('rejectApproval');
+  // Reject means nothing on a push that isn't an approval.
+  expect(backgroundAction(data, 'reject')).toBeNull();
+  for (const opens of ['open', 'accept', 'review', 'expo.modules.notifications.actions.DEFAULT'])
+    expect(backgroundAction(approval, opens)).toBeNull();
 });
