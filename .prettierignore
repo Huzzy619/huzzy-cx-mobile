@@ -3,3 +3,4 @@ api/openapi.json
 tools/
 coverage/
 assets/
+src/features/assistant/catalog/schema.ts

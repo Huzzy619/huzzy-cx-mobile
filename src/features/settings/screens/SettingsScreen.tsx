@@ -150,6 +150,7 @@ export function SettingsScreen() {
               onPress={() => router.push('/dev/contract')}
               testID="dev-contract"
             />
+            <ListRow title="Ask Kora spike" chevron onPress={() => router.push('/dev/ask')} testID="dev-ask-kora" />
             <ListRow
               title="Pseudo-locale"
               subtitle="Accents and 40% longer text, to find clipped labels"
