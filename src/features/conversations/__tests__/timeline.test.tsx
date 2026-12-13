@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import type { TimelineItem } from '../api';
-import { TimelineRow, TurnRow } from '../components/TimelineRow';
+import { TimelineRow } from '../components/TimelineRow';
 
 const item = (over: Partial<TimelineItem>): TimelineItem =>
   ({
@@ -25,23 +25,25 @@ describe('TimelineRow', () => {
     expect(screen.getByText('AI')).toBeTruthy();
   });
 
-  it('tool calls show status and expand to a masked result', async () => {
+  it('tool steps read in plain words and open to masked fields', async () => {
     await render(
       <TimelineRow
         item={item({
           kind: 'tool',
-          text: 'Looked up account',
+          text: 'getAccountSummary',
           provenance: 'verified',
-          payload: { result: { phone: '+2348012345678', status: 'active' } },
+          payload: { status: 'succeeded', result: { phone: '+2348012345678', status: 'active' } },
         })}
         last={false}
       />,
     );
+    expect(screen.getByText('Get account summary')).toBeTruthy();
     expect(screen.getByText('Done')).toBeTruthy();
-    expect(screen.queryByText(/active/)).toBeNull();
-    await fireEvent.press(screen.getByRole('button', { name: 'Show tool result' }));
-    const result = screen.getByText(/active/);
-    expect(result.props.children).not.toContain('8012345678');
+    expect(screen.queryByText('active')).toBeNull();
+    await fireEvent.press(screen.getByTestId('timeline-details-toggle'));
+    expect(screen.getByText('WHAT IT RETURNED')).toBeTruthy();
+    expect(screen.getByText('active')).toBeTruthy();
+    expect(screen.queryByText(/8012345678/)).toBeNull();
   });
 
   it('failed tools say so', async () => {
@@ -50,10 +52,64 @@ describe('TimelineRow', () => {
   });
 });
 
-describe('TurnRow', () => {
-  it('labels the speaker and masks numbers', async () => {
-    await render(<TurnRow turn={{ speaker: 'customer', text: 'My number is 08012345678' }} />);
-    expect(screen.getByText('Customer')).toBeTruthy();
-    expect(screen.queryByText(/08012345678/)).toBeNull();
+const check = (over: Record<string, unknown> = {}) => ({
+  route: 'continue',
+  source: 'jev',
+  signals: { route: 0.92, customer_asks_for_human: 0.7, anger_detected: 0.1, anger_detected_confidence: 1 },
+  ...over,
+});
+
+describe('TimelineRow handover checks', () => {
+  it('a single check shows decision, confidence, source and risk bars without certainty keys', async () => {
+    await render(
+      <TimelineRow
+        item={item({
+          kind: 'ai',
+          provenance: 'ai',
+          at: '2026-12-04T10:00:12Z',
+          at_ms: 12_000,
+          text: 'Handover check: stayed with the AI agent',
+          payload: check({ at: '2026-12-04T10:00:12Z' }),
+        })}
+        last
+      />,
+    );
+    expect(screen.getByText('00:12')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('timeline-details-toggle'));
+    expect(screen.getByText('Stayed with the AI agent')).toBeTruthy();
+    expect(screen.getByText('92%')).toBeTruthy();
+    expect(screen.getByText('Fast classifier')).toBeTruthy();
+    expect(screen.getByText('Customer asks for human')).toBeTruthy();
+    expect(screen.getByText('70%')).toBeTruthy();
+    expect(screen.queryByText('Route')).toBeNull();
+    expect(screen.queryByText('Anger detected confidence')).toBeNull();
+  });
+
+  it('folded checks without times say so and list each check by number', async () => {
+    await render(
+      <TimelineRow
+        item={item({
+          kind: 'ai',
+          provenance: 'ai',
+          at_ms: 0,
+          text: 'Handover checks: stayed with the AI agent (2)',
+          payload: { checks: [check(), check({ signals: { customer_asks_for_human: 0.2 } })] },
+        })}
+        last
+      />,
+    );
+    expect(screen.getByText('Time not recorded')).toBeTruthy();
+    expect(screen.queryByText('00:00')).toBeNull();
+    await fireEvent.press(screen.getByTestId('timeline-details-toggle'));
+    expect(screen.getByText('2, one after each caller turn')).toBeTruthy();
+    expect(screen.getByText('HIGHEST EACH SIGNAL REACHED')).toBeTruthy();
+    expect(screen.getByText('Times were not recorded for checks on this call.')).toBeTruthy();
+    expect(screen.getByText('#1')).toBeTruthy();
+    expect(screen.getByText('#2')).toBeTruthy();
+  });
+
+  it('other AI steps have nothing to open', async () => {
+    await render(<TimelineRow item={item({ kind: 'ai', provenance: 'ai', text: 'Summary drafted' })} last />);
+    expect(screen.queryByTestId('timeline-details-toggle')).toBeNull();
   });
 });

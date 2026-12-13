@@ -27,7 +27,9 @@ export function TopIssueCard({ issue }: { issue: TopIssue | null | undefined }) 
       <Card style={styles.issue} testID="home-top-issue-none">
         <View style={styles.issueHead}>
           <Icon name="check" size={18} color="verified" />
-          <Text variant="headline">Nothing needs you right now</Text>
+          <Text variant="headline" style={styles.flex}>
+            Nothing needs you right now
+          </Text>
         </View>
       </Card>
     );
@@ -200,7 +202,8 @@ export function WorkspaceHealth({ workspace }: { workspace: Workspace }) {
               <ListRow
                 key={row.id}
                 title={row.name}
-                subtitle={row.last_checked_at ? `Checked ${timeAgo(row.last_checked_at)}` : 'Not checked yet'}
+                // No check yet: the badge alone (a "not checked" line beside "Working" reads as a contradiction).
+                subtitle={row.last_checked_at ? `Checked ${timeAgo(row.last_checked_at)}` : undefined}
                 trailing={
                   row.health !== 'ok' && row.can_retry ? (
                     <Button

@@ -1,67 +1,49 @@
 /**
- * Push on the phone (M04, architecture/realtime-and-push.md §3–§6): channels and categories,
- * registration with the native FCM/APNs token, foreground presentation, taps, the Acknowledge
- * background action and the silent `session.revoked` push.
+ * Push on the phone (M04, architecture/realtime-and-push.md §3–§6): foreground presentation, taps,
+ * the background task and the silent `session.revoked` push. Channels live in channels.ts,
+ * registration in registration.ts and the notification buttons in actions.ts.
  */
 import { KoraRing } from '@modules/kora-ring';
-import * as Application from 'expo-application';
 import * as Notifications from 'expo-notifications';
-import { AndroidImportance, AndroidNotificationVisibility } from 'expo-notifications';
 import { router } from 'expo-router';
 import * as TaskManager from 'expo-task-manager';
 import Constants from 'expo-constants';
-import { AppState, Linking, Platform } from 'react-native';
-import { create } from 'zustand';
+import { AppState } from 'react-native';
 
-import { idempotencyHeaders } from '@/api/idempotency';
-import { api, authSession, ensureBackgroundSession, onSignOutWipe } from '@/lib/auth';
+import { authSession, onSignOutWipe } from '@/lib/auth';
 import { deviceSessionIdOf } from '@/lib/auth/claims';
-import { config } from '@/lib/config';
 import { haptic } from '@/lib/haptics';
 import { usePendingLink } from '@/lib/linking';
 import { useRealtimeState } from '@/lib/realtime';
-import { prefsStorage } from '@/lib/storage/kv';
 import { Sentry } from '@/lib/telemetry/sentry';
 import { refreshWidgets } from '@/lib/widgets';
 import { useSession } from '@/stores/session';
 
+import { runBackgroundAction } from './actions';
+import { setupChannelsAndCategories } from './channels';
 import {
-  ANDROID_CHANNELS,
-  CATEGORIES,
   foregroundPresentation,
-  isApprovalReject,
   isRevocationOfThisDevice,
-  NOTIFICATION_REJECT_REASON,
   offerActionPath,
   parsePushData,
-  permissionStep,
   pushTarget,
-  type PermissionState,
   type PushData,
 } from './model';
+import { forgetRegistration, registerDevice, sendToken } from './registration';
 
 export * from './model';
 export { setAppBadge } from './badge';
+export {
+  markExplained,
+  openNotificationSettings,
+  registerDevice,
+  requestPushPermission,
+  sendTestPush,
+  usePermissionStep,
+  usePushState,
+} from './registration';
 
 export const BACKGROUND_TASK = 'kora.push.background';
-const EXPLAINED_KEY = 'push.explained';
-
-type PushState = {
-  permission: PermissionState | null;
-  registered: boolean;
-  explained: boolean;
-};
-
-export const usePushState = create<PushState>(() => ({
-  permission: null,
-  registered: false,
-  explained: prefsStorage.getBoolean(EXPLAINED_KEY) ?? false,
-}));
-
-/** What the landing screen should do about notifications (explain sheet, fix-it row, nothing). */
-export function usePermissionStep() {
-  return usePushState((s) => permissionStep(s.permission, { explained: s.explained }));
-}
 
 let toastHandler: (data: PushData, title: string, body: string) => void = () => undefined;
 /** The UI decides how a foreground push looks; lib code stays free of UI imports. */
@@ -80,172 +62,9 @@ function isRingPush(data: PushData | null) {
   return data?.type === 'call.ring' || data?.type === 'call.ring_cancelled';
 }
 
-const IMPORTANCE = {
-  max: AndroidImportance.MAX,
-  high: AndroidImportance.HIGH,
-  default: AndroidImportance.DEFAULT,
-  low: AndroidImportance.LOW,
-} as const;
-
-async function setupChannelsAndCategories() {
-  if (Platform.OS === 'android') {
-    await Promise.all(
-      ANDROID_CHANNELS.map((channel) =>
-        Notifications.setNotificationChannelAsync(channel.id, {
-          name: channel.name,
-          description: channel.description,
-          importance: IMPORTANCE[channel.importance],
-          lockscreenVisibility: AndroidNotificationVisibility.PRIVATE,
-        }),
-      ),
-    );
-  }
-  await Promise.all(
-    Object.entries(CATEGORIES)
-      .filter(([, actions]) => actions.length)
-      .map(([id, actions]) =>
-        Notifications.setNotificationCategoryAsync(
-          id,
-          actions.map((action) => ({
-            identifier: action.id,
-            buttonTitle: action.title,
-            options: { opensAppToForeground: action.opensApp, isAuthenticationRequired: !!action.requiresUnlock },
-          })),
-        ),
-      ),
-  );
-}
-
-async function readPermission(): Promise<PermissionState> {
-  const status = await Notifications.getPermissionsAsync();
-  const permission = { granted: status.granted, canAskAgain: status.canAskAgain };
-  usePushState.setState({ permission });
-  return permission;
-}
-
-/** Called from the explanation sheet's "Turn on" button, never at launch. */
-export async function requestPushPermission(): Promise<boolean> {
-  markExplained();
-  const status = await Notifications.requestPermissionsAsync({
-    ios: { allowAlert: true, allowBadge: true, allowSound: true },
-  });
-  usePushState.setState({ permission: { granted: status.granted, canAskAgain: status.canAskAgain } });
-  if (status.granted) await registerDevice();
-  return status.granted;
-}
-
-/** "Not now" on the explanation sheet: don't ask again on this phone; Settings still offers it. */
-export function markExplained() {
-  prefsStorage.set(EXPLAINED_KEY, true);
-  usePushState.setState({ explained: true });
-}
-
-export function openNotificationSettings() {
-  void Linking.openSettings();
-}
-
-async function sendToken(token: string, nativeKind: 'apns' | 'fcm') {
-  const { error } = await api.PUT('/api/v1/notifications/devices', {
-    body: {
-      token,
-      token_kind: 'fcm',
-      native_kind: nativeKind,
-      bundle_id: Application.applicationId ?? '',
-      app_environment: config.appEnv,
-      locale: Intl.DateTimeFormat().resolvedOptions().locale,
-    },
-  });
-  usePushState.setState({ registered: !error });
-}
-
-/** iOS: the PushKit token that rings this iPhone for voice offers (M08). Sent to Apple directly. */
-async function sendVoipToken() {
-  const token = KoraRing.voipToken();
-  if (!token) return;
-  await api.PUT('/api/v1/notifications/devices', {
-    body: {
-      token,
-      token_kind: 'apns_voip',
-      native_kind: 'apns',
-      bundle_id: Application.applicationId ?? '',
-      app_environment: config.appEnv,
-      locale: Intl.DateTimeFormat().resolvedOptions().locale,
-    },
-  });
-}
-
-/** Native token (FCM on Android, APNs on iOS via FCM's bridge) → PUT /notifications/devices. */
-export async function registerDevice(): Promise<void> {
-  const { status, preview } = useSession.getState();
-  if (status !== 'signedIn' || preview) return;
-  // VoIP pushes need no notification permission: CallKit is the permission.
-  void sendVoipToken().catch(() => undefined);
-  if (!(await readPermission()).granted) return;
-  try {
-    const token = await Notifications.getDevicePushTokenAsync();
-    // iOS hands us an APNs token; the API converts it to an FCM token (FCM's APNs bridge).
-    if (typeof token.data === 'string') await sendToken(token.data, token.type === 'ios' ? 'apns' : 'fcm');
-  } catch {
-    usePushState.setState({ registered: false });
-  }
-}
-
-/** Settings → Notifications → "Send test notification" (this phone only). */
-export async function sendTestPush(): Promise<{ ok: boolean; message?: string }> {
-  const { error } = await api.POST('/api/v1/notifications/devices/test');
-  if (!error) return { ok: true };
-  const detail = (error as { detail?: string }).detail;
-  return { ok: false, message: detail ?? 'The test could not be sent.' };
-}
-
 function schemes(): string[] {
   const scheme = Constants.expoConfig?.scheme;
   return Array.isArray(scheme) ? scheme : scheme ? [scheme] : [];
-}
-
-async function acknowledge(data: PushData): Promise<boolean> {
-  if (!data.org || !data.inboxId) return false;
-  if (!(await ensureBackgroundSession(data.org))) return false;
-  const { error } = await api.POST('/api/v1/{organisation_id}/notifications/{item_id}/read', {
-    params: { path: { item_id: data.inboxId } },
-  });
-  return !error;
-}
-
-/** Decline from the notification, without opening the app. Same idempotency rules as in-app. */
-async function declineFromPush(data: PushData): Promise<boolean> {
-  if (!data.org || !data.assignmentId) return false;
-  if (!(await ensureBackgroundSession(data.org))) return false;
-  const result = await api.POST('/api/v1/{organisation_id}/workspace/offers/{assignment_id}/reject', {
-    params: { path: { assignment_id: data.assignmentId } },
-    body: { reason: '' },
-    headers: idempotencyHeaders({ push: data.assignmentId }),
-  });
-  // 409/404: already taken or expired — nothing left to decline.
-  const status: number = result.response.status;
-  return !result.error || status === 409 || status === 404;
-}
-
-/**
- * Reject an approval from the notification (M10). The OS runs this only on an unlocked phone,
- * which is the proof: the server gives a reject-only step-up token for it, never an approve one.
- */
-async function rejectApprovalFromPush(data: PushData): Promise<boolean> {
-  if (!data.org || !data.requestId) return false;
-  if (!(await ensureBackgroundSession(data.org))) return false;
-  const stepUp = await api.POST('/api/v1/auth/step-up', {
-    body: { method: 'device_unlock', scope: 'approval.reject' },
-  });
-  if (!stepUp.data) return false;
-  const result = await api.POST('/api/v1/{organisation_id}/actions/{request_id}/reject', {
-    params: { path: { request_id: data.requestId } },
-    body: { reason: NOTIFICATION_REJECT_REASON, from_notification: true },
-    headers: {
-      'X-Kora-Step-Up': stepUp.data.step_up_token,
-      ...idempotencyHeaders({ push: data.requestId, decision: 'reject' }),
-    },
-  });
-  return !result.error;
 }
 
 function routeAfterUnlock(path: string) {
@@ -282,22 +101,10 @@ async function handleResponse(response: Notifications.NotificationResponse) {
   const data = parsePushData(response.notification.request.content.data);
   if (!data) return;
   Sentry.addBreadcrumb({ category: 'push', message: 'response', data: { type: data.type, class: data.pushClass } });
-  if (response.actionIdentifier === 'acknowledge') {
-    // Failure (signed out, offline) opens the app instead of failing silently (MOB-PUSH-15).
-    if (!(await acknowledge(data))) openFromPush(data);
-    return;
-  }
-  if (response.actionIdentifier === 'decline') {
-    // Failure opens the Desk so the agent can decline there.
-    if (!(await declineFromPush(data))) openFromPush(data);
-    return;
-  }
-  if (isApprovalReject(data, response.actionIdentifier)) {
-    // Failure (decided already, offline) opens the approval so they can see why.
-    if (!(await rejectApprovalFromPush(data))) openFromPush(data);
-    return;
-  }
-  openFromPush(data, response.actionIdentifier);
+  const done = runBackgroundAction(data, response.actionIdentifier);
+  if (!done) return openFromPush(data, response.actionIdentifier);
+  // Failure (signed out, offline, already decided) opens the app instead of failing silently (MOB-PUSH-15).
+  if (!(await done)) openFromPush(data);
 }
 
 function handleSilent(data: PushData) {
@@ -310,9 +117,7 @@ TaskManager.defineTask<Notifications.NotificationTaskPayload>(BACKGROUND_TASK, a
   if (!payload) return Notifications.BackgroundNotificationTaskResult.NoData;
   if ('actionIdentifier' in payload) {
     const data = parsePushData(payload.notification.request.content.data);
-    if (data && payload.actionIdentifier === 'acknowledge') await acknowledge(data);
-    if (data && payload.actionIdentifier === 'decline') await declineFromPush(data);
-    if (data && isApprovalReject(data, payload.actionIdentifier)) await rejectApprovalFromPush(data);
+    if (data) await runBackgroundAction(data, payload.actionIdentifier);
     return Notifications.BackgroundNotificationTaskResult.NewData;
   }
   const raw = (payload as { data?: { dataString?: string } | Record<string, unknown> }).data;
@@ -364,7 +169,12 @@ export function installPush() {
 
   void setupChannelsAndCategories().catch(() => undefined);
   void Notifications.registerTaskAsync(BACKGROUND_TASK).catch(() => undefined);
-  Notifications.addPushTokenListener(() => void registerDevice());
+  // Send the token the event carries: calling registerDevice here would ask for the token again,
+  // which fires this event again, forever.
+  Notifications.addPushTokenListener((token) => {
+    const { status, preview } = useSession.getState();
+    if (status === 'signedIn' && !preview) void sendToken(token).catch(() => undefined);
+  });
   KoraRing.onVoipToken(() => void registerDevice());
   Notifications.addNotificationResponseReceivedListener((response) => void handleResponse(response));
 
@@ -393,7 +203,7 @@ export function installPush() {
   });
 
   onSignOutWipe(async () => {
-    usePushState.setState({ registered: false });
+    forgetRegistration();
     await Notifications.setBadgeCountAsync(0).catch(() => undefined);
     await Notifications.dismissAllNotificationsAsync().catch(() => undefined);
   });

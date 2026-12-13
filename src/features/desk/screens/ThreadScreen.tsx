@@ -1,7 +1,7 @@
 import { FlashList } from '@shopify/flash-list';
 import * as Crypto from 'expo-crypto';
 import { Stack, useRouter } from 'expo-router';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -41,6 +41,8 @@ export function ThreadScreen({ interactionId, pane }: { interactionId: string; p
   const interaction = useConversation(interactionId);
   const draft = useDraft<string>('reply', interactionId, '');
   const [pending, setPending] = useState<Pending[]>([]);
+  // What this screen sent, by server id: a failed message comes back without its file or template.
+  const sent = useRef(new Map<string, Outgoing>());
   const [transferOpen, setTransferOpen] = useState(false);
   const [now, setNow] = useState(() => Date.now());
 
@@ -87,7 +89,9 @@ export function ThreadScreen({ interactionId, pane }: { interactionId: string; p
         if (entry.file && !entry.vars.uploadId) {
           entry.vars.uploadId = (await uploadAttachment(interactionId, entry.file)).upload_id;
         }
-        await sendMessage(entry.vars);
+        const { message_id } = await sendMessage(entry.vars);
+        const { body, templateName } = entry.vars;
+        sent.current.set(message_id, { body, templateName, file: entry.file });
         await thread.refetch();
         setPending((list) => list.filter((p) => p.vars.localId !== entry.vars.localId));
       } catch (error) {
@@ -98,33 +102,38 @@ export function ThreadScreen({ interactionId, pane }: { interactionId: string; p
     [interactionId, thread],
   );
 
-  const send = useCallback(
-    (outgoing: Outgoing) => {
+  const queue = useCallback(
+    (outgoing: Outgoing, localId: string) => {
       const entry: Pending = {
-        vars: {
-          interactionId,
-          body: outgoing.body,
-          templateName: outgoing.templateName ?? null,
-          localId: `local-${Crypto.randomUUID()}`,
-        },
+        vars: { interactionId, body: outgoing.body, templateName: outgoing.templateName ?? null, localId },
         file: outgoing.file ?? null,
         failed: false,
       };
-      if (!outgoing.templateName) void draft.clear();
       setPending((list) => [...list, entry]);
       void deliver(entry);
     },
-    [interactionId, deliver, draft],
+    [interactionId, deliver],
+  );
+
+  /** From the composer: a typed message or file also empties the reply box. */
+  const send = useCallback(
+    (outgoing: Outgoing) => {
+      if (!outgoing.templateName) void draft.clear();
+      queue(outgoing, `local-${Crypto.randomUUID()}`);
+    },
+    [queue, draft],
   );
 
   const retry = useCallback(
     (message: Bubble) => {
-      const local = pending.find((p) => p.vars.localId === message.id);
+      // One resend per failed server message at a time, so a second tap can't send it twice.
+      const retryId = `retry-${message.id}`;
+      const local = pending.find((p) => p.vars.localId === message.id || p.vars.localId === retryId);
       // A local failure resends with the same key; a provider failure is sent again as new.
-      if (local) void deliver(local);
-      else send({ body: message.body });
+      if (!local) queue(sent.current.get(message.id) ?? { body: message.body }, retryId);
+      else if (local.failed) void deliver(local);
     },
-    [pending, deliver, send],
+    [pending, deliver, queue],
   );
 
   function more() {

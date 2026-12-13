@@ -99,4 +99,61 @@ describe('tenant routes', () => {
     await client.GET('/api/v1/{organisation_id}/organisations/me');
     expect(calls[0].url).toBe('http://api.test/api/v1/org-7/organisations/me');
   });
+
+  // On the device, fetch's responses are not instances of the global Response (React Native's
+  // fetch polyfill), and openapi-fetch rejects a middleware result that fails `instanceof Response`.
+  describe('with a fetch whose responses are not the global Response', () => {
+    const foreignJson = (status: number, body: unknown) => asForeign(json(status, body));
+
+    it('returns the data of an ordinary request', async () => {
+      const fetch = jest.fn(async () => foreignJson(200, { role: 'owner' })) as unknown as typeof globalThis.fetch;
+      const client = createApiClient({ baseUrl: 'http://api.test', clientHeader: 'x', fetch });
+
+      const me = unwrap(await client.GET('/api/v1/auth/me'));
+
+      expect(me.role).toBe('owner');
+    });
+
+    it('returns the retried data after a refresh', async () => {
+      let token = 'old';
+      const fetch = jest.fn(async (input: Request) =>
+        input.headers.get('Authorization') === 'Bearer new'
+          ? foreignJson(200, { role: 'owner' })
+          : foreignJson(401, { detail: 'expired' }),
+      ) as unknown as typeof globalThis.fetch;
+      const client = createApiClient({
+        baseUrl: 'http://api.test',
+        clientHeader: 'x',
+        getAccessToken: () => token,
+        refresh: async () => {
+          token = 'new';
+          return true;
+        },
+        fetch,
+      });
+
+      const me = unwrap(await client.GET('/api/v1/auth/me'));
+
+      expect(me.role).toBe('owner');
+    });
+  });
 });
+
+function json(status: number, body: unknown) {
+  return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+}
+
+/** Behaves like the response but is not an instance of the global Response. */
+function asForeign(response: Response): Response {
+  const foreign = new Proxy(
+    {},
+    {
+      get: (_target, key) => {
+        const value = Reflect.get(response, key, response);
+        return typeof value === 'function' ? value.bind(response) : value;
+      },
+    },
+  ) as Response;
+  expect(foreign instanceof Response).toBe(false);
+  return foreign;
+}

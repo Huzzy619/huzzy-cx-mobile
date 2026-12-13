@@ -39,7 +39,10 @@ export default function AppLayout() {
 
   return (
     <>
-      <Stack screenOptions={{ ...headerOptions(theme), headerLargeTitle: false }}>
+      {/* Back is a bare chevron: the screen behind is the tab group, whose route name isn't a title. */}
+      <Stack
+        screenOptions={{ ...headerOptions(theme), headerLargeTitle: false, headerBackButtonDisplayMode: 'minimal' }}
+      >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="start" options={{ headerShown: false, animation: 'none' }} />
         <Stack.Screen name="settings/index" options={{ title: 'Account', headerLargeTitle: true }} />

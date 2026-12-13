@@ -6,7 +6,9 @@
  */
 module.exports = (config) => ({
   type: 'widget',
-  name: 'KoraWidgets',
+  // Not "KoraWidgets": the kora-widgets native module's pod has that name, and the two
+  // Swift modules would collide in the build folder (iOS 17 target vs the app's 16.4).
+  name: 'KoraWidgetsExtension',
   displayName: 'Kora',
   // <app bundle id>.widgets: the widget derives the app group and URL scheme from this.
   bundleIdentifier: '.widgets',

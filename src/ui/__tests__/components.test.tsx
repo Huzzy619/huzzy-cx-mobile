@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Text as RNText } from 'react-native';
 
 import { ApiError } from '@/api/errors';
-import { Badge, Button, MaskedValue, ProvenanceLabel, Screen, StatusBadge } from '@/ui';
+import { Badge, Button, Delta, MaskedValue, ProvenanceLabel, Screen, StatusBadge } from '@/ui';
 
 jest.mock('expo-haptics', () => ({
   impactAsync: jest.fn(),
@@ -42,6 +42,19 @@ describe('badges', () => {
     expect(screen.getByText('Live')).toBeTruthy();
     expect(screen.getByText('In progress')).toBeTruthy();
     expect(screen.getByText('AI')).toBeTruthy();
+  });
+});
+
+describe('Delta', () => {
+  it('shows a signed change with its unit', async () => {
+    await render(<Delta change={-3} unit=" pts" />);
+    expect(screen.getByText('−3 pts')).toBeTruthy();
+  });
+
+  // A bare "0" next to a count reads as a second value.
+  it('says "No change" instead of zero', async () => {
+    await render(<Delta change={0} unit="" />);
+    expect(screen.getByText('No change')).toBeTruthy();
   });
 });
 

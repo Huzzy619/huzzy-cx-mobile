@@ -72,6 +72,7 @@ jest.mock('expo-audio', () => ({
     replace: jest.fn(),
     seekTo: jest.fn(),
     setPlaybackRate: jest.fn(),
+    addListener: jest.fn(() => ({ remove: jest.fn() })),
   })),
   useAudioPlayerStatus: jest.fn(() => ({ playing: false, isBuffering: false, currentTime: 0, duration: 0 })),
 }));

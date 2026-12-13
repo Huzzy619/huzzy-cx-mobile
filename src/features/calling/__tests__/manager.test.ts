@@ -71,7 +71,7 @@ beforeEach(async () => {
   useCall.setState({ rejoin: null });
   // Cleared after ending the previous test's call, so its wrap-up navigation doesn't leak in.
   jest.clearAllMocks();
-  api.acceptVoice.mockResolvedValue({ token: 't', livekit_url: 'wss://lk', room_name: 'r' } as never);
+  api.acceptVoice.mockResolvedValue({ token: 't', media_url: 'wss://lk', room_name: 'r' } as never);
   api.endCall.mockResolvedValue({} as never);
   api.setHold.mockResolvedValue({ hold_audio: true } as never);
   api.ackRing.mockResolvedValue(undefined);
@@ -150,7 +150,7 @@ it('offers and performs a rejoin after a relaunch', async () => {
   api.activeCalls.mockResolvedValue([
     { interaction_id: 'i9', assignment_id: 'a9', customer_label: 'Bo', queue_name: 'Q', rejoin_until: 50 } as never,
   ]);
-  api.rejoinCall.mockResolvedValue({ token: 't2', livekit_url: 'wss://lk', room_name: 'r', on_hold: true } as never);
+  api.rejoinCall.mockResolvedValue({ token: 't2', media_url: 'wss://lk', room_name: 'r', on_hold: true } as never);
   await checkForRejoin();
   expect(useCall.getState().rejoin).toMatchObject({ interactionId: 'i9', until: 50_000 });
   await expect(rejoin()).resolves.toBe(true);
@@ -172,7 +172,7 @@ const intervention = {
   ended_at: null,
   ended_reason: '',
   token: 't',
-  livekit_url: 'wss://lk',
+  media_url: 'wss://lk',
   can_publish: false,
 };
 
@@ -311,5 +311,55 @@ describe('rings', () => {
     receiveRing(ring, { shownBySystem: true });
     stopRinging({ assignmentId: 'someone-else', reason: 'accepted' });
     expect(useCall.getState().phase).toBe('ringing');
+  });
+});
+
+// --- Hanging up while still connecting ---------------------------------------------
+
+/** A promise the test settles by hand, to stop `join` at one of its awaits. */
+function held<T>() {
+  let release!: (value: T) => void;
+  const promise = new Promise<T>((resolve) => (release = resolve));
+  return { promise, release };
+}
+
+describe('hanging up while connecting', () => {
+  const accepted = { token: 't', media_url: 'wss://lk', room_name: 'r' } as never;
+
+  async function hangUpDuring(release: () => void, joining: Promise<boolean>) {
+    await flush();
+    await hangUp();
+    await flush();
+    jest.clearAllMocks();
+    release();
+    await expect(joining).resolves.toBe(false);
+    expect(useCall.getState().phase).toBe('ended');
+  }
+
+  it('before the token arrives: never joins the room', async () => {
+    const token = held<never>();
+    api.acceptVoice.mockReturnValueOnce(token.promise);
+    await hangUpDuring(() => token.release(accepted), acceptVoiceOffer(offer));
+    expect(media.connect).not.toHaveBeenCalled();
+  });
+
+  it('while audio starts: stops the audio again and never joins', async () => {
+    const audio = held<undefined>();
+    media.configureAudio.mockReturnValueOnce(audio.promise);
+    await hangUpDuring(() => audio.release(undefined), acceptVoiceOffer(offer));
+    expect(media.connect).not.toHaveBeenCalled();
+    expect(media.stopAudio).toHaveBeenCalled();
+  });
+
+  it('while the room connects: leaves the room that connected late', async () => {
+    const room = held<undefined>();
+    media.connect.mockImplementationOnce(async (_url, _token, h) => {
+      await room.promise;
+      h.onConnected();
+    });
+    await hangUpDuring(() => room.release(undefined), acceptVoiceOffer(offer));
+    expect(media.disconnect).toHaveBeenCalled();
+    expect(media.stopAudio).toHaveBeenCalled();
+    expect(system.connected).not.toHaveBeenCalled();
   });
 });

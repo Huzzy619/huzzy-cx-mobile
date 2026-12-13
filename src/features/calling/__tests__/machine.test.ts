@@ -1,6 +1,7 @@
 import {
   callReducer,
   dtmfCode,
+  callStatusLabel,
   elapsedLabel,
   initialCall,
   micOpen,
@@ -150,5 +151,22 @@ describe('interventions (M09)', () => {
     expect(callReducer(watched, { type: 'SUPERVISOR', mode: null }).supervisorMode).toBeNull();
     // A supervisor's own call ignores other supervisors.
     expect(callReducer(supervising, { type: 'SUPERVISOR', mode: 'barge' })).toBe(supervising);
+  });
+});
+
+describe('call status label', () => {
+  const active: CallState = { ...initialCall, phase: 'active', connectedAt: 1_000 };
+
+  it('counts the call, or says why audio is held', () => {
+    expect(callStatusLabel(active, 66_000)).toBe('01:05');
+    expect(callStatusLabel({ ...active, onHold: true }, 66_000)).toBe('On hold');
+    expect(callStatusLabel({ ...active, interrupted: true }, 66_000)).toBe('Held for another call');
+    expect(callStatusLabel({ ...active, onHold: true, interrupted: true }, 66_000)).toBe('On hold');
+  });
+
+  it('names the phase when the call is not active', () => {
+    expect(callStatusLabel({ ...active, phase: 'connecting' }, 0)).toBe('Connecting…');
+    expect(callStatusLabel({ ...active, phase: 'reconnecting', onHold: true }, 0)).toBe('Reconnecting…');
+    expect(callStatusLabel({ ...active, phase: 'ended' }, 0)).toBe('Call ended');
   });
 });

@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
 import { formatWait } from '@/core/format';
-import { enumLabel } from '@/core/labels';
 import { useRealtimeState } from '@/lib/realtime';
 import { setWidgetQueue } from '@/lib/widgets';
 import { makeStyles, toneColors, useTheme } from '@/theme';
@@ -20,14 +19,19 @@ import {
   useSizeClass,
 } from '@/ui';
 
-import { useFloor, type Floor, type FloorLive, type FloorPerson, type FloorQueue } from '../api';
+import { useFloor, type Floor, type FloorLive, type FloorQueue } from '../api';
 import { LiveRow, PersonRow, QueueRow } from '../components/FloorRows';
 import { LiveSheet } from '../components/LiveSheet';
-import { floorAlerts, freshnessLabel, type FloorAlert } from '../live';
+import {
+  detailFor,
+  floorAlerts,
+  freshnessLabel,
+  type FloorAlert,
+  type FloorDetail,
+  type FloorSelection,
+} from '../live';
 
 type Tab = 'queues' | 'live' | 'people';
-
-type Detail = { title: string; summary: string; rows: FloorLive[] };
 
 /**
  * MOB-SCR-20 Floor: live KPIs, the alerts that need a supervisor, then queues, live
@@ -48,34 +52,19 @@ function FloorBody({ floor }: { floor: Floor }) {
   const live = useRealtimeState((s) => s.state === 'live');
   const now = useNow(5_000);
   const [tab, setTab] = useState<Tab>('queues');
-  const [openLive, setOpenLive] = useState<FloorLive | null>(null);
-  const [openQueue, setOpenQueue] = useState<FloorQueue | null>(null);
-  const [openPerson, setOpenPerson] = useState<FloorPerson | null>(null);
+  const [openLiveId, setOpenLiveId] = useState<string | null>(null);
+  const [selected, setSelected] = useState<FloorSelection | null>(null);
   const wide = useSizeClass() === 'regular';
   const alerts = floorAlerts(floor);
+  const detail = detailFor(floor, selected);
+  // Read from the latest floor, so the sheet stays current and closes when the conversation ends.
+  const openLive = floor.live.find((row) => row.interaction_id === openLiveId) ?? null;
+  const showLive = (row: FloorLive) => setOpenLiveId(row.interaction_id);
 
-  const showQueue = (queue: FloorQueue) => {
-    setOpenPerson(null);
-    setOpenQueue(queue);
-  };
-  const showPerson = (person: FloorPerson) => {
-    setOpenQueue(null);
-    setOpenPerson(person);
-  };
+  const showQueue = (queue: FloorQueue) => setSelected({ kind: 'queue', id: queue.id });
   const openAlert = (alert: FloorAlert) => {
     const queue = floor.queues.find((row) => row.id === alert.queueId);
     if (queue) showQueue(queue);
-  };
-
-  const queueDetail: Detail | null = openQueue && {
-    title: openQueue.name,
-    summary: queueSummary(openQueue),
-    rows: floor.live.filter((row) => row.queue === openQueue.name),
-  };
-  const personDetail: Detail | null = openPerson && {
-    title: openPerson.name,
-    summary: enumLabel('presence', openPerson.presence),
-    rows: floor.live.filter((row) => row.agent_name === openPerson.name),
   };
 
   const list = (
@@ -122,7 +111,7 @@ function FloorBody({ floor }: { floor: Floor }) {
             <LiveRow
               key={row.interaction_id}
               row={row}
-              onPress={() => setOpenLive(row)}
+              onPress={() => showLive(row)}
               last={i === floor.live.length - 1}
             />
           ))}
@@ -131,7 +120,7 @@ function FloorBody({ floor }: { floor: Floor }) {
             <PersonRow
               key={person.agent_id}
               person={person}
-              onPress={() => showPerson(person)}
+              onPress={() => setSelected({ kind: 'person', id: person.agent_id })}
               last={i === floor.people.length - 1}
             />
           ))}
@@ -145,10 +134,9 @@ function FloorBody({ floor }: { floor: Floor }) {
     </ScrollView>
   );
 
-  const liveSheet = <LiveSheet row={openLive} onClose={() => setOpenLive(null)} />;
+  const liveSheet = <LiveSheet row={openLive} onClose={() => setOpenLiveId(null)} />;
 
   if (wide) {
-    const detail = queueDetail ?? personDetail;
     return (
       <>
         <TwoPane
@@ -160,7 +148,7 @@ function FloorBody({ floor }: { floor: Floor }) {
                 <Text variant="title" accessibilityRole="header">
                   {detail.title}
                 </Text>
-                <DetailBody detail={detail} onOpen={setOpenLive} />
+                <DetailBody detail={detail} onOpen={showLive} />
               </ScrollView>
             ) : (
               <EmptyState
@@ -181,19 +169,11 @@ function FloorBody({ floor }: { floor: Floor }) {
       {list}
       {liveSheet}
       <DetailSheet
-        detail={queueDetail}
-        onClose={() => setOpenQueue(null)}
+        detail={detail}
+        onClose={() => setSelected(null)}
         onOpen={(row) => {
-          setOpenQueue(null);
-          setOpenLive(row);
-        }}
-      />
-      <DetailSheet
-        detail={personDetail}
-        onClose={() => setOpenPerson(null)}
-        onOpen={(row) => {
-          setOpenPerson(null);
-          setOpenLive(row);
+          setSelected(null);
+          showLive(row);
         }}
       />
     </>
@@ -241,7 +221,7 @@ function AlertRow({ alert, onPress }: { alert: FloorAlert; onPress: () => void }
 }
 
 /** Queue or person detail: a summary line and the live conversations that belong to it. */
-function DetailBody({ detail, onOpen }: { detail: Detail; onOpen: (row: FloorLive) => void }) {
+function DetailBody({ detail, onOpen }: { detail: FloorDetail; onOpen: (row: FloorLive) => void }) {
   const styles = useStyles();
   const { summary, rows } = detail;
   return (
@@ -269,7 +249,7 @@ function DetailSheet({
   onClose,
   onOpen,
 }: {
-  detail: Detail | null;
+  detail: FloorDetail | null;
   onClose: () => void;
   onOpen: (row: FloorLive) => void;
 }) {
@@ -278,17 +258,6 @@ function DetailSheet({
       {detail ? <DetailBody detail={detail} onOpen={onOpen} /> : null}
     </Sheet>
   );
-}
-
-function queueSummary(queue: FloorQueue): string {
-  const parts = [
-    `${queue.waiting} waiting`,
-    queue.oldest_wait_seconds !== null ? `oldest ${formatWait(queue.oldest_wait_seconds)}` : null,
-    `target ${formatWait(queue.target_wait_seconds)}`,
-    queue.service_level !== null ? `${queue.service_level}% in target today` : null,
-    `${queue.abandoned_today} abandoned today`,
-  ];
-  return parts.filter(Boolean).join(' · ');
 }
 
 /** Re-render every `ms` so the freshness label keeps counting. */

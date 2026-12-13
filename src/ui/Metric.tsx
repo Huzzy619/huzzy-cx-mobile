@@ -31,7 +31,7 @@ export function Delta({
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
       {change !== 0 ? <Icon name={change > 0 ? 'trendUp' : 'trendDown'} size={12} color={tone} /> : null}
       <Text variant="caption" weight="semibold" color={tone} tabular>
-        {`${sign}${Math.abs(change)}${unit}`}
+        {change === 0 ? 'No change' : `${sign}${Math.abs(change)}${unit}`}
       </Text>
     </View>
   );

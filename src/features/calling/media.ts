@@ -109,7 +109,10 @@ export class CallMedia {
       });
     this.listenForTranscript(room, handlers.onTranscript);
     await room.connect(url, token, { autoSubscribe: true });
+    // Left (hung up) while we were connecting: close this room without opening its mic.
+    if (this.room !== room) return room.disconnect();
     if (publishMic) await room.localParticipant.setMicrophoneEnabled(true);
+    if (this.room !== room) return room.disconnect();
     handlers.onConnected();
   }
 

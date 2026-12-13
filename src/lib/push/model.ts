@@ -152,4 +152,14 @@ export function isApprovalReject(data: PushData, actionId: string): boolean {
   return actionId === 'reject' && data.type === 'high_risk_action.pending_approval' && !!data.requestId;
 }
 
+export type BackgroundAction = 'acknowledge' | 'decline' | 'rejectApproval';
+
+/** Which background work a notification button asks for; null when it just opens the app. */
+export function backgroundAction(data: PushData, actionId: string): BackgroundAction | null {
+  if (actionId === 'acknowledge') return 'acknowledge';
+  if (actionId === 'decline') return 'decline';
+  if (isApprovalReject(data, actionId)) return 'rejectApproval';
+  return null;
+}
+
 export const NOTIFICATION_REJECT_REASON = 'Rejected from the notification';

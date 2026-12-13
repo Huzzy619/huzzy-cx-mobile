@@ -43,6 +43,18 @@ export function withTenant(request: Request, organisationId: string | null | und
   return new Request(url, request);
 }
 
+/** Statuses whose Response must have no body. */
+const NULL_BODY_STATUSES = [101, 204, 205, 304];
+
+/** openapi-fetch only accepts a replacement response that is an instance of the global Response. */
+async function asGlobalResponse(
+  response: Pick<Response, 'status' | 'statusText' | 'headers' | 'arrayBuffer'>,
+): Promise<Response> {
+  if (response instanceof Response) return response;
+  const body = NULL_BODY_STATUSES.includes(response.status) ? null : await response.arrayBuffer();
+  return new Response(body, { status: response.status, statusText: response.statusText, headers: response.headers });
+}
+
 export function createApiClient(options: ApiClientOptions) {
   const fetchImpl = options.fetch ?? globalThis.fetch.bind(globalThis);
   const client = createClient<paths>({ baseUrl: options.baseUrl, fetch: fetchImpl });
@@ -76,14 +88,16 @@ export function createApiClient(options: ApiClientOptions) {
           .json()
           .catch(() => null)) as UpgradeInfo | null;
         if (body) options.onUpgradeRequired?.({ min_version: body.min_version, store_url: body.store_url });
-        return response;
+        return undefined;
       }
-      if (response.status !== 401 || !replay || !options.refresh) return response;
+      // Returning nothing keeps the response as it is. Returning it would fail openapi-fetch's
+      // `instanceof Response` check, because the device's fetch doesn't produce the global Response.
+      if (response.status !== 401 || !replay || !options.refresh) return undefined;
       const refreshed = await options.refresh();
-      if (!refreshed) return response;
+      if (!refreshed) return undefined;
       const retry = withAuth(replay);
       retry.headers.set('X-Correlation-Id', request.headers.get('X-Correlation-Id') ?? correlationId());
-      return fetchImpl(retry);
+      return asGlobalResponse(await fetchImpl(retry));
     },
     onError({ id }) {
       pending.delete(id);

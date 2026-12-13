@@ -7,7 +7,7 @@ import { maskPII } from '@/core/pii';
 import { makeStyles } from '@/theme';
 import { Icon, Text } from '@/ui';
 
-import { elapsedLabel, isLive } from '../machine';
+import { callStatusLabel, isLive } from '../machine';
 import { useCall } from '../manager';
 
 /** MOB-IA-04: while a call is live, a bar on every screen returns to it. */
@@ -30,14 +30,7 @@ export function CallBar() {
   // A supervisor's intervention returns to its own screen (M09).
   const screen = call.call.intervention ? '/intervention/' : '/call/';
   if (pathname.startsWith(screen)) return null;
-  const status =
-    call.phase === 'connecting'
-      ? 'Connecting…'
-      : call.phase === 'reconnecting'
-        ? 'Reconnecting…'
-        : call.onHold
-          ? 'On hold'
-          : elapsedLabel(call.connectedAt, now);
+  const status = callStatusLabel(call, now);
 
   return (
     <Pressable

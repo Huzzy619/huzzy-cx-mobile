@@ -18,7 +18,8 @@ export function useTeam() {
     queryFn: async () =>
       unwrap(
         await api.GET('/api/v1/{organisation_id}/organisations/me/users', {
-          params: { query: { page_size: 200 } },
+          // The API's page-size limit; one page covers the team sizes this screen is for.
+          params: { query: { page_size: 100 } },
         }),
       ).items,
     enabled: Boolean(org),
