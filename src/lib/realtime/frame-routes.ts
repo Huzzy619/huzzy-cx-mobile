@@ -31,6 +31,10 @@ export function routeFrame(frame: Frame, ctx: FrameContext): FrameWork {
   const interaction = str(p.interaction_id);
 
   switch (frame.type) {
+    case 'assistant.insight.ready':
+      // A new daily digest (AK10): Home's strip and the digest screen refetch.
+      work.invalidate.push(['org', org, 'insights']);
+      break;
     case 'notification.toast':
       work.invalidate.push(qk.notifications(org));
       work.effects.push({ kind: 'toast', title: String(p.title ?? ''), body: String(p.body ?? '') });

@@ -1139,6 +1139,98 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/{organisation_id}/assistant/insights/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Insight Config */
+        get: operations["apps_assistant_views_insights_get_insight_config"];
+        /** Update Insight Config */
+        put: operations["apps_assistant_views_insights_update_insight_config"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{organisation_id}/assistant/insights/daily": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Daily Insights
+         * @description A day's digest (default: the latest), with only the cards you may see.
+         */
+        get: operations["apps_assistant_views_insights_daily_insights"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{organisation_id}/assistant/insights/items/{item_id}/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Insight Feedback */
+        post: operations["apps_assistant_views_insights_insight_feedback"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{organisation_id}/assistant/insights/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview Insights
+         * @description Build yesterday's digest now without sending it; 3 a day.
+         */
+        post: operations["apps_assistant_views_insights_preview_insights"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{organisation_id}/assistant/insights/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Retry Insights */
+        post: operations["apps_assistant_views_insights_retry_insights"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/{organisation_id}/assistant/messages/{message_id}/feedback": {
         parameters: {
             query?: never;
@@ -3611,6 +3703,43 @@ export interface paths {
          * @description Index a conversation once post-call enrichment is done (ASK-CI-31).
          */
         post: operations["apps_assistant_views_internal_index"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{organisation_id}/internal/assistant/insights/build": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Insight Build
+         * @description Build one organisation's digest for one day (ASK-DI-01).
+         */
+        post: operations["apps_assistant_views_internal_insight_build"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{organisation_id}/internal/assistant/insights/deliver": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Insight Deliver */
+        post: operations["apps_assistant_views_internal_insight_deliver"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7511,6 +7640,48 @@ export interface components {
              */
             id: string;
         };
+        /** DailyDigestOut */
+        DailyDigestOut: {
+            /**
+             * Can Configure
+             * @default false
+             */
+            can_configure: boolean;
+            /** Date */
+            date?: string | null;
+            /**
+             * Explained
+             * @default true
+             */
+            explained: boolean;
+            /** Generated At */
+            generated_at?: string | null;
+            /**
+             * Headline
+             * @default
+             */
+            headline: string;
+            /** Items */
+            items?: components["schemas"]["InsightItemOut"][];
+            /** Last Ready Date */
+            last_ready_date?: string | null;
+            /**
+             * Preview
+             * @default false
+             */
+            preview: boolean;
+            /** Run At Local */
+            run_at_local?: string | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "off" | "none" | "pending" | "running" | "ready" | "failed" | "skipped";
+            /** Window From */
+            window_from?: string | null;
+            /** Window To */
+            window_to?: string | null;
+        };
         /**
          * DecideIn
          * @description Optional body for approve / reject. The web sends none.
@@ -8538,6 +8709,170 @@ export interface components {
              * @default 20
              */
             page_size: number;
+        };
+        /** InsightConfigIn */
+        InsightConfigIn: {
+            /** Audience Roles */
+            audience_roles?: ("owner" | "admin" | "supervisor" | "qa" | "finance")[];
+            /** Channels */
+            channels?: ("voice" | "whatsapp" | "webchat" | "instagram" | "discord" | "tiktok")[];
+            /**
+             * Days
+             * @default all
+             * @enum {string}
+             */
+            days: "all" | "weekdays";
+            delivery: components["schemas"]["InsightDeliveryIn"];
+            /** Enabled */
+            enabled: boolean;
+            /** Focus */
+            focus?: ("metric_shift" | "reason_spike" | "version_regression" | "queue_health" | "cost_trend" | "campaign_health" | "best_day")[];
+            /**
+             * Max Items
+             * @default 6
+             */
+            max_items: number;
+            /** Queue Ids */
+            queue_ids?: string[];
+            /** Run At Local */
+            run_at_local: string;
+            /**
+             * Sensitivity
+             * @default balanced
+             * @enum {string}
+             */
+            sensitivity: "quieter" | "balanced" | "more";
+            /**
+             * Timezone
+             * @default
+             */
+            timezone: string;
+        };
+        /** InsightConfigOut */
+        InsightConfigOut: {
+            /** Audience Roles */
+            audience_roles: string[];
+            /** Channels */
+            channels: string[];
+            /** Credits Per Day */
+            credits_per_day: number;
+            /** Days */
+            days: string;
+            /** Delivery */
+            delivery: {
+                [key: string]: string[];
+            };
+            /** Enabled */
+            enabled: boolean;
+            /** Focus */
+            focus: string[];
+            /** Kinds */
+            kinds: components["schemas"]["InsightKindOut"][];
+            /** Max Items */
+            max_items: number;
+            /** Notes */
+            notes: components["schemas"]["InsightNoteOut"][];
+            /** Organisation Timezone */
+            organisation_timezone: string;
+            /** Previews Left */
+            previews_left: number;
+            /** Queue Ids */
+            queue_ids: string[];
+            /** Run At Local */
+            run_at_local: string;
+            /** Sensitivity */
+            sensitivity: string;
+            /** Timezone */
+            timezone: string;
+        };
+        /** InsightDeliveryIn */
+        InsightDeliveryIn: {
+            /** Email */
+            email?: ("owner" | "admin" | "supervisor" | "qa" | "finance")[];
+            /** Inbox */
+            inbox?: ("owner" | "admin" | "supervisor" | "qa" | "finance")[];
+            /** Push */
+            push?: ("owner" | "admin" | "supervisor" | "qa" | "finance")[];
+        };
+        /** InsightFeedbackIn */
+        InsightFeedbackIn: {
+            /**
+             * Reason
+             * @default
+             * @enum {string}
+             */
+            reason: "" | "not_useful" | "wrong" | "already_knew" | "not_my_area";
+            /** Useful */
+            useful: boolean;
+        };
+        /** InsightItemOut */
+        InsightItemOut: {
+            /** Actions */
+            actions: {
+                [key: string]: unknown;
+            }[];
+            /** Drivers */
+            drivers: {
+                [key: string]: unknown;
+            }[];
+            /** Figures */
+            figures: {
+                [key: string]: unknown;
+            };
+            /** Headline */
+            headline: string;
+            /** Id */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** My Feedback */
+            my_feedback?: boolean | null;
+            /** Positive */
+            positive: boolean;
+            /** Rank */
+            rank: number;
+            /** Severity */
+            severity: string;
+            /** Summary */
+            summary: string;
+        };
+        /** InsightKindOut */
+        InsightKindOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+        };
+        /** InsightNoteOut */
+        InsightNoteOut: {
+            /** Changed On */
+            changed_on?: string | null;
+            /** Kind */
+            kind: string;
+            /** Label */
+            label: string;
+            /** Note */
+            note: string;
+            /** Steps */
+            steps: number;
+        };
+        /**
+         * InsightWorkIn
+         * @description The daily insights workflow's calls (internal).
+         */
+        InsightWorkIn: {
+            /** Date */
+            date: string;
+            /**
+             * Force
+             * @default false
+             */
+            force: boolean;
+            /**
+             * Organisation Id
+             * Format: uuid
+             */
+            organisation_id: string;
         };
         /** IntegrationOut */
         IntegrationOut: {
@@ -14304,6 +14639,142 @@ export interface operations {
             };
         };
     };
+    apps_assistant_views_insights_get_insight_config: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InsightConfigOut"];
+                };
+            };
+        };
+    };
+    apps_assistant_views_insights_update_insight_config: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InsightConfigIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InsightConfigOut"];
+                };
+            };
+        };
+    };
+    apps_assistant_views_insights_daily_insights: {
+        parameters: {
+            query?: {
+                date?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailyDigestOut"];
+                };
+            };
+        };
+    };
+    apps_assistant_views_insights_insight_feedback: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InsightFeedbackIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    apps_assistant_views_insights_preview_insights: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailyDigestOut"];
+                };
+            };
+        };
+    };
+    apps_assistant_views_insights_retry_insights: {
+        parameters: {
+            query?: {
+                date?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailyDigestOut"];
+                };
+            };
+        };
+    };
     apps_assistant_views_assistance_answer_feedback: {
         parameters: {
             query?: never;
@@ -18155,6 +18626,58 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["PostcallIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    apps_assistant_views_internal_insight_build: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InsightWorkIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    apps_assistant_views_internal_insight_deliver: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InsightWorkIn"];
             };
         };
         responses: {

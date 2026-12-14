@@ -1,0 +1,21 @@
+# AK10: Home shows today's insights (headline and top cards); "See all insights" opens the digest,
+# where "Ask Kora about this" opens the sheet with the card's question. Set-up as for
+# cypress/e2e/insights/daily-band.cy.ts: task db:seedInsights for the signed-in user's organisation.
+# maestro test -e EMAIL=… -e PASSWORD=… e2e/insights/overview-digest.yaml
+appId: cx.kora.app.dev
+---
+- runFlow:
+    file: ../flows/sign-in.yaml
+- tapOn: 'Home'
+- scrollUntilVisible:
+    element: { id: 'home-insights' }
+- assertVisible: { id: 'home-insights-headline' }
+- assertVisible: 'Abandonment up to 40.0%'
+- tapOn: { id: 'home-insights-all' }
+- extendedWaitUntil:
+    visible: { id: 'insights-digest' }
+    timeout: 15000
+- assertVisible: 'Likely drivers'
+- tapOn: { id: 'insight-useful', index: 0 }
+- tapOn: { id: 'insight-ask', index: 0 }
+- assertVisible: '.*Tell me more about this insight.*'

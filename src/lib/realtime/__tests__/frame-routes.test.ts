@@ -21,6 +21,12 @@ describe('routeFrame', () => {
     ]);
   });
 
+  it('a new daily insights digest refreshes every insights query', () => {
+    expect(routeFrame({ type: 'assistant.insight.ready', payload: { date: '2026-12-13' } }, ctx).invalidate).toEqual([
+      ['org', 'org-1', 'insights'],
+    ]);
+  });
+
   it('offers and interventions', () => {
     expect(routeFrame({ type: 'offer.created', payload: {} }, ctx).invalidate).toEqual([qk.offers('org-1')]);
     expect(routeFrame({ type: 'intervention.ended', payload: { interaction_id: 'i' } }, ctx).invalidate).toEqual([

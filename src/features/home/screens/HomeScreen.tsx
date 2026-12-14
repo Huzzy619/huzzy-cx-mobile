@@ -10,6 +10,7 @@ import { Button, Card, ListRow, Screen, Section, SegmentedControl, Text } from '
 import { greeting, homeActions, hrefFor, type HomeAction } from '../actions';
 import { useHome, type Home, type Period } from '../api';
 import { ChannelList, FleetTiles, FloorStrip, TopIssueCard, WorkspaceHealth } from '../components/HomeParts';
+import { InsightsStrip } from '@/features/insights';
 import { PERIODS } from '../model';
 import { usePageContext } from '@/features/assistant';
 
@@ -30,6 +31,7 @@ export function HomeScreen() {
           <Hello />
           <SegmentedControl segments={PERIODS} value={period} onChange={setPeriod} />
           <TopIssueCard issue={data.top_issue} />
+          {data.fleet ? <InsightsStrip /> : null}
           {data.fleet ? <FleetTiles fleet={data.fleet} credits={data.credits} /> : null}
           {data.floor ? <FloorStrip floor={data.floor} /> : null}
           <Approvals count={data.approvals_pending} />

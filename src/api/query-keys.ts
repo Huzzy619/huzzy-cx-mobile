@@ -32,6 +32,8 @@ export const qk = {
   assistantThreads: (orgId: string) => ['org', orgId, 'assistant-threads'] as const,
   assistantThread: (orgId: string, id: string) => ['org', orgId, 'assistant-thread', id] as const,
   savedAnswers: (orgId: string) => ['org', orgId, 'saved-answers'] as const,
+  // Daily insights (AK10): the latest digest, or one day's.
+  insights: (orgId: string, date = 'latest') => ['org', orgId, 'insights', date] as const,
   // Approvals are never persisted: amounts and customers stay in memory (M10).
   approvals: (orgId: string, filter: 'pending' | 'decided') => ['org', orgId, 'approvals', filter] as const,
   approval: (orgId: string, id: string) => ['org', orgId, 'approvals', 'detail', id] as const,

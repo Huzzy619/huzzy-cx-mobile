@@ -14,6 +14,7 @@ describe('linkTarget', () => {
     ['https://app.kora.cx/app/customers/42/', '/customers/42', true],
     ['https://app.kora.cx/app/supervisor/approvals/ab-12', '/approvals/ab-12', true],
     ['kora://app/ask?thread=th-1', '/ask?thread=th-1', true],
+    ['kora://app/reports', '/reports/insights', true],
     ['https://app.kora.cx/app/supervisor/qa-studio/q1', '/quality/q1', true],
     ['https://app.kora.cx/app/supervisor', '/floor', true],
     ['https://app.kora.cx/app/workspace/omnichannel', '/desk', true],

@@ -48,8 +48,8 @@ const ROUTES: Route[] = [
   { pattern: /^\/app\/notifications\/?$/, to: () => '/notifications', needsSession: true },
   // Ask Kora plan pushes open the plan's conversation (AK07).
   { pattern: /^\/app\/ask\/?$/, to: (_m, q) => withQuery('/ask', q, ['thread']), needsSession: true },
-  // Ask Kora plan pushes open the plan's conversation (AK07).
-  { pattern: /^\/app\/ask\/?$/, to: (_m, q) => withQuery('/ask', q, ['thread']), needsSession: true },
+  // The daily insights push opens the digest (AK10).
+  { pattern: /^\/app\/reports\/?$/, to: () => '/reports/insights', needsSession: true },
   { pattern: /^\/app\/?$/, to: () => '/start', needsSession: true },
 ];
 
