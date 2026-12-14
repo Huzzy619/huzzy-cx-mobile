@@ -1,6 +1,6 @@
 // Generated from huzzy-cx/src/features/assistant/catalog/schema.ts by
 // huzzy-cx/scripts/export-assistant-catalog.mts. Do not edit.
-// source-sha256: f3e486504f54d7c91f1be5cbc50a17b96001c5991ef823afa70f069009fe2650
+// source-sha256: 7f8f57c3a91555b06aab83c69f9371516ca17d27d2c2cc67a439cd6921e71a06
 /**
  * The Ask Kora component catalog: names, descriptions and prop schemas.
  *
@@ -135,6 +135,34 @@ const interactionListProps = z.object({
   source,
 });
 
+const liveSignal = z.object({
+  key: z.string().describe("e.g. asks_for_person, sentiment, long_wait."),
+  reason: z.string().describe("Why it needs attention, e.g. 'Customer asked for a person'."),
+});
+
+/** A conversation going on now; the card follows it while it is shown (ASK-UI-30). */
+const liveCallCardProps = z.object({
+  interactionId: z.string(),
+  customer: z.string().nullable().optional(),
+  channel: z.string(),
+  queue: z.string().nullable().optional(),
+  status: z.string(),
+  handledBy: z.enum(["ai", "person", "waiting"]),
+  agentName: z.string().nullable().optional(),
+  startedAt: z.string().nullable().optional().describe("ISO date and time."),
+  lines: z
+    .array(z.object({ speaker: z.string().optional(), text: z.string() }))
+    .max(4)
+    .optional()
+    .describe("The latest lines, newest last."),
+  summary: z.array(z.string()).max(3).optional().describe("The rolling summary."),
+  sentiment: z.enum(["positive", "neutral", "negative"]).optional(),
+  trend: z.enum(["improving", "steady", "worsening"]).optional(),
+  signals: z.array(liveSignal).max(5).optional(),
+  asOf: z.string().optional().describe("When the data was read, ISO."),
+  source,
+});
+
 const transcriptExcerptProps = z.object({
   interactionId: z.string(),
   customer: z.string().nullable().optional(),
@@ -175,6 +203,11 @@ const queueStatusProps = z.object({
   longestWaitSeconds: z.number().optional(),
   slaPct: z.number().optional(),
   agentsAvailable: z.number().optional(),
+  abandonedToday: z.number().optional(),
+  live: z
+    .boolean()
+    .optional()
+    .describe("Live figures: the card keeps them current while it is shown."),
   source,
 });
 
@@ -249,6 +282,10 @@ export const koraComponentSchemas = {
     description: "One person with team and status.",
     props: agentCardProps,
   },
+  LiveCallCard: {
+    description: "A conversation going on now, kept current while shown.",
+    props: liveCallCardProps,
+  },
   QueueStatus: {
     description: "One queue's set-up and health.",
     props: queueStatusProps,
@@ -280,6 +317,7 @@ export type InteractionCardProps = z.infer<typeof interactionCardProps>;
 export type InteractionListProps = z.infer<typeof interactionListProps>;
 export type TranscriptExcerptProps = z.infer<typeof transcriptExcerptProps>;
 export type AgentCardProps = z.infer<typeof agentCardProps>;
+export type LiveCallCardProps = z.infer<typeof liveCallCardProps>;
 export type QueueStatusProps = z.infer<typeof queueStatusProps>;
 export type BillingSummaryProps = z.infer<typeof billingSummaryProps>;
 export type ChoiceChipsProps = z.infer<typeof choiceChipsProps>;

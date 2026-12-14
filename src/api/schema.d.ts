@@ -3815,6 +3815,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/{organisation_id}/internal/voice/sessions/{voice_session_id}/lines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record Live Line
+         * @description A line said on the call, for whoever watches it live (AK06).
+         */
+        post: operations["apps_voice_agents_views_internal_record_live_line"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/{organisation_id}/internal/voice/sessions/{voice_session_id}/start-egress": {
         parameters: {
             query?: never;
@@ -8735,6 +8755,18 @@ export interface components {
         LiveActivityTokenIn: {
             /** Token */
             token: string;
+        };
+        /**
+         * LiveLineInput
+         * @description One final line of a call in progress, for Ask Kora's live view (AK06).
+         */
+        LiveLineInput: {
+            /** Role */
+            role: string;
+            /** Spoken At */
+            spoken_at?: number | null;
+            /** Text */
+            text: string;
         };
         /** LoginInput */
         LoginInput: {
@@ -17802,6 +17834,34 @@ export interface operations {
         responses: {
             /** @description OK */
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    apps_voice_agents_views_internal_record_live_line: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                voice_session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LiveLineInput"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
                 headers: {
                     [name: string]: unknown;
                 };

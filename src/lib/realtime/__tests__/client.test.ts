@@ -1,4 +1,11 @@
-import { BACKGROUND_GRACE_MS, CLOSE, RealtimeClient, backoffDelay, type ConnectionState } from '../client';
+import {
+  BACKGROUND_GRACE_MS,
+  CLOSE,
+  RealtimeClient,
+  WATCH_HEARTBEAT_MS,
+  backoffDelay,
+  type ConnectionState,
+} from '../client';
 
 class FakeSocket {
   readyState = 0;
@@ -201,4 +208,48 @@ it('stop closes the socket and returns to idle', async () => {
   client.stop();
   expect(last().closedWith).toBe(1000);
   expect(states.at(-1)).toBe('idle');
+});
+
+describe('following a live conversation (AK06)', () => {
+  const watches = (socket: FakeSocket) => socket.sent.filter((frame) => frame.type === 'watch');
+
+  it('watches once for two components, beats every 20 s, and unwatches when the last stops', async () => {
+    const { client, last, goLive } = setup();
+    client.start();
+    await goLive();
+    const stopCard = client.watch('call-1');
+    const stopSheet = client.watch('call-1');
+    expect(watches(last())).toEqual([{ type: 'watch', payload: { interaction_id: 'call-1' } }]);
+
+    jest.advanceTimersByTime(WATCH_HEARTBEAT_MS);
+    expect(watches(last())).toHaveLength(2);
+
+    stopCard();
+    stopCard(); // twice is harmless
+    expect(last().sent.some((frame) => frame.type === 'unwatch')).toBe(false);
+    stopSheet();
+    expect(last().sent.at(-1)).toEqual({ type: 'unwatch', payload: { interaction_id: 'call-1' } });
+    expect(client.watched()).toEqual([]);
+  });
+
+  it('follows again on the new socket after a reconnect', async () => {
+    const { client, last, goLive } = setup();
+    client.start();
+    await goLive();
+    client.watch('call-1');
+    last().drop();
+    jest.advanceTimersByTime(1000);
+    await goLive();
+    expect(watches(last())).toEqual([{ type: 'watch', payload: { interaction_id: 'call-1' } }]);
+  });
+
+  it('pauses the heartbeat in background', async () => {
+    const { client, last, goLive } = setup();
+    client.start();
+    await goLive();
+    client.watch('call-1');
+    client.setBackground(true);
+    jest.advanceTimersByTime(WATCH_HEARTBEAT_MS);
+    expect(watches(last())).toHaveLength(1);
+  });
 });

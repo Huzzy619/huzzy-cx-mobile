@@ -7,6 +7,8 @@
 import { exportA2UICatalog } from '@copilotkit/react-native/generative-ui';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
+import { realtime } from '@/lib/realtime';
+
 import { finalAnswers } from '../answers';
 import * as fixtures from '../catalog/fixtures';
 import { koraUI } from '../catalog/native-catalog';
@@ -27,6 +29,33 @@ jest.mock('expo-haptics', () => ({
   ImpactFeedbackStyle: { Medium: 'medium', Light: 'light' },
   NotificationFeedbackType: { Success: 'success', Warning: 'warning', Error: 'error' },
 }));
+
+// The workspace socket, driven by hand: live cards follow frames emitted here (AK06).
+jest.mock('@/lib/realtime', () => {
+  const handlers = new Map<string, Set<(frame: { type: string; payload: Record<string, unknown> }) => void>>();
+  const watched: string[] = [];
+  return {
+    realtime: {
+      watch: (id: string) => {
+        watched.push(id);
+        return () => watched.splice(watched.indexOf(id), 1);
+      },
+      watched: () => [...watched],
+      subscribe: (type: string, handler: (frame: { type: string; payload: Record<string, unknown> }) => void) => {
+        const set = handlers.get(type) ?? new Set();
+        set.add(handler);
+        handlers.set(type, set);
+        return () => set.delete(handler);
+      },
+      emit: (type: string, payload: Record<string, unknown>) =>
+        handlers.get(type)?.forEach((handler) => handler({ type, payload })),
+    },
+  };
+});
+const socket = realtime as unknown as {
+  watched: () => string[];
+  emit: (type: string, payload: Record<string, unknown>) => void;
+};
 
 beforeEach(() => {
   mockPush.mockClear();
@@ -51,7 +80,9 @@ describe('every catalog component renders its shared fixture', () => {
       'kora-transcript-excerpt',
     ],
     ['AgentCard', () => <kora.AgentCard {...fixtures.agentCardFixture} />, 'kora-agent-card'],
+    ['LiveCallCard', () => <kora.LiveCallCard {...fixtures.liveCallCardFixture} />, 'kora-live-call'],
     ['QueueStatus', () => <kora.QueueStatus {...fixtures.queueStatusFixture} />, 'kora-queue-status'],
+    ['QueueStatus (live)', () => <kora.QueueStatus {...fixtures.liveQueueStatusFixture} />, 'kora-queue-live'],
     ['BillingSummary', () => <kora.BillingSummary {...fixtures.billingSummaryFixture} />, 'kora-billing-summary'],
     ['ChoiceChips', () => <kora.ChoiceChips {...fixtures.choiceChipsFixture} />, 'kora-choice-chips'],
     ['ConfirmCard', () => <kora.ConfirmCard {...fixtures.confirmCardFixture} />, 'kora-confirm-card'],
@@ -293,5 +324,69 @@ describe('plan interrupt', () => {
     expect(onDecide).toHaveBeenCalledTimes(1);
     expect(onDecide).toHaveBeenCalledWith({ decision: 'approve', plan_id: 'call-1', revision: 1 });
     expect(screen.getByText('Approved')).toBeTruthy();
+  });
+});
+
+describe('live answers (AK06)', () => {
+  const call = fixtures.liveCallCardFixture;
+
+  it('follows the call: new lines and summaries arrive, the end freezes the card', async () => {
+    const following = () => socket.watched().filter((id) => id === call.interactionId).length;
+    const view = await render(<kora.LiveCallCard {...call} />);
+    const watching = following();
+    expect(watching).toBeGreaterThan(0);
+    expect(screen.getByText('Customer asked for a person')).toBeTruthy();
+
+    await act(async () => {
+      socket.emit('transcript.delta', {
+        interaction_id: call.interactionId,
+        line: { speaker: 'Agent', text: 'Let me get a supervisor.' },
+      });
+      socket.emit('transcript.delta', { interaction_id: 'another-call', line: { text: 'Not this one' } });
+      socket.emit('assistant.live.summary', {
+        interaction_id: call.interactionId,
+        summary: { lines: ['A supervisor is joining.'], sentiment: 'neutral', trend: 'improving' },
+      });
+    });
+    expect(screen.getByText(/Let me get a supervisor/)).toBeTruthy();
+    expect(screen.queryByText(/Not this one/)).toBeNull();
+    expect(screen.getByText('A supervisor is joining.')).toBeTruthy();
+    expect(screen.getByText('AI-judged sentiment: Neutral, improving')).toBeTruthy();
+
+    await act(async () => {
+      socket.emit('interaction.updated', { interaction_id: call.interactionId, status: 'completed' });
+    });
+    expect(screen.getByTestId('kora-live-ended')).toBeTruthy();
+    expect(screen.getByText('Ended 0 min ago')).toBeTruthy();
+    expect(following()).toBe(watching - 1); // the ended card stopped following
+    await view.unmount();
+  });
+
+  it('stops following when the card goes away', async () => {
+    const following = () => socket.watched().filter((id) => id === call.interactionId).length;
+    const before = following();
+    const view = await render(<kora.LiveCallCard {...call} />);
+    expect(following()).toBe(before + 1);
+    await view.unmount();
+    expect(following()).toBe(before);
+  });
+
+  it('opens the Floor to join, never joins itself', async () => {
+    await render(<kora.LiveCallCard {...call} />);
+    fireEvent.press(screen.getByText('Join or help from the Floor'));
+    expect(mockPush).toHaveBeenCalledWith('/floor');
+  });
+
+  it('a live queue card keeps its figures current from queue.metrics', async () => {
+    const queue = fixtures.liveQueueStatusFixture;
+    await render(<kora.QueueStatus {...queue} />);
+    expect(screen.getByText('4')).toBeTruthy();
+    await act(async () => {
+      socket.emit('queue.metrics', {
+        queues: [{ id: queue.queueId, waiting: 9, oldest_wait_seconds: 30, service_level: 90, abandoned_today: 3 }],
+      });
+    });
+    expect(screen.getByText('9')).toBeTruthy();
+    expect(screen.getByText('90%')).toBeTruthy();
   });
 });

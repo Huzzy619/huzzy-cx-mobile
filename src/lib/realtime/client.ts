@@ -39,6 +39,8 @@ const OPEN = 1;
 export const CLOSE = { unauthenticated: 4001, forbidden: 4003, revoked: 4009 } as const;
 const CONTROL = new Set(['auth.ok', 'auth.expired', 'auth.revoked', 'pong', 'resume.ok', 'resume.gap', 'presence']);
 export const BACKGROUND_GRACE_MS = 30_000;
+/** The server forgets a live viewer after 45 s; say "still here" well before (AK06). */
+export const WATCH_HEARTBEAT_MS = 20_000;
 const FAILED_AFTER_MS = 60_000;
 
 export function backoffDelay(attempt: number, random: () => number = Math.random): number {
@@ -58,12 +60,15 @@ export class RealtimeClient {
   private lastTs: number | null = null;
   private lastId: string | null = null;
   private seen = new Set<string>();
-  private timers: Record<'retry' | 'failed' | 'ping' | 'grace', ReturnType<typeof setTimeout> | undefined> = {
+  private timers: Record<'retry' | 'failed' | 'ping' | 'grace' | 'watch', ReturnType<typeof setTimeout> | undefined> = {
     retry: undefined,
     failed: undefined,
     ping: undefined,
     grace: undefined,
+    watch: undefined,
   };
+  /** Live conversations followed (AK06), with how many components follow each. */
+  private watching = new Map<string, number>();
   private handlers = new Map<string, Set<(frame: Frame) => void>>();
   state: ConnectionState = 'idle';
 
@@ -85,6 +90,7 @@ export class RealtimeClient {
     this.lastTs = null;
     this.lastId = null;
     this.seen.clear();
+    this.watching.clear();
     const socket = this.socket;
     this.socket = null;
     socket?.close(1000, 'stop');
@@ -96,6 +102,43 @@ export class RealtimeClient {
     set.add(handler);
     this.handlers.set(type, set);
     return () => set.delete(handler);
+  }
+
+  /**
+   * Follow a live conversation: its `transcript.delta` and `assistant.live.summary` frames arrive
+   * while at least one component follows it. Followed again after every reconnect; the heartbeat
+   * pauses in background (the server lets the viewer lapse). Returns the stop function.
+   */
+  watch(interactionId: string): () => void {
+    const count = this.watching.get(interactionId) ?? 0;
+    this.watching.set(interactionId, count + 1);
+    if (count === 0) this.sendWatch(interactionId);
+    if (this.timers.watch === undefined) {
+      this.timers.watch = setInterval(() => {
+        if (!this.background) this.watching.forEach((_n, id) => this.sendWatch(id));
+      }, WATCH_HEARTBEAT_MS);
+    }
+    let stopped = false;
+    return () => {
+      if (stopped) return;
+      stopped = true;
+      const left = (this.watching.get(interactionId) ?? 1) - 1;
+      if (left > 0) {
+        this.watching.set(interactionId, left);
+        return;
+      }
+      this.watching.delete(interactionId);
+      this.send({ type: 'unwatch', payload: { interaction_id: interactionId } });
+      if (this.watching.size === 0) {
+        clearInterval(this.timers.watch);
+        this.timers.watch = undefined;
+      }
+    };
+  }
+
+  /** Live conversations followed now (tests and diagnostics). */
+  watched(): string[] {
+    return [...this.watching.keys()];
   }
 
   /** Call when the access token rotates so the open socket re-authenticates in-band. */
@@ -145,6 +188,10 @@ export class RealtimeClient {
     if (this.state === state) return;
     this.state = state;
     this.options.onState?.(state);
+  }
+
+  private sendWatch(interactionId: string) {
+    this.send({ type: 'watch', payload: { interaction_id: interactionId } });
   }
 
   private send(frame: Record<string, unknown>) {
@@ -224,6 +271,8 @@ export class RealtimeClient {
     const interval = Number(payload.heartbeat_interval_s) || 30;
     clearInterval(this.timers.ping);
     this.timers.ping = setInterval(() => this.send({ type: 'ping' }), Math.max(5, interval * 0.8) * 1000);
+    // A new socket follows the same live conversations.
+    if (firstAuth) this.watching.forEach((_n, id) => this.sendWatch(id));
     if (firstAuth && wasAway) {
       if (this.lastTs !== null)
         this.send({

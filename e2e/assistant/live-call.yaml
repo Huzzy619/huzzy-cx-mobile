@@ -1,0 +1,24 @@
+# AK06 (ASK-CI-40–43, ASK-UI-30): Ask Kora shows the live calls that need attention, with the reason,
+# as a live card that follows the call. Needs a call in progress where the customer asked for a person:
+# seed one with the web Cypress task db:seedLiveCall (customer "Live <tag>"), as
+# cypress/e2e/assistant/live-call.cy.ts does, and pass its customer name as CUSTOMER.
+# Real sign-in against the dev API, an owner account; the run uses the dev stack's real model:
+# maestro test -e EMAIL=… -e PASSWORD=… -e CUSTOMER="Live abcdef" e2e/assistant/live-call.yaml
+appId: cx.kora.app.dev
+---
+- runFlow:
+    file: ../flows/sign-in.yaml
+- tapOn: 'Ask'
+- tapOn: { id: 'kora-new-thread' }
+- tapOn: { id: 'kora-input' }
+- inputText: 'Which live calls need attention right now? Show the top one as a live card.'
+- tapOn: { id: 'kora-send' }
+- extendedWaitUntil:
+    visible: { id: 'kora-live-call' }
+    timeout: 90000
+- assertVisible: '.*${CUSTOMER}.*'
+- assertVisible: { id: 'kora-live-badge' }
+- assertVisible: 'Customer asked for a person'
+# Kora only looks: joining happens on the Floor.
+- tapOn: 'Join or help from the Floor'
+- assertVisible: 'Floor'

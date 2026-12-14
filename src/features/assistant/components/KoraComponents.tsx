@@ -11,7 +11,7 @@ import { Card } from '@/ui/Card';
 import { Icon } from '@/ui/Icon';
 import type { IconName } from '@/ui/icons';
 import { ListRow } from '@/ui/ListRow';
-import { StatusBadge } from '@/ui/Badge';
+import { Badge, StatusBadge } from '@/ui/Badge';
 import { Text } from '@/ui/Text';
 
 import type {
@@ -33,6 +33,9 @@ import type {
 } from '../catalog/schema';
 import { useProvenanceStore } from '../provenance';
 import { conversationsHref, recordHref, replayHref } from '../records';
+import { useLiveQueue } from './LiveCallCard';
+
+export { LiveCallCard } from './LiveCallCard';
 
 /**
  * Native versions of the Ask Kora catalog components (ASK-UI, AK04). Their props come from the shared
@@ -655,10 +658,12 @@ export function QueueStatus(props: QueueStatusProps) {
   const styles = useStyles();
   const router = useRouter();
   const { queueId, name, contactCentre, routing, maxWaitSeconds, overflow, active, source } = props;
+  const now = useLiveQueue(props);
   const facts: [string, string][] = [];
-  if (props.waiting != null) facts.push(['Waiting', props.waiting.toLocaleString()]);
-  if (props.longestWaitSeconds != null) facts.push(['Longest wait', formatDuration(props.longestWaitSeconds)]);
-  if (props.slaPct != null) facts.push(['Service level', `${props.slaPct}%`]);
+  if (now.waiting != null) facts.push(['Waiting', now.waiting.toLocaleString()]);
+  if (now.longestWaitSeconds != null) facts.push(['Longest wait', formatDuration(now.longestWaitSeconds)]);
+  if (now.slaPct != null) facts.push(['Service level', `${now.slaPct}%`]);
+  if (now.abandonedToday != null) facts.push(['Abandoned today', now.abandonedToday.toLocaleString()]);
   if (props.agentsAvailable != null) facts.push(['Agents available', props.agentsAvailable.toLocaleString()]);
   if (contactCentre) facts.push(['Contact centre', contactCentre]);
   if (routing) facts.push(['Routing', humanize(routing)]);
@@ -668,7 +673,15 @@ export function QueueStatus(props: QueueStatusProps) {
     <Card style={styles.card} testID="kora-queue-status">
       <ListRow
         title={name}
-        trailing={active === false ? <StatusBadge status="paused" label="Paused" /> : undefined}
+        trailing={
+          active === false ? (
+            <StatusBadge status="paused" label="Paused" />
+          ) : props.live ? (
+            <View testID="kora-queue-live">
+              <Badge tone="critical" label="Live" />
+            </View>
+          ) : undefined
+        }
         chevron
         onPress={() => router.push(recordHref('queue', queueId))}
         separator={false}

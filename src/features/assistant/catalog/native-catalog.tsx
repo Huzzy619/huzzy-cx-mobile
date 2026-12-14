@@ -21,6 +21,7 @@ export const koraUI = createGenerativeUI({
     InteractionList: { ...schemas.InteractionList, component: kora.InteractionList },
     TranscriptExcerpt: { ...schemas.TranscriptExcerpt, component: kora.TranscriptExcerpt },
     AgentCard: { ...schemas.AgentCard, component: kora.AgentCard },
+    LiveCallCard: { ...schemas.LiveCallCard, component: kora.LiveCallCard },
     QueueStatus: { ...schemas.QueueStatus, component: kora.QueueStatus },
     BillingSummary: { ...schemas.BillingSummary, component: kora.BillingSummary },
     ChoiceChips: { ...schemas.ChoiceChips, component: kora.ChoiceChips },
