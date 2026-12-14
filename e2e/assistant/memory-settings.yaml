@@ -1,0 +1,28 @@
+# AK11: ask Kora to remember something, then see, edit and forget it in Settings → Ask Kora memory.
+# maestro test -e EMAIL=… -e PASSWORD=… e2e/assistant/memory-settings.yaml
+appId: cx.kora.app.dev
+---
+- runFlow:
+    file: ../flows/sign-in.yaml
+- tapOn: 'Ask'
+- tapOn: { id: 'kora-new-thread' }
+- tapOn: { id: 'kora-input' }
+- inputText: 'Please remember that my week starts on Sunday.'
+- tapOn: { id: 'kora-send' }
+- runFlow:
+    when:
+      visible: 'Yes'
+    commands:
+      - tapOn: 'Yes'
+- extendedWaitUntil:
+    visible: '.*Sunday.*'
+    timeout: 90000
+- tapOn: 'Settings'
+- scrollUntilVisible:
+    element: { id: 'settings-ask-kora' }
+- tapOn: { id: 'settings-ask-kora' }
+- assertVisible: { id: 'kora-memory' }
+- assertVisible: '.*Sunday.*'
+- tapOn: 'Forget'
+- tapOn: 'Forget'
+- assertVisible: { id: 'kora-memory-empty' }

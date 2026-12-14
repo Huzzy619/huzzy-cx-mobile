@@ -30,6 +30,22 @@ export function useAssistantThreads() {
   });
 }
 
+/** Conversations whose name or messages mention `q` (AK11). Online only. */
+export function useThreadSearch(q: string) {
+  const org = useSession((s) => s.principal?.organisationId ?? '');
+  const query = q.trim();
+  return useQuery({
+    queryKey: qk.assistantThreadSearch(org, query),
+    queryFn: async () =>
+      unwrap(
+        await api.GET('/api/v1/{organisation_id}/assistant/threads', {
+          params: { query: { page_size: 30, q: query } },
+        }),
+      ).items,
+    enabled: Boolean(org && query),
+  });
+}
+
 /** Messages of a conversation kept on the device for offline reading (ASK-MOB-50). */
 export const OFFLINE_MESSAGES = 20;
 

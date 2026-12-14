@@ -1231,6 +1231,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/{organisation_id}/assistant/memories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Memories
+         * @description Your memories; nobody else sees them.
+         */
+        get: operations["apps_assistant_views_memories_list_memories"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{organisation_id}/assistant/memories/{memory_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Memory */
+        delete: operations["apps_assistant_views_memories_delete_memory"];
+        options?: never;
+        head?: never;
+        /**
+         * Update Memory
+         * @description Change a memory's words, or keep it for another 180 days.
+         */
+        patch: operations["apps_assistant_views_memories_update_memory"];
+        trace?: never;
+    };
     "/api/v1/{organisation_id}/assistant/messages/{message_id}/feedback": {
         parameters: {
             query?: never;
@@ -1528,7 +1569,8 @@ export interface paths {
         };
         /**
          * List Threads
-         * @description Pinned first, then the most recent conversation.
+         * @description Pinned first, then the most recent conversation. ``q`` searches titles
+         *     and messages.
          */
         get: operations["apps_assistant_views_threads_list_threads"];
         put?: never;
@@ -9552,6 +9594,56 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** MemoryList */
+        MemoryList: {
+            /** Items */
+            items: components["schemas"]["MemoryOut"][];
+        };
+        /** MemoryOut */
+        MemoryOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /** Id */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Last Used At */
+            last_used_at?: string | null;
+            /** Refs */
+            refs: components["schemas"]["MemoryRefOut"][];
+            /** Text */
+            text: string;
+        };
+        /** MemoryPatchIn */
+        MemoryPatchIn: {
+            /**
+             * Renew
+             * @default false
+             */
+            renew: boolean;
+            /** Text */
+            text?: string | null;
+        };
+        /** MemoryRefOut */
+        MemoryRefOut: {
+            /** Id */
+            id: string;
+            /**
+             * Label
+             * @default
+             */
+            label: string;
+            /** Type */
+            type: string;
+        };
         /** MessageRead */
         MessageRead: {
             /** Body */
@@ -14775,6 +14867,72 @@ export interface operations {
             };
         };
     };
+    apps_assistant_views_memories_list_memories: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemoryList"];
+                };
+            };
+        };
+    };
+    apps_assistant_views_memories_delete_memory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                memory_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    apps_assistant_views_memories_update_memory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                memory_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemoryPatchIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemoryOut"];
+                };
+            };
+        };
+    };
     apps_assistant_views_assistance_answer_feedback: {
         parameters: {
             query?: never;
@@ -15174,6 +15332,7 @@ export interface operations {
             query?: {
                 page?: number;
                 page_size?: number;
+                q?: string;
             };
             header?: never;
             path?: never;

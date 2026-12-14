@@ -32,6 +32,9 @@ export const qk = {
   assistantThreads: (orgId: string) => ['org', orgId, 'assistant-threads'] as const,
   assistantThread: (orgId: string, id: string) => ['org', orgId, 'assistant-thread', id] as const,
   savedAnswers: (orgId: string) => ['org', orgId, 'saved-answers'] as const,
+  // Search results and memories (AK11) aren't kept on the device.
+  assistantThreadSearch: (orgId: string, q: string) => ['org', orgId, 'assistant-thread-search', q] as const,
+  assistantMemories: (orgId: string) => ['org', orgId, 'assistant-memories'] as const,
   // Daily insights (AK10): the latest digest, or one day's.
   insights: (orgId: string, date = 'latest') => ['org', orgId, 'insights', date] as const,
   // Approvals are never persisted: amounts and customers stay in memory (M10).

@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useRouter, type Href } from 'expo-router';
 import { ScrollView, Switch, View } from 'react-native';
 
 import { roleLabel } from '@/core/roles';
@@ -75,6 +75,13 @@ export function SettingsScreen() {
             chevron
             onPress={() => router.push('/settings/notifications')}
             testID="settings-notifications"
+          />
+          <ListRow
+            title="Ask Kora memory"
+            subtitle="What Kora remembers about you"
+            chevron
+            onPress={() => router.push('/settings/ask-kora' as Href)}
+            testID="settings-ask-kora"
           />
           <ListRow
             title="Switch organisation"

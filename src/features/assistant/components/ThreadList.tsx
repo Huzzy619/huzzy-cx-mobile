@@ -6,12 +6,12 @@ import { makeStyles } from '@/theme';
 import { confirmAction, showActions } from '@/ui/actions';
 import { Badge } from '@/ui/Badge';
 import { Button } from '@/ui/Button';
-import { Input } from '@/ui/Input';
+import { Input, SearchField } from '@/ui/Input';
 import { ListRow } from '@/ui/ListRow';
 import { Text } from '@/ui/Text';
 import { toast } from '@/ui/Toast';
 
-import { changeThread, deleteThread, useAssistantThreads, type AssistantThread } from '../api';
+import { changeThread, deleteThread, useAssistantThreads, useThreadSearch, type AssistantThread } from '../api';
 import { useAskStore } from '../askStore';
 
 const UNTITLED = 'New conversation';
@@ -22,7 +22,8 @@ function failed() {
 
 /**
  * The user's Ask Kora conversations (ASK-UX-24), pinned first. Tap opens one; long-press renames, pins or
- * deletes it. Offline the list is the copy saved on the device.
+ * deletes it. Offline the list is the copy saved on the device. Search finds conversations by name or by
+ * what was said in them (AK11).
  */
 export function ThreadList({ onPicked }: { onPicked: () => void }) {
   const styles = useStyles();
@@ -31,6 +32,10 @@ export function ThreadList({ onPicked }: { onPicked: () => void }) {
   const selectThread = useAskStore((s) => s.selectThread);
   const newThread = useAskStore((s) => s.newThread);
   const [renaming, setRenaming] = useState<AssistantThread | null>(null);
+  const [query, setQuery] = useState('');
+  const search = useThreadSearch(query);
+  const searching = query.trim().length > 0;
+  const shown = searching ? search.data : threads.data;
 
   const options = (thread: AssistantThread) => {
     haptic.selection();
@@ -67,6 +72,13 @@ export function ThreadList({ onPicked }: { onPicked: () => void }) {
   return (
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" testID="kora-threads">
       {renaming ? <RenameField thread={renaming} onDone={() => setRenaming(null)} /> : null}
+      <SearchField
+        value={query}
+        onChangeText={setQuery}
+        placeholder="Search conversations"
+        accessibilityLabel="Search conversations"
+        testID="kora-thread-search"
+      />
       <ListRow
         title="New conversation"
         onPress={() => {
@@ -75,7 +87,7 @@ export function ThreadList({ onPicked }: { onPicked: () => void }) {
         }}
         testID="kora-thread-new"
       />
-      {(threads.data ?? []).map((thread) => (
+      {(shown ?? []).map((thread) => (
         <ListRow
           key={thread.id}
           title={thread.title || UNTITLED}
@@ -90,9 +102,9 @@ export function ThreadList({ onPicked }: { onPicked: () => void }) {
           testID={`kora-thread-${thread.id}`}
         />
       ))}
-      {threads.data && threads.data.length === 0 ? (
+      {shown && shown.length === 0 ? (
         <Text variant="footnote" color="textMuted">
-          No conversations yet.
+          {searching ? 'No conversations match.' : 'No conversations yet.'}
         </Text>
       ) : null}
     </ScrollView>
