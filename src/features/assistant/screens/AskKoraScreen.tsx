@@ -18,11 +18,12 @@ import { Button, IconButton } from '@/ui/Button';
 import { Icon } from '@/ui/Icon';
 import { Text } from '@/ui/Text';
 
-import { finalAnswers } from '../answers';
+import { answersWithSurfaces, finalAnswers } from '../answers';
 import { useSuggestions } from '../api';
 import { useAskStore } from '../askStore';
 import { PlanCard } from '../components/PlanCard';
 import { AnswerFeedback } from '../components/AnswerFeedback';
+import { SaveAnswer } from '../components/SaveAnswer';
 import { HowIGotThis } from '../components/HowIGotThis';
 import { ThreadList } from '../components/ThreadList';
 import { MyPlans } from '../components/MyPlans';
@@ -183,6 +184,7 @@ function Conversation({ chat, page }: { chat: Chat; page: string | null }) {
 
   const moved = movedBefore(messages, chat.labels);
   const answers = finalAnswers(messages);
+  const saveable = answersWithSurfaces(messages);
   return (
     <ScrollView
       ref={scroller}
@@ -250,6 +252,7 @@ function Conversation({ chat, page }: { chat: Chat; page: string | null }) {
               {message.content}
             </Text>
             {settled && question ? <HowIGotThis entries={provenance[question] ?? []} /> : null}
+            {settled && saveable.has(message.id) ? <SaveAnswer messageId={message.id} /> : null}
             {settled ? <AnswerFeedback messageId={message.id} page={page} /> : null}
           </View>
         );

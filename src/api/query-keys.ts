@@ -31,6 +31,7 @@ export const qk = {
   // Ask Kora conversations of the signed-in user, persisted so they read offline (ASK-MOB-50).
   assistantThreads: (orgId: string) => ['org', orgId, 'assistant-threads'] as const,
   assistantThread: (orgId: string, id: string) => ['org', orgId, 'assistant-thread', id] as const,
+  savedAnswers: (orgId: string) => ['org', orgId, 'saved-answers'] as const,
   // Approvals are never persisted: amounts and customers stay in memory (M10).
   approvals: (orgId: string, filter: 'pending' | 'decided') => ['org', orgId, 'approvals', filter] as const,
   approval: (orgId: string, id: string) => ['org', orgId, 'approvals', 'detail', id] as const,

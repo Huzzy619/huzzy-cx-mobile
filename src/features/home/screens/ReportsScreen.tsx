@@ -9,7 +9,7 @@ import { BarList, Button, Card, Columns, Delta, Donut, plottable, Screen, Segmen
 
 import { useReports, type Period } from '../api';
 import { outcomeParts, PERIODS, pct } from '../model';
-import { usePageContext } from '@/features/assistant';
+import { SavedAnswers, usePageContext } from '@/features/assistant';
 
 /**
  * Reports at a glance (M11): volume, AI resolution, escalation reasons, handle time and quality.
@@ -79,6 +79,8 @@ export function ReportsScreen() {
                   : 'No graded conversations in this period. CSAT surveys aren’t collected yet.'
               }
             />
+
+            <SavedAnswers />
 
             <Button title="Full reports on web" variant="ghost" onPress={() => openOnWeb('/app/reports')} />
           </View>

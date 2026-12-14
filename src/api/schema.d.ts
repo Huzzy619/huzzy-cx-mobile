@@ -1339,6 +1339,51 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/{organisation_id}/assistant/saved-answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Saved Answers
+         * @description Saved answers you can open: yours and those shared with everyone.
+         */
+        get: operations["apps_assistant_views_saved_answers_list_saved_answers"];
+        put?: never;
+        /**
+         * Save Answer
+         * @description Save one of your answers that showed a table, chart or card.
+         */
+        post: operations["apps_assistant_views_saved_answers_save_answer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{organisation_id}/assistant/saved-answers/{saved_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Open Saved Answer
+         * @description Run the saved answer again with fresh data, as you.
+         */
+        get: operations["apps_assistant_views_saved_answers_open_saved_answer"];
+        put?: never;
+        post?: never;
+        /** Delete Saved Answer */
+        delete: operations["apps_assistant_views_saved_answers_delete_saved_answer"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/{organisation_id}/assistant/settings": {
         parameters: {
             query?: never;
@@ -1459,6 +1504,26 @@ export interface paths {
          *     on whichever API process runs it.
          */
         post: operations["apps_assistant_views_threads_stop_thread_run"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{organisation_id}/assistant/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ask Kora Usage
+         * @description Ask Kora credits per day, for the billing page.
+         */
+        get: operations["apps_assistant_views_assistance_ask_kora_usage"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -6233,6 +6298,23 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** AskKoraDayOut */
+        AskKoraDayOut: {
+            /** Credits */
+            credits: number;
+            /** Day */
+            day: string;
+        };
+        /**
+         * AskKoraUsageOut
+         * @description Ask Kora credits for each of the last ``days`` days (AK09).
+         */
+        AskKoraUsageOut: {
+            /** Days */
+            days: components["schemas"]["AskKoraDayOut"][];
+            /** Total */
+            total: number;
+        };
         /** Assertions */
         Assertions: {
             /** Banned Phrases */
@@ -10884,6 +10966,100 @@ export interface components {
             /** Sample Mode */
             sample_mode: boolean;
         };
+        /**
+         * SavedAnswerIn
+         * @description Save an answer to Reports (AK09).
+         */
+        SavedAnswerIn: {
+            /** Message Id */
+            message_id: string;
+            /**
+             * Title
+             * @default
+             */
+            title: string;
+            /**
+             * Visibility
+             * @default private
+             * @enum {string}
+             */
+            visibility: "private" | "organisation";
+        };
+        /** SavedAnswerList */
+        SavedAnswerList: {
+            /** Items */
+            items: components["schemas"]["SavedAnswerOut"][];
+        };
+        /** SavedAnswerOut */
+        SavedAnswerOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By */
+            created_by: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Last Opened At */
+            last_opened_at?: string | null;
+            /** Mine */
+            mine: boolean;
+            /** Pieces */
+            pieces: number;
+            /** Question */
+            question: string;
+            /** Title */
+            title: string;
+            /** Visibility */
+            visibility: string;
+        };
+        /**
+         * SavedAnswerRunOut
+         * @description A saved answer run again just now: its surface, as A2UI operations,
+         *     built from fresh data as the viewer. ``skipped`` pieces couldn't be
+         *     built (the lookup failed, or now has nothing that fits).
+         */
+        SavedAnswerRunOut: {
+            /** A2Ui */
+            a2ui?: {
+                [key: string]: unknown;
+            }[] | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By */
+            created_by: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Last Opened At */
+            last_opened_at?: string | null;
+            /** Mine */
+            mine: boolean;
+            /** Pieces */
+            pieces: number;
+            /** Question */
+            question: string;
+            /** Ran At */
+            ran_at?: string | null;
+            /**
+             * Skipped
+             * @default 0
+             */
+            skipped: number;
+            /** Title */
+            title: string;
+            /** Visibility */
+            visibility: string;
+        };
         /** ScenarioGroupCreateInput */
         ScenarioGroupCreateInput: {
             /** Name */
@@ -14370,6 +14546,92 @@ export interface operations {
             };
         };
     };
+    apps_assistant_views_saved_answers_list_saved_answers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedAnswerList"];
+                };
+            };
+        };
+    };
+    apps_assistant_views_saved_answers_save_answer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SavedAnswerIn"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedAnswerOut"];
+                };
+            };
+        };
+    };
+    apps_assistant_views_saved_answers_open_saved_answer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                saved_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedAnswerRunOut"];
+                };
+            };
+        };
+    };
+    apps_assistant_views_saved_answers_delete_saved_answer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                saved_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     apps_assistant_views_plans_get_settings: {
         parameters: {
             query?: never;
@@ -14569,6 +14831,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StopOut"];
+                };
+            };
+        };
+    };
+    apps_assistant_views_assistance_ask_kora_usage: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AskKoraUsageOut"];
                 };
             };
         };

@@ -1,0 +1,29 @@
+# AK09: save an answer that showed a card, then open it on Reports, where it runs again with fresh
+# numbers. Set-up as for cypress/e2e/assistant/save-to-reports.cy.ts: task db:seedCreditUse (balance).
+# maestro test -e EMAIL=… -e PASSWORD=… e2e/assistant/saved-answer.yaml
+appId: cx.kora.app.dev
+---
+- runFlow:
+    file: ../flows/sign-in.yaml
+- tapOn: 'Ask'
+- tapOn: { id: 'kora-new-thread' }
+- tapOn: { id: 'kora-input' }
+- inputText: "What's our credit balance? Show it as a card."
+- tapOn: { id: 'kora-send' }
+- extendedWaitUntil:
+    visible: { id: 'kora-save-answer' }
+    timeout: 90000
+- tapOn: { id: 'kora-save-answer' }
+- tapOn: 'Only me'
+- assertVisible: { id: 'kora-saved' }
+- tapOn: 'Home'
+- scrollUntilVisible:
+    element: 'Reports'
+- tapOn: 'Reports'
+- scrollUntilVisible:
+    element: { id: 'saved-answers' }
+- tapOn: "What's our credit balance?.*"
+- extendedWaitUntil:
+    visible: { id: 'saved-answer-surface' }
+    timeout: 30000
+- assertVisible: '.*credits.*'
