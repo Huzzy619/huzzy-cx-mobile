@@ -15,9 +15,12 @@ const CHANNEL_ICON: Record<string, IconName> = { voice: 'voice', whatsapp: 'what
 export const ConversationRow = memo(function ConversationRow({
   row,
   onPress,
+  onLongPress,
 }: {
   row: Conversation;
   onPress: (id: string) => void;
+  /** Long-press opens the row's menu (MOB-PRIN-19), e.g. "Ask Kora about this". */
+  onLongPress?: (row: Conversation) => void;
 }) {
   const styles = useStyles();
   const seconds = durationSeconds(row);
@@ -27,6 +30,7 @@ export const ConversationRow = memo(function ConversationRow({
   return (
     <Pressable
       onPress={() => onPress(row.id)}
+      onLongPress={onLongPress ? () => onLongPress(row) : undefined}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
       accessibilityRole="button"
       accessibilityLabel={`${row.customer?.display_name || 'Unknown customer'}, ${meta}`}

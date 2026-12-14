@@ -31,7 +31,7 @@ function fakeAgent(): ThreadAgent & { setMessages: jest.Mock } {
   return { threadId: '', isRunning: false, setMessages: jest.fn() };
 }
 
-const history = { messages: [{ id: 'm1', role: 'user', content: 'hi' }], interrupt: null };
+const history = { messages: [{ id: 'm1', role: 'user', content: 'hi' }], interrupt: null, contexts: {} };
 
 describe('useAccessToken', () => {
   it('re-renders with the refreshed token, so the runtime headers carry it', async () => {

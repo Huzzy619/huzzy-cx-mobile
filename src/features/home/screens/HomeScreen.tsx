@@ -11,6 +11,7 @@ import { greeting, homeActions, hrefFor, type HomeAction } from '../actions';
 import { useHome, type Home, type Period } from '../api';
 import { ChannelList, FleetTiles, FloorStrip, TopIssueCard, WorkspaceHealth } from '../components/HomeParts';
 import { PERIODS } from '../model';
+import { usePageContext } from '@/features/assistant';
 
 /**
  * MOB-SCR-30/31 (M11). Owner: is the AI fleet healthy and what does it cost, in one glance, with
@@ -20,6 +21,7 @@ export function HomeScreen() {
   const styles = useStyles();
   const [period, setPeriod] = useState<Period>('today');
   const home = useHome(period);
+  usePageContext('home', { visible: { period } });
 
   return (
     <Screen query={home}>

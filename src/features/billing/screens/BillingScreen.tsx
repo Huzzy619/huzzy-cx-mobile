@@ -8,6 +8,7 @@ import { Badge, BarList, Button, Card, ListRow, Screen, Section, Text } from '@/
 
 import { useBillingSummary, useInvoices } from '../api';
 import { creditsText, invoiceAmount, invoiceLine, paymentBadge, usageBars } from '../model';
+import { usePageContext } from '@/features/assistant';
 
 /**
  * Billing (M11): balance, this month's usage, invoices (PDF in the in-app browser). Top-up happens
@@ -16,6 +17,7 @@ import { creditsText, invoiceAmount, invoiceLine, paymentBadge, usageBars } from
 export function BillingScreen() {
   const styles = useStyles();
   const summary = useBillingSummary();
+  usePageContext('billing');
   const invoices = useInvoices();
   const canTopUp = useSession((s) => Boolean(s.principal?.permissions?.includes('billing:top_up')));
 

@@ -21,8 +21,17 @@ export type ThreadAgent = {
  *
  * A load never replaces the messages of a run in progress.
  */
-export function useThreadHistory(agent: ThreadAgent, threadId: string) {
+export function useThreadHistory(
+  agent: ThreadAgent,
+  threadId: string,
+  /** Called with the page each question was asked from, by message id. */
+  onLoaded?: (contexts: Record<string, string>) => void,
+) {
   const agentRef = useRef(agent);
+  const onLoadedRef = useRef(onLoaded);
+  useEffect(() => {
+    onLoadedRef.current = onLoaded;
+  });
   const loaded = useRef<string | null>(null);
 
   // The agent object is replaced once the runtime is reached; keep each one on the thread.
@@ -44,9 +53,13 @@ export function useThreadHistory(agent: ThreadAgent, threadId: string) {
       // Drop the answer if the user moved to another thread or a run started meanwhile.
       if (!history || loaded.current !== threadId || latest.isRunning) return;
       latest.setMessages(history.messages as never[]);
+      onLoadedRef.current?.(history.contexts ?? {});
     };
 
-    if (loaded.current !== null && loaded.current !== threadId) agentRef.current.setMessages([]);
+    if (loaded.current !== null && loaded.current !== threadId) {
+      agentRef.current.setMessages([]);
+      onLoadedRef.current?.({});
+    }
     loaded.current = threadId;
     void load();
 

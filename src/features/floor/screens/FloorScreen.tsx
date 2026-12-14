@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
 import { formatWait } from '@/core/format';
+import { ASK_ABOUT_LABEL, useAskAbout, usePageContext } from '@/features/assistant';
 import { useRealtimeState } from '@/lib/realtime';
 import { setWidgetQueue } from '@/lib/widgets';
 import { makeStyles, toneColors, useTheme } from '@/theme';
@@ -40,6 +41,7 @@ type Tab = 'queues' | 'live' | 'people';
  */
 export function FloorScreen() {
   const floor = useFloor();
+  usePageContext('floor');
   return (
     <Screen query={floor} scroll={false}>
       {(data) => <FloorBody floor={data} />}
@@ -49,6 +51,7 @@ export function FloorScreen() {
 
 function FloorBody({ floor }: { floor: Floor }) {
   const styles = useStyles();
+  const askAbout = useAskAbout();
   const live = useRealtimeState((s) => s.state === 'live');
   const now = useNow(5_000);
   const [tab, setTab] = useState<Tab>('queues');
@@ -102,7 +105,14 @@ function FloorBody({ floor }: { floor: Floor }) {
               key={queue.id}
               queue={queue}
               onPress={() => showQueue(queue)}
-              onLongPress={() => chooseForWidget(queue)}
+              onLongPress={() =>
+                chooseForWidget(queue, () =>
+                  askAbout(
+                    { type: 'queue', id: queue.id, label: `Queue ${queue.name}` },
+                    'How is this queue doing today?',
+                  ),
+                )
+              }
               last={i === floor.queues.length - 1}
             />
           ))}
@@ -112,6 +122,20 @@ function FloorBody({ floor }: { floor: Floor }) {
               key={row.interaction_id}
               row={row}
               onPress={() => showLive(row)}
+              onLongPress={() =>
+                showActions({
+                  actions: [
+                    {
+                      label: ASK_ABOUT_LABEL,
+                      onPress: () =>
+                        askAbout(
+                          { type: 'interaction', id: row.interaction_id, label: 'This live call' },
+                          "What's happening on this call, and does it need help?",
+                        ),
+                    },
+                  ],
+                })
+              }
               last={i === floor.live.length - 1}
             />
           ))}
@@ -121,6 +145,21 @@ function FloorBody({ floor }: { floor: Floor }) {
               key={person.agent_id}
               person={person}
               onPress={() => setSelected({ kind: 'person', id: person.agent_id })}
+              onLongPress={() =>
+                showActions({
+                  title: person.name,
+                  actions: [
+                    {
+                      label: ASK_ABOUT_LABEL,
+                      onPress: () =>
+                        askAbout(
+                          { type: 'agent', id: person.agent_id, label: person.name },
+                          'How is this agent doing today?',
+                        ),
+                    },
+                  ],
+                })
+              }
               last={i === floor.people.length - 1}
             />
           ))}
@@ -279,7 +318,7 @@ const useStyles = makeStyles((t) => ({
 }));
 
 /** Long-press a queue: show it on the queue widget (M12). */
-function chooseForWidget(queue: FloorQueue) {
+function chooseForWidget(queue: FloorQueue, askAbout: () => void) {
   showActions({
     title: queue.name,
     actions: [
@@ -290,6 +329,7 @@ function chooseForWidget(queue: FloorQueue) {
           toast({ kind: 'success', message: `${queue.name} shows on your queue widget.` });
         },
       },
+      { label: ASK_ABOUT_LABEL, onPress: askAbout },
     ],
   });
 }

@@ -36,6 +36,11 @@ jest.mock('../components/LiveSheet', () => {
 });
 jest.mock('@/lib/realtime', () => ({ useRealtimeState: () => true }));
 jest.mock('@/lib/widgets', () => ({ setWidgetQueue: jest.fn() }));
+jest.mock('@/features/assistant', () => ({
+  ASK_ABOUT_LABEL: 'Ask Kora about this',
+  useAskAbout: () => jest.fn(),
+  usePageContext: jest.fn(),
+}));
 
 const row = { interaction_id: 'i1', channel: 'voice', handled_by: 'ai', queue: 'Q', customer: 'Ada' };
 const floorWith = (live: unknown[]): Floor =>

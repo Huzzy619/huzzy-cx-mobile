@@ -1,4 +1,5 @@
 import { Stack } from 'expo-router';
+import type { ReactNode } from 'react';
 import { Platform } from 'react-native';
 
 import { t } from '@/i18n';
@@ -29,13 +30,23 @@ export function headerOptions(theme: Theme) {
   };
 }
 
-/** Each tab owns a native stack so pushes stay inside the tab. */
-export function tabStack(name: TabName) {
+/**
+ * Each tab owns a native stack so pushes stay inside the tab. `headerRight` is the route's own header
+ * button (Ask Kora, AK03): routes pass it in, since one feature doesn't import another.
+ */
+export function tabStack(name: TabName, options: { headerRight?: () => ReactNode } = {}) {
   function TabStackLayout() {
     const theme = useTheme();
     return (
       <Stack screenOptions={headerOptions(theme)}>
-        <Stack.Screen name="index" options={{ title: t(TAB_SPECS[name].title), headerLeft: () => <AccountButton /> }} />
+        <Stack.Screen
+          name="index"
+          options={{
+            title: t(TAB_SPECS[name].title),
+            headerLeft: () => <AccountButton />,
+            headerRight: options.headerRight,
+          }}
+        />
       </Stack>
     );
   }

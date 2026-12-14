@@ -28,8 +28,9 @@ export const qk = {
   offers: (orgId: string) => ['org', orgId, 'offers'] as const,
   interventions: (orgId: string) => ['org', orgId, 'interventions'] as const,
   floor: (orgId: string) => ['org', orgId, 'floor'] as const,
-  // Ask Kora conversations of the signed-in user; not persisted.
+  // Ask Kora conversations of the signed-in user, persisted so they read offline (ASK-MOB-50).
   assistantThreads: (orgId: string) => ['org', orgId, 'assistant-threads'] as const,
+  assistantThread: (orgId: string, id: string) => ['org', orgId, 'assistant-thread', id] as const,
   // Approvals are never persisted: amounts and customers stay in memory (M10).
   approvals: (orgId: string, filter: 'pending' | 'decided') => ['org', orgId, 'approvals', filter] as const,
   approval: (orgId: string, id: string) => ['org', orgId, 'approvals', 'detail', id] as const,
@@ -56,7 +57,15 @@ export type QueryKey = readonly unknown[];
  * Persisted to the encrypted cache (MOB-ARCH-13): only what makes a cold start useful offline.
  * Live-only data (offers, interventions, metrics) is never persisted.
  */
-export const PERSISTED_ROOTS = new Set(['notifications', 'interactions', 'customers', 'campaigns', 'mobile-config']);
+export const PERSISTED_ROOTS = new Set([
+  'notifications',
+  'interactions',
+  'customers',
+  'campaigns',
+  'mobile-config',
+  'assistant-threads',
+  'assistant-thread',
+]);
 
 export function isPersistable(key: QueryKey): boolean {
   const scope = key[0];

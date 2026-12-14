@@ -1,0 +1,30 @@
+# AK03 (ASK-UX-05, ASK-MOB-01–03): Ask Kora from any tab's header opens the sheet with the screen's
+# context chip; the Ask tab is there for supervisors, admins and owners and not for agents.
+# Real sign-in against the dev API: maestro test -e EMAIL=… -e PASSWORD=… e2e/assistant/sheet.yaml
+# (an owner account; the run uses the dev stack's real model).
+appId: cx.kora.app.dev
+---
+- runFlow:
+    file: ../flows/sign-in.yaml
+- tapOn: 'Floor'
+- tapOn: { id: 'ask-kora-button' }
+- assertVisible: { id: 'ask-kora' }
+- assertVisible: { id: 'kora-chip-page' }
+- assertVisible: 'Supervisor floor'
+# Removing the chip leaves only the "No page context" toggle.
+- tapOn: "Don't send Supervisor floor"
+- assertNotVisible: { id: 'kora-chip-page' }
+- tapOn: { id: 'kora-input' }
+- inputText: 'Reply with the single word PONG.'
+- tapOn: { id: 'kora-send' }
+- extendedWaitUntil:
+    visible: 'PONG'
+    timeout: 90000
+- assertVisible: { id: 'kora-feedback' }
+- tapOn: 'Not helpful'
+- tapOn: 'Not what I asked'
+- assertVisible: 'Thanks for the feedback.'
+# The Ask tab continues the same conversation.
+- swipe: { direction: DOWN }
+- tapOn: 'Ask'
+- assertVisible: 'PONG'

@@ -9,6 +9,7 @@ import { BarList, Button, Card, Columns, Delta, Donut, plottable, Screen, Segmen
 
 import { useReports, type Period } from '../api';
 import { outcomeParts, PERIODS, pct } from '../model';
+import { usePageContext } from '@/features/assistant';
 
 /**
  * Reports at a glance (M11): volume, AI resolution, escalation reasons, handle time and quality.
@@ -18,6 +19,7 @@ export function ReportsScreen() {
   const styles = useStyles();
   const [period, setPeriod] = useState<Period>('7d');
   const reports = useReports(period);
+  usePageContext('reports', { visible: { period }, summary: PERIODS.find((p) => p.value === period)?.label });
 
   return (
     <>

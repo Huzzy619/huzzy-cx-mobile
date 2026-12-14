@@ -16,10 +16,7 @@ export type ToolStatusEvent = {
 
 /** The label to show after a custom event, or `current` if the event isn't
  * about tools. */
-export function toolLabelAfter(
-  current: string | null,
-  event: { name: string; value?: unknown },
-): string | null {
+export function toolLabelAfter(current: string | null, event: { name: string; value?: unknown }): string | null {
   if (event.name !== TOOL_STATUS_EVENT) return current;
   const value = event.value as Partial<ToolStatusEvent> | undefined;
   return value?.status === 'running' && value.label ? value.label : current;

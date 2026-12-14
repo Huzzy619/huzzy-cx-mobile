@@ -9,7 +9,8 @@ import { humanize } from '@/core/format';
 import { useDebounced } from '@/lib/hooks/useDebounced';
 import { usePersona } from '@/stores/session';
 import { makeStyles, useTheme } from '@/theme';
-import { Button, Icon, Screen, SearchField, SegmentedControl, Sheet, Text } from '@/ui';
+import { ASK_ABOUT_LABEL, useAskAbout, usePageContext } from '@/features/assistant';
+import { Button, Icon, Screen, SearchField, SegmentedControl, Sheet, showActions, Text } from '@/ui';
 
 import {
   activeFilterCount,
@@ -47,6 +48,26 @@ export function ConversationsScreen() {
   const query = useConversations(filters);
   const rows = useMemo(() => rowsOf(query.data?.pages), [query.data]);
   const open = useCallback((id: string) => router.push(`/conversations/${id}`), [router]);
+  const askAbout = useAskAbout();
+  const menu = (row: Conversation) =>
+    showActions({
+      title: row.customer?.display_name || 'Unknown customer',
+      actions: [
+        {
+          label: ASK_ABOUT_LABEL,
+          onPress: () =>
+            askAbout(
+              {
+                type: 'interaction',
+                id: row.id,
+                label: `Conversation with ${row.customer?.display_name || 'unknown caller'}`,
+              },
+              'What happened in this conversation?',
+            ),
+        },
+      ],
+    });
+  usePageContext('conversations', { filters: { view: [view] }, summary: view === 'mine' ? 'Mine' : undefined });
   const filterCount = activeFilterCount(filters);
 
   return (
@@ -91,7 +112,7 @@ export function ConversationsScreen() {
           <FlashList<Conversation>
             data={data}
             keyExtractor={(row) => row.id}
-            renderItem={({ item }) => <ConversationRow row={item} onPress={open} />}
+            renderItem={({ item }) => <ConversationRow row={item} onPress={open} onLongPress={menu} />}
             ItemSeparatorComponent={Separator}
             contentInsetAdjustmentBehavior="automatic"
             onEndReached={() => {

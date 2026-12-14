@@ -60,6 +60,10 @@ export const icons = {
   attach: { ios: 'paperclip', android: 'attach_file' },
   send: { ios: 'arrow.up.circle.fill', android: 'send' },
   template: { ios: 'text.badge.checkmark', android: 'article' },
+  thumbsUp: { ios: 'hand.thumbsup', android: 'thumb_up' },
+  thumbsDown: { ios: 'hand.thumbsdown', android: 'thumb_down' },
+  history: { ios: 'clock.arrow.circlepath', android: 'history' },
+  compose: { ios: 'square.and.pencil', android: 'edit_square' },
 } as const satisfies Record<string, { ios: SFSymbol; android: AndroidSymbol }>;
 
 export type IconName = keyof typeof icons;

@@ -68,7 +68,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     infoPlist: {
       // Calls (M07): keep audio running with the screen locked, and CallKit's VoIP mode.
       UIBackgroundModes: ['audio', 'voip'],
-      NSMicrophoneUsageDescription: 'Kora uses the microphone only during calls you accept.',
+      NSMicrophoneUsageDescription:
+        'Kora uses the microphone during calls you accept and when you dictate a question to Ask Kora.',
       // Live Activities (M12): the call in progress and a queue past its target.
       NSSupportsLiveActivities: true,
     },
@@ -124,12 +125,22 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     [
       '@config-plugins/react-native-webrtc',
       {
-        microphonePermission: 'Kora uses the microphone only during calls you accept.',
+        microphonePermission:
+          'Kora uses the microphone during calls you accept and when you dictate a question to Ask Kora.',
         cameraPermission: false,
       },
     ],
     '@config-plugins/react-native-callkeep',
     'expo-secure-store',
+    // Ask Kora dictation (AK03, ASK-MOB-20): the composer's microphone button.
+    [
+      'expo-speech-recognition',
+      {
+        microphonePermission:
+          'Kora uses the microphone during calls you accept and when you dictate a question to Ask Kora.',
+        speechRecognitionPermission: 'Kora turns your speech into text when you dictate a question to Ask Kora.',
+      },
+    ],
     // Widgets and Live Activities (M12): builds the targets/ extensions; background refresh;
     // quick actions on the app icon.
     '@bacons/apple-targets',

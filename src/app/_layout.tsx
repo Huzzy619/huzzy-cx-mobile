@@ -114,10 +114,6 @@ function RootLayout() {
               name="dev/contract"
               options={{ headerShown: true, title: 'API contract', headerLargeTitle: false }}
             />
-            <Stack.Screen
-              name="dev/ask"
-              options={{ headerShown: true, title: 'Ask Kora (dev)', headerLargeTitle: false }}
-            />
           </Stack>
         )}
         <ToastHost />

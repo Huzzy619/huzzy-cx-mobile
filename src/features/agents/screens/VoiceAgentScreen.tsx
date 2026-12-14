@@ -8,6 +8,7 @@ import { Badge, BarList, Button, Card, MetricTile, Screen, Section, Text } from 
 
 import { useVoiceAgent } from '../api';
 import { agentStatus, liveVersion } from '../model';
+import { usePageContext } from '@/features/assistant';
 
 const pct = (value: number | null | undefined) => (value == null ? '—' : `${Math.round(value)}%`);
 
@@ -15,6 +16,9 @@ const pct = (value: number | null | undefined) => (value == null ? '—' : `${Ma
 export function VoiceAgentScreen({ id }: { id: string }) {
   const styles = useStyles();
   const query = useVoiceAgent(id);
+  usePageContext('voice_agent', {
+    entity: { type: 'voice_agent', id, label: query.data ? `AI agent ${query.data.agent.name}` : 'This AI agent' },
+  });
 
   return (
     <Screen query={query}>

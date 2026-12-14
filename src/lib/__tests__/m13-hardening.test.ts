@@ -45,6 +45,9 @@ describe('persisted cache allow-list (MOB-SEC-40)', () => {
   // A change here is a privacy decision: update privacy-inventory.md with it.
   it('persists only the allow-listed roots', () => {
     expect([...PERSISTED_ROOTS].sort()).toEqual([
+      // Ask Kora: the thread list and each thread's last 20 messages (ASK-MOB-50).
+      'assistant-thread',
+      'assistant-threads',
       'campaigns',
       'customers',
       'interactions',

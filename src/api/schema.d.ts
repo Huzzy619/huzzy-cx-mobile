@@ -1139,6 +1139,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/{organisation_id}/assistant/messages/{message_id}/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Answer Feedback
+         * @description Rate one of your own answers: helpful or not, with an optional reason.
+         */
+        post: operations["apps_assistant_views_assistance_answer_feedback"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{organisation_id}/assistant/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Suggestions
+         * @description Up to three first questions and three follow-ups for a page key from
+         *     ``assistant-pages.json``, limited to what this user can ask.
+         */
+        get: operations["apps_assistant_views_assistance_suggestions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/{organisation_id}/assistant/threads": {
         parameters: {
             query?: never;
@@ -1170,7 +1211,11 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Delete Thread
+         * @description Delete the conversation's content. It leaves the list for good.
+         */
+        delete: operations["apps_assistant_views_threads_delete_thread"];
         options?: never;
         head?: never;
         /** Update Thread */
@@ -7742,6 +7787,30 @@ export interface components {
             /** Name */
             name?: string | null;
         };
+        /** FeedbackIn */
+        FeedbackIn: {
+            /**
+             * Comment
+             * @default
+             */
+            comment: string;
+            /**
+             * Rating
+             * @enum {string}
+             */
+            rating: "up" | "down";
+            /** Reason */
+            reason?: ("wrong_numbers" | "not_what_i_asked" | "too_slow" | "other") | null;
+        };
+        /** FeedbackOut */
+        FeedbackOut: {
+            /** Message Id */
+            message_id: string;
+            /** Rating */
+            rating: string;
+            /** Reason */
+            reason: string;
+        };
         /**
          * FleetOut
          * @description What the AI agents did in the period, with the change on the period before.
@@ -10839,6 +10908,15 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /** SuggestionsOut */
+        SuggestionsOut: {
+            /** Follow Ups */
+            follow_ups: string[];
+            /** Page */
+            page: string;
+            /** Starters */
+            starters: string[];
+        };
         /** SuiteRunIn */
         SuiteRunIn: {
             /**
@@ -10981,6 +11059,13 @@ export interface components {
          *     and the interrupt it waits on, if any (a plan to approve).
          */
         ThreadHistoryOut: {
+            /**
+             * Contexts
+             * @default {}
+             */
+            contexts: {
+                [key: string]: string;
+            };
             /** Interrupt */
             interrupt?: unknown | null;
             /** Messages */
@@ -13467,6 +13552,54 @@ export interface operations {
             };
         };
     };
+    apps_assistant_views_assistance_answer_feedback: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                message_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeedbackIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeedbackOut"];
+                };
+            };
+        };
+    };
+    apps_assistant_views_assistance_suggestions: {
+        parameters: {
+            query?: {
+                page?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuggestionsOut"];
+                };
+            };
+        };
+    };
     apps_assistant_views_threads_list_threads: {
         parameters: {
             query?: {
@@ -13511,6 +13644,26 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ThreadOut"];
                 };
+            };
+        };
+    };
+    apps_assistant_views_threads_delete_thread: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                thread_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

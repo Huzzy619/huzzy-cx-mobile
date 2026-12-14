@@ -44,7 +44,17 @@ const HANDLED_LABEL: Record<FloorLive['handled_by'], string> = {
   ai: 'Kora AI',
 };
 
-export function LiveRow({ row, onPress, last }: { row: FloorLive; onPress: () => void; last: boolean }) {
+export function LiveRow({
+  row,
+  onPress,
+  onLongPress,
+  last,
+}: {
+  row: FloorLive;
+  onPress: () => void;
+  onLongPress?: () => void;
+  last: boolean;
+}) {
   const who = row.handled_by === 'person' && row.agent_name ? row.agent_name : HANDLED_LABEL[row.handled_by];
   const parts = [enumLabel('channel', row.channel), row.queue, who, row.started_at ? timeAgo(row.started_at) : null];
   return (
@@ -54,6 +64,7 @@ export function LiveRow({ row, onPress, last }: { row: FloorLive; onPress: () =>
       trailing={row.handled_by === 'waiting' ? <Badge label="Waiting" tone="degraded" /> : undefined}
       chevron
       onPress={onPress}
+      onLongPress={onLongPress}
       separator={!last}
       testID={`live-${row.interaction_id}`}
     />
@@ -70,7 +81,17 @@ const DOT: Record<string, Presence> = {
 };
 
 /** MOB-CMP-23 AgentRow. */
-export function PersonRow({ person, onPress, last }: { person: FloorPerson; onPress: () => void; last: boolean }) {
+export function PersonRow({
+  person,
+  onPress,
+  onLongPress,
+  last,
+}: {
+  person: FloorPerson;
+  onPress: () => void;
+  onLongPress?: () => void;
+  last: boolean;
+}) {
   const open = person.active_interactions;
   return (
     <ListRow
@@ -79,6 +100,7 @@ export function PersonRow({ person, onPress, last }: { person: FloorPerson; onPr
       leading={<PresenceDot presence={DOT[person.presence] ?? 'offline'} />}
       chevron
       onPress={onPress}
+      onLongPress={onLongPress}
       separator={!last}
       testID={`person-${person.agent_id}`}
     />

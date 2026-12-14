@@ -1,3 +1,4 @@
+import { AskKoraButton } from '@/features/assistant';
 import { tabStack } from '@/features/shell';
 
-export default tabStack('me');
+export default tabStack('me', { headerRight: () => <AskKoraButton /> });

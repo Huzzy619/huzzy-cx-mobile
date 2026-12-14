@@ -18,6 +18,7 @@ import { replayRows, replayTabs, rowKey, type Row, type Tab } from '../replay-ro
 import { toolsOldestFirst } from '../tool-calls';
 import { searchTurns, turnsFromTranscripts } from '../transcript';
 import { useReplay, useReplayLoadSpan } from '../use-replay';
+import { usePageContext } from '@/features/assistant';
 
 /**
  * MOB-SCR-41 replay: header, recording, then Timeline / Transcript / Tools / Summary / Quality.
@@ -37,6 +38,12 @@ export function ConversationScreen() {
   const { conversation, timeline, transcripts, recordings, summary, quality, tools, refresh } = useReplay(id);
   const evaluation = quality.data?.items[0];
   const startedAt = conversation.data?.started_at;
+  const caller = conversation.data?.customer?.display_name;
+  // Ask Kora sees this conversation (ASK-CTX-11); the API looks it up itself.
+  usePageContext('replay', {
+    entity: { type: 'interaction', id, label: `Conversation with ${caller || 'unknown caller'}` },
+    related: conversation.data?.customer ? [{ type: 'customer', id: conversation.data.customer.id }] : [],
+  });
 
   const recordingItems = recordings.data?.items ?? [];
   const recording = recordingItems.find((r) => r.status === 'available');

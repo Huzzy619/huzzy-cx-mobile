@@ -10,12 +10,16 @@ import { makeStyles } from '@/theme';
 import { Avatar, Badge, MaskedValue, Screen, Section, SkeletonRow, Text } from '@/ui';
 
 import { canReveal, IDENTIFIER_LABEL, revealIdentifier, useCustomer, type CustomerDetail } from '../api';
+import { usePageContext } from '@/features/assistant';
 
 /** MOB-SCR-42 profile: masked identifiers with an audited reveal, and the conversation history. */
 export function CustomerScreen() {
   const { id = '' } = useLocalSearchParams<{ id: string }>();
   usePrivateScreen(`customer-${id}`);
   const customer = useCustomer(id);
+  usePageContext('customer', {
+    entity: { type: 'customer', id, label: customer.data?.display_name || 'This customer' },
+  });
   return <Screen query={customer}>{(data) => <Profile customer={data} />}</Screen>;
 }
 

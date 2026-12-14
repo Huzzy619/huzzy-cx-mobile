@@ -10,6 +10,7 @@ import { Avatar, Button, confirmAction, ListRow, Screen, showActions, toast, typ
 import { useTeam, useTeamActions, type Member } from '../api';
 import { InviteSheet } from '../components/InviteSheet';
 import { canSuspend, inviteLink, inviteMessage, memberLine, sortMembers, type InviteForm } from '../model';
+import { usePageContext } from '@/features/assistant';
 
 const messageOf = (error: unknown) => (error instanceof ApiError ? error.message : 'Try again in a moment.');
 
@@ -20,6 +21,7 @@ const messageOf = (error: unknown) => (error instanceof ApiError ? error.message
 export function TeamScreen() {
   const styles = useStyles();
   const team = useTeam();
+  usePageContext('team');
   const { invite, resend, suspend } = useTeamActions();
   const principal = useSession((s) => s.principal);
   const [inviting, setInviting] = useState(false);

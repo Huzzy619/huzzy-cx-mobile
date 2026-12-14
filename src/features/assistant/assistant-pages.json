@@ -1,0 +1,234 @@
+{
+  "version": 1,
+  "pages": [
+    {
+      "key": "home",
+      "title": "Home",
+      "web_route": "/app",
+      "entity_types": [],
+      "frontend_tools": [
+        "open_record"
+      ],
+      "mobile_route": "/(app)/(tabs)/home"
+    },
+    {
+      "key": "reports",
+      "title": "Reports",
+      "web_route": "/app/reports",
+      "entity_types": [
+        "voice_agent"
+      ],
+      "frontend_tools": [
+        "open_record",
+        "apply_report_filters"
+      ],
+      "mobile_route": "/(app)/reports"
+    },
+    {
+      "key": "conversations",
+      "title": "Conversations",
+      "web_route": "/app/interactions",
+      "entity_types": [
+        "interaction"
+      ],
+      "frontend_tools": [
+        "open_record",
+        "open_filtered_conversations"
+      ],
+      "mobile_route": "/(app)/(tabs)/conversations"
+    },
+    {
+      "key": "replay",
+      "title": "Conversation",
+      "web_route": "/app/interactions/[id]",
+      "entity_types": [
+        "interaction",
+        "customer"
+      ],
+      "frontend_tools": [
+        "open_record"
+      ],
+      "mobile_route": "/(app)/conversations/[id]"
+    },
+    {
+      "key": "customers",
+      "title": "Customers",
+      "web_route": "/app/customers",
+      "entity_types": [
+        "customer"
+      ],
+      "frontend_tools": [
+        "open_record"
+      ],
+      "mobile_route": "/(app)/(tabs)/customers"
+    },
+    {
+      "key": "customer",
+      "title": "Customer",
+      "web_route": "/app/customers/[id]",
+      "entity_types": [
+        "customer"
+      ],
+      "frontend_tools": [
+        "open_record"
+      ],
+      "mobile_route": "/(app)/customers/[id]"
+    },
+    {
+      "key": "floor",
+      "title": "Supervisor floor",
+      "web_route": "/app/supervisor",
+      "entity_types": [
+        "interaction",
+        "queue",
+        "agent"
+      ],
+      "frontend_tools": [
+        "open_record"
+      ],
+      "mobile_route": "/(app)/(tabs)/floor"
+    },
+    {
+      "key": "agents",
+      "title": "Agents",
+      "web_route": "/app/supervisor/agents",
+      "entity_types": [
+        "agent",
+        "team"
+      ],
+      "frontend_tools": [
+        "open_record"
+      ],
+      "mobile_route": null
+    },
+    {
+      "key": "agent",
+      "title": "Agent",
+      "web_route": "/app/supervisor/agents/[id]",
+      "entity_types": [
+        "agent"
+      ],
+      "frontend_tools": [
+        "open_record"
+      ],
+      "mobile_route": "/(app)/floor/agents/[id]"
+    },
+    {
+      "key": "queues",
+      "title": "Queues",
+      "web_route": "/app/supervisor/queues",
+      "entity_types": [
+        "queue"
+      ],
+      "frontend_tools": [
+        "open_record"
+      ],
+      "mobile_route": null
+    },
+    {
+      "key": "queue",
+      "title": "Queue",
+      "web_route": "/app/supervisor/queues/[id]",
+      "entity_types": [
+        "queue"
+      ],
+      "frontend_tools": [
+        "open_record"
+      ],
+      "mobile_route": "/(app)/floor/queues/[id]"
+    },
+    {
+      "key": "campaigns",
+      "title": "Campaigns",
+      "web_route": "/app/designer/campaigns",
+      "entity_types": [
+        "campaign"
+      ],
+      "frontend_tools": [
+        "open_record"
+      ],
+      "mobile_route": null
+    },
+    {
+      "key": "campaign",
+      "title": "Campaign",
+      "web_route": "/app/designer/campaigns/[id]",
+      "entity_types": [
+        "campaign"
+      ],
+      "frontend_tools": [
+        "open_record"
+      ],
+      "mobile_route": "/(app)/campaigns/[id]"
+    },
+    {
+      "key": "voice_agents",
+      "title": "AI agents",
+      "web_route": "/app/designer/voice-agents",
+      "entity_types": [
+        "voice_agent"
+      ],
+      "frontend_tools": [
+        "open_record"
+      ],
+      "mobile_route": null
+    },
+    {
+      "key": "voice_agent",
+      "title": "AI agent",
+      "web_route": "/app/designer/voice-agents/[id]",
+      "entity_types": [
+        "voice_agent"
+      ],
+      "frontend_tools": [
+        "open_record"
+      ],
+      "mobile_route": null
+    },
+    {
+      "key": "billing",
+      "title": "Billing",
+      "web_route": "/app/settings/billing",
+      "entity_types": [],
+      "frontend_tools": [
+        "open_record"
+      ],
+      "mobile_route": "/(app)/(tabs)/billing"
+    },
+    {
+      "key": "team",
+      "title": "Team",
+      "web_route": "/app/settings/team",
+      "entity_types": [
+        "team",
+        "agent"
+      ],
+      "frontend_tools": [
+        "open_record"
+      ],
+      "mobile_route": "/(app)/(tabs)/team"
+    },
+    {
+      "key": "workspace",
+      "title": "My desk",
+      "web_route": "/app/workspace",
+      "entity_types": [
+        "interaction"
+      ],
+      "frontend_tools": [
+        "open_record"
+      ],
+      "mobile_route": "/(app)/(tabs)/desk"
+    },
+    {
+      "key": "ask",
+      "title": "Ask Kora",
+      "web_route": "/app/ask",
+      "entity_types": [],
+      "frontend_tools": [
+        "open_record"
+      ],
+      "mobile_route": "/(app)/(tabs)/ask"
+    }
+  ]
+}

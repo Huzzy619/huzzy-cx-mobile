@@ -3,6 +3,7 @@ import { useQuickActionRouting } from 'expo-quick-actions/router';
 import { useState } from 'react';
 
 import { useApprovalsBadge } from '@/features/approvals';
+import { AssistantProvider } from '@/features/assistant';
 import { LockScreen } from '@/features/auth';
 import { CallBar, CallScreen, isBusy, RejoinPrompt, useCall } from '@/features/calling';
 import { PushPrompt, useInboxBadge } from '@/features/notifications';
@@ -38,7 +39,7 @@ export default function AppLayout() {
   if (persona === 'unrecognised') return <PersonaGateScreen />;
 
   return (
-    <>
+    <AssistantProvider>
       {/* Back is a bare chevron: the screen behind is the tab group, whose route name isn't a title. */}
       <Stack
         screenOptions={{ ...headerOptions(theme), headerLargeTitle: false, headerBackButtonDisplayMode: 'minimal' }}
@@ -55,10 +56,20 @@ export default function AppLayout() {
         <Stack.Screen name="call/[sessionId]" options={{ presentation: 'fullScreenModal', headerShown: false }} />
         <Stack.Screen name="intervention/[id]" options={{ presentation: 'fullScreenModal', headerShown: false }} />
         <Stack.Screen name="wrap-up/[interactionId]" options={{ presentation: 'modal', title: 'Wrap-up' }} />
+        {/* Ask Kora over any tab: a native sheet, medium and large (ASK-UX-05). */}
+        <Stack.Screen
+          name="ask-sheet"
+          options={{
+            presentation: 'formSheet',
+            sheetAllowedDetents: [0.5, 1],
+            sheetGrabberVisible: true,
+            headerShown: false,
+          }}
+        />
       </Stack>
       <PushPrompt />
       <CallBar />
       <RejoinPrompt />
-    </>
+    </AssistantProvider>
   );
 }

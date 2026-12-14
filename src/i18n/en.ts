@@ -26,6 +26,7 @@ export const en = {
   'tab.desk': 'Desk',
   'tab.floor': 'Floor',
   'tab.home': 'Home',
+  'tab.ask': 'Ask',
   'tab.approvals': 'Approvals',
   'tab.conversations': 'Conversations',
   'tab.customers': 'Customers',

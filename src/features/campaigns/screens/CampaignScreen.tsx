@@ -10,6 +10,7 @@ import { Badge, Button, confirmAction, MetricTile, Screen, Section, Text, toast 
 
 import { useCampaign, useCampaignRun, useCampaigns } from '../api';
 import { campaignStatus, runAction } from '../model';
+import { usePageContext } from '@/features/assistant';
 
 const PAUSE_REASON = 'Paused from the Kora app';
 
@@ -17,6 +18,9 @@ const PAUSE_REASON = 'Paused from the Kora app';
 export function CampaignScreen({ id }: { id: string }) {
   const styles = useStyles();
   const query = useCampaign(id);
+  usePageContext('campaign', {
+    entity: { type: 'campaign', id, label: query.data ? `Campaign ${query.data.name}` : 'This campaign' },
+  });
   const board = useCampaigns();
   const { pause, resume } = useCampaignRun(id);
   const canRun = useSession((s) => Boolean(s.principal?.permissions?.includes('campaigns:run')));

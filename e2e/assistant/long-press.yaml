@@ -1,0 +1,15 @@
+# AK03 (ASK-UX-05, ASK-CTX-11): long-press a conversation row → "Ask Kora about this" opens the sheet
+# with that conversation pinned and a first question chosen but not sent.
+# Real sign-in against the dev API with at least one conversation:
+# maestro test -e EMAIL=… -e PASSWORD=… e2e/assistant/long-press.yaml
+appId: cx.kora.app.dev
+---
+- runFlow:
+    file: ../flows/sign-in.yaml
+- tapOn: 'Conversations'
+- longPressOn: { id: 'conversation-.*' }
+- tapOn: 'Ask Kora about this'
+- assertVisible: { id: 'ask-kora' }
+- assertVisible: { id: 'kora-chip-entity' }
+- assertVisible: 'What happened in this conversation?'
+- assertNotVisible: { id: 'kora-answer' }
