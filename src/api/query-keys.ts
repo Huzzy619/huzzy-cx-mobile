@@ -28,6 +28,8 @@ export const qk = {
   offers: (orgId: string) => ['org', orgId, 'offers'] as const,
   interventions: (orgId: string) => ['org', orgId, 'interventions'] as const,
   floor: (orgId: string) => ['org', orgId, 'floor'] as const,
+  // Ask Kora conversations of the signed-in user; not persisted.
+  assistantThreads: (orgId: string) => ['org', orgId, 'assistant-threads'] as const,
   // Approvals are never persisted: amounts and customers stay in memory (M10).
   approvals: (orgId: string, filter: 'pending' | 'decided') => ['org', orgId, 'approvals', filter] as const,
   approval: (orgId: string, id: string) => ['org', orgId, 'approvals', 'detail', id] as const,

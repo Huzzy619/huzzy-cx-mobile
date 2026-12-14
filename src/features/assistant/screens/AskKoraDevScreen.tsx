@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
+import * as Crypto from 'expo-crypto';
 import { useRouter, type Href } from 'expo-router';
 import { z } from 'zod';
 import {
@@ -21,6 +22,7 @@ import { noteDiagnostic } from '@/lib/diagnostics';
 import { makeStyles } from '@/theme';
 import { Button } from '@/ui/Button';
 import { Input } from '@/ui/Input';
+import { ListRow } from '@/ui/ListRow';
 import { Section } from '@/ui/Card';
 import { Text } from '@/ui/Text';
 
@@ -29,16 +31,19 @@ import { koraUI } from '../catalog/native-catalog';
 import { Chart, DataTable, MetricCard } from '../components/KoraComponents';
 import { PlanCard } from '../components/PlanCard';
 import { readPlanInterrupt } from '../plan';
+import { useAssistantThreads } from '../api';
 import { useAccessToken } from '../useAccessToken';
+import { useThreadHistory } from '../useThreadHistory';
 
 const AGENT_ID = 'ask_kora';
 /** The assistant runtime runs in the web app (ASK-AGUI-10). */
 const RUNTIME_URL = `${config.webBaseUrl}/api/copilotkit`;
 
 /**
- * AK00 dev screen: a bare Ask Kora chat over the assistant runtime, plus the catalog gallery. Not a product
- * surface (the sheet arrives in AK03). It proves the bearer header, page context, a frontend tool,
- * server-built surfaces and the plan interrupt on a device.
+ * Dev screen: a bare Ask Kora chat over the assistant runtime, plus the catalog gallery. Not a product
+ * surface (the sheet arrives in AK03). AK00 proved the bearer header, page context, a frontend tool,
+ * server-built surfaces and the plan interrupt on a device. AK01 adds conversations from the API, history
+ * reloaded on switch and on return to the foreground, stop, and run notices.
  */
 export function AskKoraDevScreen() {
   const token = useAccessToken();
@@ -73,6 +78,22 @@ function AskKoraDev() {
   const { agent, isReady } = useAgent({ agentId: AGENT_ID });
   const { copilotkit } = useCopilotKit();
   const [text, setText] = useState('');
+  const [threadId, setThreadId] = useState(() => Crypto.randomUUID());
+  const threads = useAssistantThreads();
+  const [notice, setNotice] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useThreadHistory(agent, threadId);
+
+  useEffect(() => {
+    const subscription = agent.subscribe({
+      onCustomEvent: ({ event }) => {
+        const value = event.value as { message?: string } | undefined;
+        if (event.name === 'kora.notice' && value?.message) setNotice(value.message);
+      },
+      onRunErrorEvent: () => setError('Ask Kora could not finish this answer. Try again.'),
+    });
+    return () => subscription.unsubscribe();
+  }, [agent]);
 
   useAgentContext({
     description: 'kora.page_context',
@@ -104,9 +125,14 @@ function AskKoraDev() {
   const send = () => {
     const content = text.trim();
     if (!content || busy) return;
-    agent.addMessage({ id: `user-${Date.now()}`, role: 'user', content });
+    setNotice(null);
+    setError(null);
+    agent.addMessage({ id: Crypto.randomUUID(), role: 'user', content });
     setText('');
-    void copilotkit.runAgent({ agent });
+    copilotkit
+      .runAgent({ agent })
+      .catch(() => setError('Ask Kora could not answer. Try again.'))
+      .finally(() => void threads.refetch());
   };
 
   return (
@@ -116,6 +142,20 @@ function AskKoraDev() {
       keyboardShouldPersistTaps="handled"
       testID="ask-kora-dev"
     >
+      <Section title="Conversations">
+        <View testID="kora-threads">
+          <ListRow title="New conversation" onPress={() => setThreadId(Crypto.randomUUID())} testID="kora-new-thread" />
+          {(threads.data ?? []).map((thread) => (
+            <ListRow
+              key={thread.id}
+              title={thread.title || 'New conversation'}
+              subtitle={thread.id === threadId ? 'Open' : undefined}
+              onPress={() => setThreadId(thread.id)}
+              testID={`kora-thread-${thread.id}`}
+            />
+          ))}
+        </View>
+      </Section>
       <Section title="Chat">
         <View style={styles.messages} testID="kora-messages">
           {agent.messages.map((message) => {
@@ -137,8 +177,22 @@ function AskKoraDev() {
             </Text>
           ) : null}
         </View>
+        {notice ? (
+          <Text variant="footnote" testID="kora-notice">
+            {notice}
+          </Text>
+        ) : null}
+        {error ? (
+          <Text variant="footnote" color="critical" testID="kora-error">
+            {error}
+          </Text>
+        ) : null}
         <Input label="Message" value={text} onChangeText={setText} onSubmitEditing={send} testID="kora-input" />
-        <Button title={isReady ? 'Send' : 'Connecting…'} disabled={busy} onPress={send} testID="kora-send" />
+        {agent.isRunning ? (
+          <Button title="Stop" variant="secondary" onPress={() => copilotkit.stopAgent({ agent })} testID="kora-stop" />
+        ) : (
+          <Button title={isReady ? 'Send' : 'Connecting…'} disabled={busy} onPress={send} testID="kora-send" />
+        )}
       </Section>
       <Section title="Catalog gallery">
         <View style={styles.messages} testID="kora-gallery">
