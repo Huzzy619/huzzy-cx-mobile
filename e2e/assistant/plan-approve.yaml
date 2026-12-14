@@ -1,0 +1,25 @@
+# AK07 (ASK-PLAN-UX-60): a request to change something becomes a plan card; the review sheet lists its
+# steps; approving runs them and the card ticks to Done. Needs teammates named Ngozi Adebayo and Tunde
+# Bello: the web Cypress task db:seedTeammates adds them (cypress/e2e/assistant/plan-approve.cy.ts).
+# Real sign-in against the dev API, an owner account; the run uses the dev stack's real model:
+# maestro test -e EMAIL=… -e PASSWORD=… e2e/assistant/plan-approve.yaml
+appId: cx.kora.app.dev
+---
+- runFlow:
+    file: ../flows/sign-in.yaml
+- tapOn: 'Ask'
+- tapOn: { id: 'kora-new-thread' }
+- tapOn: { id: 'kora-input' }
+- inputText: "Message Ngozi Adebayo and Tunde Bello that they're covering Billing until 3pm, and remind me in two hours to review Billing."
+- tapOn: { id: 'kora-send' }
+- extendedWaitUntil:
+    visible: { id: 'kora-plan-card' }
+    timeout: 90000
+- assertVisible: '.*Message Ngozi Adebayo and Tunde Bello.*'
+- tapOn: { id: 'kora-plan-review' }
+- assertVisible: { id: 'kora-plan-sheet' }
+- assertVisible: { id: 'kora-plan-include-1' }
+- tapOn: { id: 'kora-plan-approve' }
+- extendedWaitUntil:
+    visible: '2 of 2 steps done.'
+    timeout: 90000

@@ -1159,6 +1159,125 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/{organisation_id}/assistant/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Plans
+         * @description Your plans, newest first ("My plans"), or one conversation's.
+         */
+        get: operations["apps_assistant_views_plans_list_plans"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{organisation_id}/assistant/plans/{plan_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Plan */
+        get: operations["apps_assistant_views_plans_get_plan"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{organisation_id}/assistant/plans/{plan_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel Plan
+         * @description Stop a plan: steps that haven't started are cancelled.
+         */
+        post: operations["apps_assistant_views_plans_cancel_plan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{organisation_id}/assistant/plans/{plan_id}/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refresh Plan
+         * @description Preview every step again and give the plan another 30 minutes.
+         */
+        post: operations["apps_assistant_views_plans_refresh_plan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{organisation_id}/assistant/plans/{plan_id}/steps/{index}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Edit Plan Step
+         * @description Change a step's editable fields, or include or leave it out. The step
+         *     is previewed again and the plan's revision goes up.
+         */
+        patch: operations["apps_assistant_views_plans_edit_plan_step"];
+        trace?: never;
+    };
+    "/api/v1/{organisation_id}/assistant/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Settings */
+        get: operations["apps_assistant_views_plans_get_settings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Settings
+         * @description Turn Ask Kora's changes on or off, and pick the roles that may use them.
+         */
+        patch: operations["apps_assistant_views_plans_update_settings"];
+        trace?: never;
+    };
     "/api/v1/{organisation_id}/assistant/suggestions": {
         parameters: {
             query?: never;
@@ -3344,6 +3463,60 @@ export interface paths {
          * @description Index a conversation once post-call enrichment is done (ASK-CI-31).
          */
         post: operations["apps_assistant_views_internal_index"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{organisation_id}/internal/assistant/plans/finish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Plan Finish */
+        post: operations["apps_assistant_views_internal_plan_finish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{organisation_id}/internal/assistant/plans/outline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Plan Outline
+         * @description The steps an approved plan runs, in order (ASK-PLAN-20).
+         */
+        post: operations["apps_assistant_views_internal_plan_outline"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{organisation_id}/internal/assistant/plans/run-step": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Plan Run Step */
+        post: operations["apps_assistant_views_internal_plan_run_step"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5971,6 +6144,20 @@ export interface components {
             must_not_call?: string[];
             /** Outcome */
             outcome?: ("resolved" | "handoff") | null;
+        };
+        /** AssistantSettingsOut */
+        AssistantSettingsOut: {
+            /** Write Roles */
+            write_roles: string[];
+            /** Writes Enabled */
+            writes_enabled: boolean;
+        };
+        /** AssistantSettingsPatch */
+        AssistantSettingsPatch: {
+            /** Write Roles */
+            write_roles?: string[] | null;
+            /** Writes Enabled */
+            writes_enabled?: boolean | null;
         };
         /**
          * AttachmentUploadOut
@@ -9716,6 +9903,132 @@ export interface components {
             plan_name: string;
             /** Status */
             status: string;
+        };
+        /**
+         * PlanFieldOut
+         * @description An argument the user may change, and how to edit it.
+         */
+        PlanFieldOut: {
+            /** Label */
+            label: string;
+            /** Name */
+            name: string;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "text" | "longtext" | "datetime";
+            /** Value */
+            value?: unknown;
+        };
+        /** PlanOut */
+        PlanOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Expired */
+            expired: boolean;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Rationale */
+            rationale: string;
+            /** Revision */
+            revision: number;
+            /** Source Call Id */
+            source_call_id: string;
+            /** Status */
+            status: string;
+            /** Steps */
+            steps: components["schemas"]["PlanStepOut"][];
+            /**
+             * Thread Id
+             * Format: uuid
+             */
+            thread_id: string;
+            /** Title */
+            title: string;
+        };
+        /** PlanPage */
+        PlanPage: {
+            /** Count */
+            count: number;
+            /** Items */
+            items: components["schemas"]["PlanOut"][];
+        };
+        /** PlanRevisionIn */
+        PlanRevisionIn: {
+            /** Revision */
+            revision: number;
+        };
+        /** PlanStepOut */
+        PlanStepOut: {
+            /** After */
+            after: string;
+            /** Before */
+            before: string;
+            /** Blocked Reason */
+            blocked_reason: string;
+            /** Depends On */
+            depends_on: number[];
+            /** Description */
+            description: string;
+            /** Editable */
+            editable: components["schemas"]["PlanFieldOut"][];
+            /** Error Text */
+            error_text: string;
+            /** Included */
+            included: boolean;
+            /** Index */
+            index: number;
+            /** Label */
+            label: string;
+            /** Risk */
+            risk: string;
+            /** Status */
+            status: string;
+            /** Tool */
+            tool: string;
+        };
+        /** PlanStepPatch */
+        PlanStepPatch: {
+            /** Changes */
+            changes?: {
+                [key: string]: unknown;
+            } | null;
+            /** Included */
+            included?: boolean | null;
+            /** Revision */
+            revision: number;
+        };
+        /**
+         * PlanWorkIn
+         * @description The plan workflow's calls (internal).
+         */
+        PlanWorkIn: {
+            /** Index */
+            index?: number | null;
+            /**
+             * Organisation Id
+             * Format: uuid
+             */
+            organisation_id: string;
+            /**
+             * Plan Id
+             * Format: uuid
+             */
+            plan_id: string;
         };
         /** PostcallIn */
         PostcallIn: {
@@ -13675,6 +13988,170 @@ export interface operations {
             };
         };
     };
+    apps_assistant_views_plans_list_plans: {
+        parameters: {
+            query?: {
+                status?: string | null;
+                thread_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanPage"];
+                };
+            };
+        };
+    };
+    apps_assistant_views_plans_get_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanOut"];
+                };
+            };
+        };
+    };
+    apps_assistant_views_plans_cancel_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanOut"];
+                };
+            };
+        };
+    };
+    apps_assistant_views_plans_refresh_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanRevisionIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanOut"];
+                };
+            };
+        };
+    };
+    apps_assistant_views_plans_edit_plan_step: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+                index: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanStepPatch"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanOut"];
+                };
+            };
+        };
+    };
+    apps_assistant_views_plans_get_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistantSettingsOut"];
+                };
+            };
+        };
+    };
+    apps_assistant_views_plans_update_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssistantSettingsPatch"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistantSettingsOut"];
+                };
+            };
+        };
+    };
     apps_assistant_views_assistance_suggestions: {
         parameters: {
             query?: {
@@ -17132,6 +17609,84 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["PostcallIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    apps_assistant_views_internal_plan_finish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanWorkIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    apps_assistant_views_internal_plan_outline: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanWorkIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    apps_assistant_views_internal_plan_run_step: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanWorkIn"];
             };
         };
         responses: {

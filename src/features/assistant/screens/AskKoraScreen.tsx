@@ -1,4 +1,4 @@
-import { useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -25,7 +25,8 @@ import { PlanCard } from '../components/PlanCard';
 import { AnswerFeedback } from '../components/AnswerFeedback';
 import { HowIGotThis } from '../components/HowIGotThis';
 import { ThreadList } from '../components/ThreadList';
-import { readPlanInterrupt } from '../plan';
+import { MyPlans } from '../components/MyPlans';
+import { loadPlans, readPlanInterrupt, usePlanStore } from '../plan';
 import { usePageContextStore, useComposedContext, type ComposedContext } from '../pageContext';
 import { useProvenanceStore } from '../provenance';
 import { AGENT_ID, useAskChat } from '../useAskChat';
@@ -80,7 +81,10 @@ export function AskKoraScreen() {
         />
       </View>
       {view === 'threads' ? (
-        <ThreadList onPicked={() => setView('chat')} />
+        <View style={styles.threads}>
+          <ThreadList onPicked={() => setView('chat')} />
+          <MyPlans onPicked={() => setView('chat')} />
+        </View>
       ) : (
         <>
           <Conversation chat={chat} page={page} />
@@ -141,9 +145,29 @@ function Conversation({ chat, page }: { chat: Chat; page: string | null }) {
     renderInChat: false,
     enabled: (event) => readPlanInterrupt(event.value) !== null,
     render: ({ event, resolve }) => {
-      const plan = readPlanInterrupt(event.value);
-      return plan ? <PlanCard plan={plan} onDecide={(decision) => resolve(decision)} /> : <></>;
+      const pause = readPlanInterrupt(event.value);
+      return pause ? (
+        <PlanCard
+          key={String(event.value)}
+          planId={pause.plan_id}
+          initial={pause.plan}
+          pauseError={pause.error}
+          onDecide={(decision) => resolve(decision)}
+        />
+      ) : (
+        <></>
+      );
     },
+  });
+  const threadId = useAskStore((state) => state.threadId);
+  const plans = usePlanStore((state) => state.plans);
+  useEffect(() => {
+    void loadPlans(threadId).catch(() => undefined);
+  }, [threadId]);
+  // Decided plans stay where they were proposed, ticking as their steps run.
+  const decidedPlans = new Map<string, string>();
+  Object.values(plans).forEach((plan) => {
+    if (plan.thread_id === threadId && plan.status !== 'awaiting_user') decidedPlans.set(plan.source_call_id, plan.id);
   });
 
   const messages = agent.messages;
@@ -189,6 +213,19 @@ function Conversation({ chat, page }: { chat: Chat; page: string | null }) {
                 }),
               )
             : [];
+        const planId = message.role === 'assistant' ? decidedPlans.get(message.toolCalls?.[0]?.id ?? '') : undefined;
+        if (planId) {
+          return (
+            <View key={message.id} style={styles.answer}>
+              {typeof message.content === 'string' && message.content ? (
+                <Text variant="body" testID="kora-answer">
+                  {message.content}
+                </Text>
+              ) : null}
+              <PlanCard planId={planId} />
+            </View>
+          );
+        }
         if (asks.some(Boolean) && !message.content) {
           return <View key={message.id}>{asks}</View>;
         }
@@ -362,6 +399,7 @@ const useStyles = makeStyles((t) => ({
   messages: { padding: t.space.lg, gap: t.space.md },
   question: { gap: t.space.sm },
   answer: { gap: t.space.xs },
+  threads: { flex: 1 },
   userMessage: {
     alignSelf: 'flex-end',
     backgroundColor: t.colors.sunken,

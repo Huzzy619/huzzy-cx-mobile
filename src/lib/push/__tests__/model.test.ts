@@ -126,6 +126,8 @@ describe('approval pushes (M10)', () => {
       { id: 'reject', title: 'Reject', opensApp: false, requiresUnlock: true },
     ]);
     expect(CATEGORIES.APPROVAL.map((action) => action.id)).not.toContain('approve');
+    // Ask Kora plans are approved in the app, with the plan in front of you (AK07).
+    expect(CATEGORIES.PLAN.map((action) => action.id)).toEqual(['review']);
   });
 
   it('Reject applies only to an approval push with its request', () => {

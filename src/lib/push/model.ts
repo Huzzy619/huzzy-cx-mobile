@@ -79,6 +79,8 @@ export const CATEGORIES: Record<string, CategoryAction[]> = {
     { id: 'reject', title: 'Reject', opensApp: false, requiresUnlock: true },
   ],
   INTERVENTION: [{ id: 'open', title: 'Open', opensApp: true }],
+  // Ask Kora plans (AK07): approving needs the plan in front of you, so only Review.
+  PLAN: [{ id: 'review', title: 'Review', opensApp: true }],
 };
 
 /**

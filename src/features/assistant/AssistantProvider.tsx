@@ -14,6 +14,7 @@ import { useComposedContext, type PageContextEnvelope } from './pageContext';
 import { recordHref } from './records';
 import { AGENT_ID } from './useAskChat';
 import { useAccessToken } from './useAccessToken';
+import { usePlanFrames } from './plan';
 
 /** The assistant runtime runs in the web app (ASK-AGUI-10). */
 const RUNTIME_URL = `${config.webBaseUrl}/api/copilotkit`;
@@ -42,6 +43,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
         <PageContextPublisher />
         <OpenRecordTool />
         <AskUserTools />
+        <PlanFrames />
         {children}
       </GenerativeUIProvider>
     </CopilotKitProvider>
@@ -73,5 +75,11 @@ function OpenRecordTool() {
       return `Opened ${type} ${id}.`;
     },
   });
+  return null;
+}
+
+/** Plans update live, and a settled plan says so with a toast (AK07). */
+function PlanFrames() {
+  usePlanFrames();
   return null;
 }

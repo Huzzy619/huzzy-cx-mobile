@@ -15,11 +15,16 @@ import { koraUI } from '../catalog/native-catalog';
 import { KORA_CATALOG_ID, koraComponentSchemas } from '../catalog/schema';
 import { HowIGotThis, details } from '../components/HowIGotThis';
 import * as kora from '../components/KoraComponents';
-import { PlanCard } from '../components/PlanCard';
-import { readPlanInterrupt, type PlanInterrupt } from '../plan';
+import { PlanCard, fromLocalText, toLocalText } from '../components/PlanCard';
+import { readPlanInterrupt, settledNotice, usePlanStore, type Plan, type PlanInterrupt } from '../plan';
 import { readProvenance, useProvenanceStore, type ProvenanceEntry } from '../provenance';
 
 const mockPush = jest.fn();
+jest.mock('../plan', () => ({
+  ...jest.requireActual('../plan'),
+  // The card loads the latest revision; the tests give it the plan directly.
+  loadPlan: jest.fn(() => new Promise(() => undefined)),
+}));
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
 
 jest.mock('expo-haptics', () => ({
@@ -292,18 +297,44 @@ describe('the native catalog', () => {
   });
 });
 
-const plan: PlanInterrupt = {
-  kind: 'plan',
-  plan_id: 'call-1',
-  revision: 1,
-  title: 'Move two agents to Billing',
-  steps: ['Move Ada to Billing', 'Move Tunde to Billing'],
+const draft: Plan = {
+  id: 'plan-1',
+  thread_id: 'thread-1',
+  source_call_id: 'call-1',
+  title: 'Message Ada and Tunde',
+  rationale: 'Billing is busy.',
+  status: 'awaiting_user',
+  revision: 2,
+  created_at: '2026-12-14T10:00:00Z',
+  expires_at: '2026-12-14T10:30:00Z',
+  expired: false,
+  finished_at: null,
+  steps: [
+    {
+      index: 0,
+      tool: 'notify_user',
+      label: 'Messaging your teammates',
+      description: 'Message Ada and Tunde',
+      before: '',
+      after: "You're covering Billing.",
+      risk: 'low',
+      included: true,
+      status: 'draft',
+      blocked_reason: '',
+      error_text: '',
+      depends_on: [],
+      editable: [{ name: 'message', label: 'Message', type: 'longtext', value: "You're covering Billing." }],
+    },
+  ],
 };
+const pause: PlanInterrupt = { kind: 'plan', plan_id: 'plan-1', revision: 2, title: draft.title, plan: draft };
 
-describe('plan interrupt', () => {
+describe('plan interrupt (AK07)', () => {
+  beforeEach(() => usePlanStore.setState({ plans: {} }));
+
   it('reads the JSON string the adapter sends', () => {
-    expect(readPlanInterrupt(JSON.stringify(plan))).toEqual(plan);
-    expect(readPlanInterrupt(plan)).toEqual(plan);
+    expect(readPlanInterrupt(JSON.stringify(pause))).toEqual(pause);
+    expect(readPlanInterrupt(pause)).toEqual(pause);
   });
 
   it('ignores other interrupts and bad JSON', () => {
@@ -312,18 +343,52 @@ describe('plan interrupt', () => {
     expect(readPlanInterrupt(null)).toBeNull();
   });
 
-  it('sends one decision and then locks the card', async () => {
+  it('sends one decision, naming the revision shown', async () => {
     const onDecide = jest.fn();
-    await render(<PlanCard plan={plan} onDecide={onDecide} />);
-    expect(screen.getByText('1. Move Ada to Billing')).toBeTruthy();
+    await render(<PlanCard planId="plan-1" initial={draft} onDecide={onDecide} />);
+    expect(screen.getByText('1. Message Ada and Tunde')).toBeTruthy();
 
     // Two taps before the next render: only the first counts.
     await fireEvent.press(screen.getByTestId('kora-plan-approve'));
     await fireEvent.press(screen.getByTestId('kora-plan-reject'));
 
     expect(onDecide).toHaveBeenCalledTimes(1);
-    expect(onDecide).toHaveBeenCalledWith({ decision: 'approve', plan_id: 'call-1', revision: 1 });
-    expect(screen.getByText('Approved')).toBeTruthy();
+    expect(onDecide).toHaveBeenCalledWith({ decision: 'approve', plan_id: 'plan-1', revision: 2 });
+  });
+
+  it('ticks live and offers Stop while steps wait', async () => {
+    await render(<PlanCard planId="plan-1" initial={draft} />);
+    await act(async () => {
+      usePlanStore.getState().put({
+        ...draft,
+        revision: 3,
+        status: 'running',
+        steps: [{ ...draft.steps[0], status: 'pending' }],
+      });
+    });
+    expect(screen.getByTestId('kora-plan-stop')).toBeTruthy();
+    expect(screen.queryByTestId('kora-plan-approve')).toBeNull();
+  });
+
+  it('a late frame never undoes a newer one', () => {
+    usePlanStore.getState().put({ ...draft, revision: 5 });
+    usePlanStore.getState().put({ ...draft, revision: 4, title: 'old' });
+    expect(usePlanStore.getState().plans['plan-1'].title).toBe(draft.title);
+  });
+
+  it('says when a plan settles, once', () => {
+    const running = { ...draft, status: 'running' };
+    const done = { ...draft, status: 'succeeded', steps: [{ ...draft.steps[0], status: 'succeeded' }] };
+    expect(settledNotice(running, done)).toEqual({ ok: true, message: 'Message Ada and Tunde: 1 of 1 steps done.' });
+    expect(settledNotice(done, done)).toBeNull();
+    expect(settledNotice(running, { ...draft, status: 'rejected' })).toBeNull();
+  });
+
+  it('reads and writes times in the phone time zone', () => {
+    const iso = fromLocalText('2026-12-14 15:00');
+    expect(iso).not.toBeNull();
+    expect(toLocalText(iso)).toBe('2026-12-14 15:00');
+    expect(fromLocalText('3pm')).toBeNull();
   });
 });
 
