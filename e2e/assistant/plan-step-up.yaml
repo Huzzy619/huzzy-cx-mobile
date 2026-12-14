@@ -1,0 +1,26 @@
+# AK08 (ASK-MOB-BE-03): a plan with a step the organisation sends for approval. Approving asks for
+# Face ID, fingerprint or the passcode (M10 step-up); the step then waits for an admin. Set-up as for
+# the web spec cypress/e2e/assistant/plan-approval-wait.cy.ts: tasks db:seedTeammates (Ngozi Adebayo),
+# db:seedFloor (Sales and Billing) and db:askKoraHighRisk (assign_agent_to_queue on).
+# On a simulator, enrol Face ID first (Features → Face ID → Enrolled).
+# maestro test -e EMAIL=… -e PASSWORD=… e2e/assistant/plan-step-up.yaml
+appId: cx.kora.app.dev
+---
+- runFlow:
+    file: ../flows/sign-in.yaml
+- tapOn: 'Ask'
+- tapOn: { id: 'kora-new-thread' }
+- tapOn: { id: 'kora-input' }
+- inputText: 'Add Ngozi Adebayo to the Billing queue.'
+- tapOn: { id: 'kora-send' }
+- extendedWaitUntil:
+    visible: { id: 'kora-plan-card' }
+    timeout: 90000
+- tapOn: { id: 'kora-plan-review' }
+- assertVisible: "Needs someone else's approval"
+- tapOn: { id: 'kora-plan-approve' }
+# The system's biometric prompt appears here: match it from the simulator menu
+# (Features → Face ID → Matching Face) while the flow waits.
+- extendedWaitUntil:
+    visible: '.*Waiting for approval from an admin.*'
+    timeout: 90000

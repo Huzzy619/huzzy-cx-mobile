@@ -3,14 +3,21 @@ import { formatMoney, humanize, timeAgo } from '@/core/format';
 import type { ApprovalDetail, ApprovalSummary, Decision } from './api';
 
 /** "Refund of ₦45,000": what will happen if it's approved. */
-export function actionLine(approval: Pick<ApprovalSummary, 'code' | 'amount' | 'currency'>): string {
+export function actionLine(
+  approval: Pick<ApprovalSummary, 'code' | 'amount' | 'currency'> & Partial<Pick<ApprovalSummary, 'origin' | 'change'>>,
+): string {
+  // A step of someone's Ask Kora plan: the change itself, no money (AK08).
+  if (approval.origin === 'ask_kora') return approval.change || 'A change';
   return `${humanize(approval.code || 'action')} of ${formatMoney(approval.amount, approval.currency)}`;
 }
 
 /** Who asked: the AI, a named person, or an agent we can't name. */
-export function requesterLine(approval: Pick<ApprovalSummary, 'initiated_by' | 'initiator_name'>): string {
+export function requesterLine(
+  approval: Pick<ApprovalSummary, 'initiated_by' | 'initiator_name'> & Partial<Pick<ApprovalSummary, 'origin'>>,
+): string {
   if (approval.initiated_by === 'ai_agent') return 'Kora AI';
-  return approval.initiator_name || 'An agent';
+  const who = approval.initiator_name || 'An agent';
+  return approval.origin === 'ask_kora' ? `${who} via Ask Kora` : who;
 }
 
 export const URGENT_MS = 60 * 60 * 1000;

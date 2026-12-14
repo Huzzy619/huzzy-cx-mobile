@@ -309,6 +309,10 @@ const draft: Plan = {
   expires_at: '2026-12-14T10:30:00Z',
   expired: false,
   finished_at: null,
+  origin: 'chat',
+  needs_step_up: false,
+  can_retry: false,
+  can_undo: false,
   steps: [
     {
       index: 0,
@@ -324,6 +328,10 @@ const draft: Plan = {
       error_text: '',
       depends_on: [],
       editable: [{ name: 'message', label: 'Message', type: 'longtext', value: "You're covering Billing." }],
+      waiting_for: [],
+      undoable: false,
+      irreversible: false,
+      reverted: false,
     },
   ],
 };

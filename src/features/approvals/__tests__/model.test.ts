@@ -19,6 +19,8 @@ function approval(overrides: Partial<ApprovalSummary> = {}): ApprovalSummary {
     customer_name: 'Tunde',
     required_roles: ['supervisor'],
     awaiting_me: true,
+    origin: 'desk',
+    change: '',
     ...overrides,
   };
 }
@@ -83,5 +85,13 @@ describe('decided elsewhere', () => {
 
   it('a waiting approval is not settled', () => {
     expect(settledBy({ ...decided, status: 'pending_approval' })).toBeNull();
+  });
+});
+
+describe('Ask Kora approvals (AK08)', () => {
+  it('shows the change and says it came through Ask Kora', () => {
+    const step = approval({ origin: 'ask_kora', change: 'Add Ngozi to Billing', amount: '0.00' });
+    expect(actionLine(step)).toBe('Add Ngozi to Billing');
+    expect(requesterLine(step)).toBe('Ada Obi via Ask Kora');
   });
 });

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, Switch, View } from 'react-native';
 
 import { haptic } from '@/lib/haptics';
@@ -13,17 +13,24 @@ import { Text } from '@/ui/Text';
 
 import {
   PLAN_STATUS_LABEL,
+  RISK_TEXT,
   type Plan,
   type PlanDecision,
   type PlanStep,
   SETTLED,
   STEP_STATUS_TEXT,
+  approvePlan,
   editStep,
   errorText,
+  followUpsOf,
   loadPlan,
+  planStepUp,
   refreshPlan,
+  retryPlan,
   stopPlan,
+  undoPlan,
   usePlanStore,
+  waitingText,
 } from '../plan';
 import { track } from '../track';
 
@@ -31,6 +38,10 @@ import { track } from '../track';
  * The plan card (AK07, ASK-PLAN-UX-60). Inline in the conversation: the plan's steps, approve and
  * reject. "Review plan" opens a full sheet where each step can be left out or edited (only the fields
  * its tool allows). Once approved, the card ticks through the steps live, with Stop while steps wait.
+ *
+ * AK08: steps show their risk and who a high-risk step waits for; such a plan asks for Face ID,
+ * fingerprint or the passcode before approval (M10 step-up). A finished plan offers Retry failed,
+ * Undo and Leave; undo and retry plans appear under it and are approved on their own card.
  */
 
 /** The plan as the store has it, loaded once so an older pause shows the latest revision. */
@@ -156,7 +167,20 @@ function StepRow({ plan, step, editable }: { plan: Plan; step: PlanStep; editabl
               {step.blocked_reason}
             </Text>
           ) : null}
-          {status ? (
+          {RISK_TEXT[step.risk] ? (
+            <Text
+              variant="footnote"
+              color={step.risk === 'high' ? 'critical' : 'degraded'}
+              testID="kora-plan-step-risk"
+            >
+              {RISK_TEXT[step.risk]}
+            </Text>
+          ) : null}
+          {step.status === 'awaiting_approval' ? (
+            <Text variant="footnote" color="degraded" testID="kora-plan-step-waiting">
+              {waitingText(step)}
+            </Text>
+          ) : status ? (
             <Text variant="footnote" color="textMuted" testID={`kora-plan-step-status-${step.status}`}>
               {status}
             </Text>
@@ -212,6 +236,9 @@ export function PlanCard({
 }) {
   const styles = useStyles();
   const plan = usePlan(planId, initial);
+  const plans = usePlanStore((state) => state.plans);
+  const followUps = useMemo(() => followUpsOf(plans, planId), [plans, planId]);
+  const [left, setLeft] = useState(false);
   const [reviewing, setReviewing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -219,19 +246,48 @@ export function PlanCard({
   const sent = useRef(false);
 
   if (!plan) return null;
-  const waiting = plan.status === 'awaiting_user' && !!onDecide;
+  // Undo and retry plans are decided on their card; conversation plans through the pause.
+  const followUp = !!plan.origin && plan.origin !== 'chat';
+  const waiting = plan.status === 'awaiting_user' && (!!onDecide || followUp);
   const included = plan.steps.filter((step) => step.included);
   const blocked = included.some((step) => step.status === 'blocked');
-  const pending = plan.steps.some((step) => step.status === 'pending');
+  const pending = plan.steps.some((step) => step.status === 'pending' || step.status === 'awaiting_approval');
   const done = plan.steps.filter((step) => step.status === 'succeeded').length;
 
-  const decide = (decision: PlanDecision['decision']) => {
-    if (sent.current || !onDecide) return;
+  const send = (decision: PlanDecision['decision']) => {
+    if (sent.current) return;
     sent.current = true;
     setReviewing(false);
     track(decision === 'approve' ? 'assistant_plan_approved' : 'assistant_plan_rejected', { steps: included.length });
-    onDecide({ decision, plan_id: plan.id, revision: plan.revision });
+    if (onDecide) {
+      onDecide({ decision, plan_id: plan.id, revision: plan.revision });
+      return;
+    }
+    const work = decision === 'approve' ? approvePlan(plan) : stopPlan(plan);
+    work.catch((failure) => {
+      sent.current = false;
+      setError(errorText(failure, "Couldn't send that."));
+    });
   };
+
+  const decide = async (decision: PlanDecision['decision']) => {
+    if (decision === 'approve' && plan.needs_step_up) {
+      // Someone else must approve a step: confirm it's you first (M10 step-up).
+      // Loaded when needed: the approvals feature is heavy and most plans don't need it.
+      const { confirmOnPhone } = await import('@/features/approvals');
+      const outcome = await confirmOnPhone('Confirm it’s you to approve this plan', (token) => planStepUp(plan, token));
+      if (!outcome.ok) {
+        void haptic.warning();
+        setError(outcome.message);
+        return;
+      }
+    }
+    send(decision);
+  };
+
+  const settled = SETTLED.has(plan.status) && plan.status !== 'rejected';
+  const openFollowUp = followUps.some((next) => !SETTLED.has(next.status));
+  const offerNext = settled && !left && !openFollowUp && (plan.can_retry || plan.can_undo);
 
   const act = async (work: () => Promise<unknown>, fallback: string) => {
     setBusy(true);
@@ -260,14 +316,14 @@ export function PlanCard({
           title="Reject"
           variant="secondary"
           disabled={busy}
-          onPress={() => decide('reject')}
+          onPress={() => void decide('reject')}
           testID="kora-plan-reject"
         />
         <Button
           title={approveTitle}
           confirm
           disabled={busy || blocked || !included.length}
-          onPress={() => decide('approve')}
+          onPress={() => void decide('approve')}
           testID="kora-plan-approve"
         />
       </View>
@@ -279,7 +335,7 @@ export function PlanCard({
       <View style={styles.header}>
         <View style={styles.stepText}>
           <Text variant="caption" color="textMuted">
-            Plan
+            {plan.origin === 'undo' ? 'Undo plan' : plan.origin === 'retry' ? 'Retry plan' : 'Plan'}
           </Text>
           <Text variant="title">{plan.title}</Text>
         </View>
@@ -291,9 +347,12 @@ export function PlanCard({
             <Icon name="check" size={14} color="verified" />
           ) : step.status === 'failed' ? (
             <Icon name="error" size={14} color="critical" />
+          ) : step.status === 'awaiting_approval' ? (
+            <Icon name="history" size={14} color="degraded" />
           ) : null}
           <Text variant="footnote" style={styles.stepText} testID="kora-plan-summary-step">
             {`${step.index + 1}. ${step.description}${step.included ? '' : ' (left out)'}`}
+            {step.status === 'awaiting_approval' ? `\n${waitingText(step)}` : ''}
           </Text>
         </View>
       ))}
@@ -318,6 +377,31 @@ export function PlanCard({
           testID="kora-plan-stop"
         />
       ) : null}
+      {offerNext ? (
+        <View style={styles.actions} testID="kora-plan-next">
+          <Button title="Leave" variant="ghost" onPress={() => setLeft(true)} testID="kora-plan-leave" />
+          {plan.can_undo ? (
+            <Button
+              title={plan.status === 'succeeded' ? 'Undo' : 'Undo completed'}
+              variant="secondary"
+              loading={busy}
+              onPress={() => void act(() => undoPlan(plan), "Couldn't draft the undo.")}
+              testID="kora-plan-undo"
+            />
+          ) : null}
+          {plan.can_retry ? (
+            <Button
+              title="Retry failed"
+              loading={busy}
+              onPress={() => void act(() => retryPlan(plan), "Couldn't draft the retry.")}
+              testID="kora-plan-retry"
+            />
+          ) : null}
+        </View>
+      ) : null}
+      {followUps.map((next) => (
+        <PlanCard key={next.id} planId={next.id} initial={next} />
+      ))}
       {/* Mounted only while open: the review sheet is heavy and rarely used. */}
       {reviewing ? (
         <Sheet visible={reviewing} onClose={() => setReviewing(false)} title={plan.title} testID="kora-plan-sheet">

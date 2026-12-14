@@ -1196,6 +1196,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/{organisation_id}/assistant/plans/{plan_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve Plan
+         * @description Approve an undo or retry plan. Plans proposed in a conversation are
+         *     approved there.
+         */
+        post: operations["apps_assistant_views_plans_approve_plan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/{organisation_id}/assistant/plans/{plan_id}/cancel": {
         parameters: {
             query?: never;
@@ -1236,6 +1257,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/{organisation_id}/assistant/plans/{plan_id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Retry Plan
+         * @description Draft a plan that runs this plan's failed steps again.
+         */
+        post: operations["apps_assistant_views_plans_retry_plan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{organisation_id}/assistant/plans/{plan_id}/step-up": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Plan Step Up
+         * @description Confirm it's you before approving a plan with a high-risk step: your
+         *     password on the web, the step-up token from the phone app.
+         */
+        post: operations["apps_assistant_views_plans_plan_step_up"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/{organisation_id}/assistant/plans/{plan_id}/steps/{index}": {
         parameters: {
             query?: never;
@@ -1257,6 +1319,26 @@ export interface paths {
         patch: operations["apps_assistant_views_plans_edit_plan_step"];
         trace?: never;
     };
+    "/api/v1/{organisation_id}/assistant/plans/{plan_id}/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Undo Plan
+         * @description Draft a plan that reverses this plan's changes, for you to approve.
+         */
+        post: operations["apps_assistant_views_plans_undo_plan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/{organisation_id}/assistant/settings": {
         parameters: {
             query?: never;
@@ -1274,6 +1356,7 @@ export interface paths {
         /**
          * Update Settings
          * @description Turn Ask Kora's changes on or off, and pick the roles that may use them.
+         *     Owners and admins only.
          */
         patch: operations["apps_assistant_views_plans_update_settings"];
         trace?: never;
@@ -6021,6 +6104,11 @@ export interface components {
              */
             awaiting_me: boolean;
             /**
+             * Change
+             * @default
+             */
+            change: string;
+            /**
              * Channel
              * @default
              */
@@ -6069,6 +6157,11 @@ export interface components {
             initiator_user_id?: string | null;
             /** Interaction Id */
             interaction_id: string;
+            /**
+             * Origin
+             * @default desk
+             */
+            origin: string;
             /** Policy Version */
             policy_version?: number | null;
             /**
@@ -6093,6 +6186,11 @@ export interface components {
              * @default false
              */
             awaiting_me: boolean;
+            /**
+             * Change
+             * @default
+             */
+            change: string;
             /** Code */
             code: string;
             /**
@@ -6122,6 +6220,11 @@ export interface components {
             initiator_user_id?: string | null;
             /** Interaction Id */
             interaction_id: string;
+            /**
+             * Origin
+             * @default desk
+             */
+            origin: string;
             /**
              * Required Roles
              * @default []
@@ -9924,6 +10027,16 @@ export interface components {
         /** PlanOut */
         PlanOut: {
             /**
+             * Can Retry
+             * @default false
+             */
+            can_retry: boolean;
+            /**
+             * Can Undo
+             * @default false
+             */
+            can_undo: boolean;
+            /**
              * Created At
              * Format: date-time
              */
@@ -9942,12 +10055,24 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /**
+             * Needs Step Up
+             * @default false
+             */
+            needs_step_up: boolean;
+            /**
+             * Origin
+             * @default chat
+             */
+            origin: string;
             /** Rationale */
             rationale: string;
             /** Revision */
             revision: number;
             /** Source Call Id */
             source_call_id: string;
+            /** Source Plan Id */
+            source_plan_id?: string | null;
             /** Status */
             status: string;
             /** Steps */
@@ -9992,14 +10117,36 @@ export interface components {
             included: boolean;
             /** Index */
             index: number;
+            /**
+             * Irreversible
+             * @default false
+             */
+            irreversible: boolean;
             /** Label */
             label: string;
+            /** Revert At */
+            revert_at?: string | null;
+            /**
+             * Reverted
+             * @default false
+             */
+            reverted: boolean;
             /** Risk */
             risk: string;
             /** Status */
             status: string;
             /** Tool */
             tool: string;
+            /**
+             * Undoable
+             * @default false
+             */
+            undoable: boolean;
+            /**
+             * Waiting For
+             * @default []
+             */
+            waiting_for: string[];
         };
         /** PlanStepPatch */
         PlanStepPatch: {
@@ -10011,6 +10158,25 @@ export interface components {
             included?: boolean | null;
             /** Revision */
             revision: number;
+        };
+        /**
+         * PlanStepUpIn
+         * @description The web's proof: the user's password. The phone sends its step-up
+         *     token in the step-up header instead.
+         */
+        PlanStepUpIn: {
+            /**
+             * Password
+             * @default
+             */
+            password: string;
+        };
+        /** PlanStepUpOut */
+        PlanStepUpOut: {
+            /** Expires In */
+            expires_in: number;
+            /** Method */
+            method: string;
         };
         /**
          * PlanWorkIn
@@ -14033,6 +14199,32 @@ export interface operations {
             };
         };
     };
+    apps_assistant_views_plans_approve_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanRevisionIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanOut"];
+                };
+            };
+        };
+    };
     apps_assistant_views_plans_cancel_plan: {
         parameters: {
             query?: never;
@@ -14081,6 +14273,54 @@ export interface operations {
             };
         };
     };
+    apps_assistant_views_plans_retry_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanOut"];
+                };
+            };
+        };
+    };
+    apps_assistant_views_plans_plan_step_up: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanStepUpIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanStepUpOut"];
+                };
+            };
+        };
+    };
     apps_assistant_views_plans_edit_plan_step: {
         parameters: {
             query?: never;
@@ -14096,6 +14336,28 @@ export interface operations {
                 "application/json": components["schemas"]["PlanStepPatch"];
             };
         };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanOut"];
+                };
+            };
+        };
+    };
+    apps_assistant_views_plans_undo_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description OK */
             200: {

@@ -51,12 +51,26 @@ function Detail({ approval }: { approval: ApprovalDetail }) {
     <View style={styles.flex}>
       <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.content}>
         <View style={styles.head}>
-          <Text variant="display" mono testID="approval-amount">
-            {formatMoney(approval.amount, approval.currency)}
-          </Text>
-          <Text variant="body" color="textSecondary">
-            {actionLine(approval)} to {maskPII(approval.customer_name || 'the customer')}
-          </Text>
+          {approval.origin === 'ask_kora' ? (
+            // A step of someone's Ask Kora plan: the change, no money (AK08).
+            <>
+              <Text variant="title" testID="approval-change">
+                {actionLine(approval)}
+              </Text>
+              <Text variant="body" color="textSecondary">
+                Requested via Ask Kora
+              </Text>
+            </>
+          ) : (
+            <>
+              <Text variant="display" mono testID="approval-amount">
+                {formatMoney(approval.amount, approval.currency)}
+              </Text>
+              <Text variant="body" color="textSecondary">
+                {actionLine(approval)} to {maskPII(approval.customer_name || 'the customer')}
+              </Text>
+            </>
+          )}
           <View style={styles.badges}>
             <Badge label={STATUS_WORD[approval.status] ?? approval.status} />
             {left ? <Badge label={left} tone={left === 'Overdue' ? 'critical' : 'neutral'} /> : null}

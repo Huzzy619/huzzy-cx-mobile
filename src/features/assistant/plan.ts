@@ -54,7 +54,34 @@ export const STEP_STATUS_TEXT: Record<string, string> = {
   skipped: 'Skipped',
   cancelled: 'Stopped',
   unknown: 'Not sure if this happened, checking…',
+  awaiting_approval: 'Waiting for approval',
 };
+
+/** Risk in plain words (ASK-PLAN-UX-15); low risk says nothing. */
+export const RISK_TEXT: Record<string, string> = {
+  medium: 'Affects customers',
+  high: "Needs someone else's approval",
+};
+
+const ROLE_WORDS: Record<string, string> = {
+  owner: 'an owner',
+  admin: 'an admin',
+  supervisor: 'a supervisor',
+  finance: 'finance',
+  qa: 'QA',
+};
+
+export function waitingText(step: PlanStep): string {
+  const roles = (step.waiting_for ?? []).map((role) => ROLE_WORDS[role] ?? role);
+  return roles.length ? `Waiting for approval from ${roles.join(' and ')}` : 'Waiting for approval';
+}
+
+/** Undo and retry plans that follow this one, oldest first. */
+export function followUpsOf(plans: Record<string, Plan>, planId: string): Plan[] {
+  return Object.values(plans)
+    .filter((plan) => plan.source_plan_id === planId)
+    .sort((a, b) => a.created_at.localeCompare(b.created_at));
+}
 
 export const SETTLED = new Set(['succeeded', 'partially_succeeded', 'failed', 'rejected', 'cancelled', 'undone']);
 
@@ -181,6 +208,60 @@ export async function stopPlan(plan: Plan) {
       }),
     ),
   );
+}
+
+/** Approve an undo or retry plan on its card (conversation plans answer the pause). */
+export async function approvePlan(plan: Plan) {
+  return keep(
+    unwrap(
+      await api.POST('/api/v1/{organisation_id}/assistant/plans/{plan_id}/approve', {
+        params: { path: { plan_id: plan.id } },
+        body: { revision: plan.revision },
+      }),
+    ),
+  );
+}
+
+/** Draft the plan that reverses this one's changes. */
+export async function undoPlan(plan: Plan) {
+  return keep(
+    unwrap(
+      await api.POST('/api/v1/{organisation_id}/assistant/plans/{plan_id}/undo', {
+        params: { path: { plan_id: plan.id } },
+      }),
+    ),
+  );
+}
+
+/** Draft the plan that runs this one's failed steps again. */
+export async function retryPlan(plan: Plan) {
+  return keep(
+    unwrap(
+      await api.POST('/api/v1/{organisation_id}/assistant/plans/{plan_id}/retry', {
+        params: { path: { plan_id: plan.id } },
+      }),
+    ),
+  );
+}
+
+/** Spend an M10 step-up token so the plan can be approved (ASK-MOB-BE-03). */
+export async function planStepUp(
+  plan: Plan,
+  token: string,
+): Promise<{ ok: true } | { ok: false; stepUpRequired: boolean; message: string }> {
+  try {
+    unwrap(
+      await api.POST('/api/v1/{organisation_id}/assistant/plans/{plan_id}/step-up', {
+        params: { path: { plan_id: plan.id } },
+        body: { password: '' },
+        headers: { 'X-Kora-Step-Up': token },
+      }),
+    );
+    return { ok: true };
+  } catch (error) {
+    const message = errorText(error, "Couldn't confirm it's you.");
+    return { ok: false, stepUpRequired: /expired|step-up/i.test(message), message };
+  }
 }
 
 export function errorText(error: unknown, fallback: string): string {

@@ -89,6 +89,14 @@ function phone(id: string, verb: Verb, body: { reason?: string }): StepUpDeps {
   return { screenLock, authenticate, issue: issueStepUp, decide: (token) => decide(id, verb, token, body) };
 }
 
+/**
+ * Confirm it's you with Face ID, fingerprint or the passcode, then spend the step-up token on
+ * something other than an approval (Ask Kora plans with a high-risk step, AK08).
+ */
+export function confirmOnPhone(prompt: string, use: (token: string) => Promise<DecideResult>): Promise<Outcome> {
+  return approveFlow({ screenLock, authenticate, issue: issueStepUp, decide: use }, prompt);
+}
+
 export function approveOnPhone(id: string, prompt: string): Promise<Outcome> {
   return approveFlow(phone(id, 'approve', {}), prompt);
 }
