@@ -34,6 +34,7 @@ import { readPlanInterrupt } from '../plan';
 import { useAssistantThreads } from '../api';
 import { useAccessToken } from '../useAccessToken';
 import { useThreadHistory } from '../useThreadHistory';
+import { toolLabelAfter } from '../toolStatus';
 
 const AGENT_ID = 'ask_kora';
 /** The assistant runtime runs in the web app (ASK-AGUI-10). */
@@ -82,6 +83,7 @@ function AskKoraDev() {
   const threads = useAssistantThreads();
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [toolLabel, setToolLabel] = useState<string | null>(null);
   useThreadHistory(agent, threadId);
 
   useEffect(() => {
@@ -89,7 +91,9 @@ function AskKoraDev() {
       onCustomEvent: ({ event }) => {
         const value = event.value as { message?: string } | undefined;
         if (event.name === 'kora.notice' && value?.message) setNotice(value.message);
+        setToolLabel((current) => toolLabelAfter(current, event));
       },
+      onRunFinalized: () => setToolLabel(null),
       onRunErrorEvent: () => setError('Ask Kora could not finish this answer. Try again.'),
     });
     return () => subscription.unsubscribe();
@@ -172,8 +176,8 @@ function AskKoraDev() {
           })}
           {interrupt}
           {agent.isRunning ? (
-            <Text variant="footnote" color="textMuted">
-              Thinking…
+            <Text variant="footnote" color="textMuted" testID="kora-status">
+              {toolLabel ? `${toolLabel}…` : 'Thinking…'}
             </Text>
           ) : null}
         </View>
