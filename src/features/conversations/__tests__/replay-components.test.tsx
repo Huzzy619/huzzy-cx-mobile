@@ -34,6 +34,14 @@ describe('TurnBubble', () => {
     expect(screen.queryByRole('button')).toBeNull();
   });
 
+  it('long-press opens the turn menu, e.g. to ask Kora about it (ASK-UX-04)', async () => {
+    const onLongPress = jest.fn();
+    const turn = { speaker: 'customer', text: 'Charged twice', atSeconds: 42 } as const;
+    await render(<TurnBubble turn={turn} onLongPress={onLongPress} />);
+    await fireEvent(screen.getByTestId('turn-bubble'), 'longPress');
+    expect(onLongPress).toHaveBeenCalledWith(turn);
+  });
+
   it('highlights the playing turn and search matches', async () => {
     await render(<TurnBubble turn={{ speaker: 'ai', text: 'Check your balance' }} active query="balance" />);
     expect(screen.getByTestId('turn-active')).toBeTruthy();

@@ -12,7 +12,8 @@ import registry from './assistant-pages.json';
  * envelope the agent receives, from the same data, so what the chips show is exactly what is sent.
  *
  * The envelope carries ids, keys and filters only. Labels (names) stay on the device for the chips; the API
- * looks records up itself (ASK-CTX-02).
+ * looks records up itself (ASK-CTX-02). The one exception is a transcript line the user long-pressed to ask
+ * about (ASK-CTX-04): it shows in its own chip, so it is sent only while that chip is there.
  */
 
 export type EntityRef = { type: string; id: string };
@@ -29,7 +30,21 @@ export type PagePart = {
   summary?: string;
 };
 
-export type ChipKey = 'page' | 'entity';
+/** Lines of a transcript the user chose to ask about (ASK-CTX-04). */
+export type Selection = {
+  kind: 'transcript';
+  interactionId?: string;
+  /** Seconds into the conversation, when the lines are timed. */
+  from?: number;
+  to?: number;
+  text: string;
+};
+
+/** The server keeps this much of a selection; the chip shows less. */
+export const SELECTION_LIMIT = 2000;
+const CHIP_QUOTE = 40;
+
+export type ChipKey = 'page' | 'entity' | 'selection';
 export type Chip = { key: ChipKey; label: string };
 
 export type PageContextEnvelope = {
@@ -42,6 +57,7 @@ export type PageContextEnvelope = {
   filters?: Record<string, string[]>;
   dateRange?: { from: string; to: string; compare?: 'previous' | 'none' };
   visible?: Record<string, string>;
+  selection?: Selection;
 };
 
 export const NO_CONTEXT_LABEL = 'No page context';
@@ -58,10 +74,12 @@ type PageContextState = {
   part: PagePart | null;
   /** A record chosen with long-press "Ask Kora about this"; wins over the screen's own. */
   pinned: PageEntity | null;
+  selection: Selection | null;
   removed: ChipKey[];
   contextOff: boolean;
   publish: (page: string | null, part: PagePart | null) => void;
   pin: (entity: PageEntity | null) => void;
+  select: (selection: Selection | null) => void;
   removeChip: (key: ChipKey) => void;
   setContextOff: (off: boolean) => void;
 };
@@ -70,11 +88,18 @@ export const usePageContextStore = create<PageContextState>((set) => ({
   page: null,
   part: null,
   pinned: null,
+  selection: null,
   removed: [],
   contextOff: false,
-  // A new screen starts with all its chips; a pin is for the screen it was made on.
-  publish: (page, part) => set((state) => (state.page === page ? { part } : { page, part, pinned: null, removed: [] })),
+  // A new screen starts with all its chips; a pin or a selection is for the screen it was made on.
+  publish: (page, part) =>
+    set((state) => (state.page === page ? { part } : { page, part, pinned: null, selection: null, removed: [] })),
   pin: (pinned) => set((state) => ({ pinned, removed: state.removed.filter((key) => key !== 'entity') })),
+  select: (selection) =>
+    set((state) => ({
+      selection: selection && { ...selection, text: selection.text.slice(0, SELECTION_LIMIT) },
+      removed: state.removed.filter((key) => key !== 'selection'),
+    })),
   removeChip: (key) => set((state) => ({ removed: [...new Set([...state.removed, key])] })),
   setContextOff: (contextOff) => set({ contextOff }),
 }));
@@ -106,10 +131,16 @@ function humanize(value: string) {
   return value.replace(/_/g, ' ').replace(/^./, (first) => first.toUpperCase());
 }
 
+function quote(text: string) {
+  const line = text.replace(/\s+/g, ' ').trim();
+  return `“${line.length > CHIP_QUOTE ? `${line.slice(0, CHIP_QUOTE).trimEnd()}…` : line}”`;
+}
+
 type ComposeInput = {
   page: string | null;
   part: PagePart | null;
   pinned: PageEntity | null;
+  selection: Selection | null;
   removed: readonly ChipKey[];
   contextOff: boolean;
 };
@@ -121,10 +152,13 @@ export function composeContext(state: ComposeInput): ComposedContext {
   const entity = state.pinned ?? part.entity ?? null;
   const keepPage = page !== null && !state.removed.includes('page');
   const keepEntity = entity !== null && !state.removed.includes('entity');
+  const selection = state.selection;
+  const keepSelection = selection !== null && !state.removed.includes('selection');
 
   const chips: Chip[] = [];
   if (keepPage) chips.push({ key: 'page', label: [page.title, part.summary].filter(Boolean).join(' · ') });
   if (keepEntity) chips.push({ key: 'entity', label: entity.label ?? humanize(entity.type) });
+  if (keepSelection) chips.push({ key: 'selection', label: quote(selection.text) });
   if (chips.length === 0) return { chips, envelope: null, label: NO_CONTEXT_LABEL, key: 'none' };
 
   const envelope: PageContextEnvelope = { version: 1, surface: 'mobile', route: '' };
@@ -137,6 +171,7 @@ export function composeContext(state: ComposeInput): ComposedContext {
     if (part.visible && Object.keys(part.visible).length) envelope.visible = part.visible;
   }
   if (keepEntity) envelope.entity = { type: entity.type, id: entity.id };
+  if (keepSelection) envelope.selection = selection;
 
   const label = [keepPage ? page.title : '', keepEntity ? entity.label : undefined].filter(Boolean).join(' · ');
   return {
@@ -152,10 +187,11 @@ export function useComposedContext(): ComposedContext {
   const page = usePageContextStore((state) => state.page);
   const part = usePageContextStore((state) => state.part);
   const pinned = usePageContextStore((state) => state.pinned);
+  const selection = usePageContextStore((state) => state.selection);
   const removed = usePageContextStore((state) => state.removed);
   const contextOff = usePageContextStore((state) => state.contextOff);
   return useMemo(
-    () => composeContext({ page, part, pinned, removed, contextOff }),
-    [page, part, pinned, removed, contextOff],
+    () => composeContext({ page, part, pinned, selection, removed, contextOff }),
+    [page, part, pinned, selection, removed, contextOff],
   );
 }

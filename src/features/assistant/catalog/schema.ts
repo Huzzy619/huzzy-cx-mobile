@@ -1,6 +1,6 @@
 // Generated from huzzy-cx/src/features/assistant/catalog/schema.ts by
 // huzzy-cx/scripts/export-assistant-catalog.mts. Do not edit.
-// source-sha256: 29571f6f24a68f15b10cab779975b89dd488bcbe7a856cee664094ed079fa9e9
+// source-sha256: f3e486504f54d7c91f1be5cbc50a17b96001c5991ef823afa70f069009fe2650
 /**
  * The Ask Kora component catalog: names, descriptions and prop schemas.
  *
@@ -135,6 +135,25 @@ const interactionListProps = z.object({
   source,
 });
 
+const transcriptExcerptProps = z.object({
+  interactionId: z.string(),
+  customer: z.string().nullable().optional(),
+  channel: z.string(),
+  startedAt: z.string().optional().describe("ISO date and time."),
+  lines: z
+    .array(z.object({ speaker: z.string().optional(), text: z.string() }))
+    .min(1)
+    .max(8),
+  highlight: z.number().int().optional().describe("Index of the line that matched."),
+  startSeconds: z
+    .number()
+    .nullable()
+    .optional()
+    .describe("Seconds into the call where the excerpt starts, for play from here."),
+  citation: z.number().int().optional().describe("The [n] the answer cites it as."),
+  source,
+});
+
 const agentCardProps = z.object({
   agentId: z.string(),
   name: z.string(),
@@ -222,6 +241,10 @@ export const koraComponentSchemas = {
     description: "Up to five conversations, with a link to all of them.",
     props: interactionListProps,
   },
+  TranscriptExcerpt: {
+    description: "A few lines of what was said, cited as [n]; plays from that moment.",
+    props: transcriptExcerptProps,
+  },
   AgentCard: {
     description: "One person with team and status.",
     props: agentCardProps,
@@ -255,6 +278,7 @@ export type MarkdownProps = z.infer<typeof markdownProps>;
 export type CalloutProps = z.infer<typeof calloutProps>;
 export type InteractionCardProps = z.infer<typeof interactionCardProps>;
 export type InteractionListProps = z.infer<typeof interactionListProps>;
+export type TranscriptExcerptProps = z.infer<typeof transcriptExcerptProps>;
 export type AgentCardProps = z.infer<typeof agentCardProps>;
 export type QueueStatusProps = z.infer<typeof queueStatusProps>;
 export type BillingSummaryProps = z.infer<typeof billingSummaryProps>;

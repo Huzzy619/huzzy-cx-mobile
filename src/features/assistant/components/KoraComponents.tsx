@@ -23,6 +23,7 @@ import type {
   ConfirmCardProps,
   DataTableProps,
   InteractionCardProps,
+  TranscriptExcerptProps,
   InteractionListProps,
   MarkdownProps,
   MetricCardProps,
@@ -31,7 +32,7 @@ import type {
   StatRowProps,
 } from '../catalog/schema';
 import { useProvenanceStore } from '../provenance';
-import { conversationsHref, recordHref } from '../records';
+import { conversationsHref, recordHref, replayHref } from '../records';
 
 /**
  * Native versions of the Ask Kora catalog components (ASK-UI, AK04). Their props come from the shared
@@ -535,6 +536,84 @@ export function InteractionList({ title, items, totalCount, view, source }: Inte
   );
 }
 
+/** "1:05" for a time into a call. */
+function clock(seconds: number) {
+  const whole = Math.floor(seconds);
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
+}
+
+/** Lines of what was said, cited as [n]; a call plays from where it starts (ASK-CI-40). */
+export function TranscriptExcerpt({
+  interactionId,
+  customer,
+  channel,
+  startedAt,
+  lines,
+  highlight,
+  startSeconds,
+  citation,
+  source,
+}: TranscriptExcerptProps) {
+  const styles = useStyles();
+  const router = useRouter();
+  const playable = channel === 'voice' && startSeconds != null;
+  return (
+    <Card style={styles.card} testID="kora-transcript-excerpt">
+      <Pressable
+        accessibilityRole="link"
+        onPress={() => router.push(recordHref('interaction', interactionId))}
+        style={styles.row}
+      >
+        {citation != null ? (
+          <Text variant="caption" weight="semibold" color="textMuted" testID="kora-citation">
+            [{citation}]
+          </Text>
+        ) : null}
+        <Text variant="footnote" weight="semibold" numberOfLines={1} style={styles.flex}>
+          {[customer || 'Unknown customer', humanize(channel), startedAt ? formatDateTime(startedAt) : null]
+            .filter(Boolean)
+            .join(' · ')}
+        </Text>
+      </Pressable>
+      <View style={styles.quote}>
+        {lines.map((line, index) => (
+          <Text key={index} variant="footnote" style={index === highlight ? styles.matched : undefined}>
+            {line.speaker ? (
+              <Text variant="footnote" weight="semibold" color="textMuted">
+                {line.speaker}:{' '}
+              </Text>
+            ) : null}
+            {line.text}
+          </Text>
+        ))}
+      </View>
+      <View style={styles.row}>
+        {playable ? (
+          <Pressable
+            accessibilityRole="link"
+            accessibilityLabel={`Play from ${clock(startSeconds)}`}
+            onPress={() => {
+              haptic.selection();
+              router.push(replayHref(interactionId, startSeconds));
+            }}
+            hitSlop={8}
+            style={[styles.row, styles.flex]}
+            testID="kora-play-from-here"
+          >
+            <Icon name="play" size={12} color="brandText" />
+            <Text variant="footnote" color="brandText">
+              Play from {clock(startSeconds)}
+            </Text>
+          </Pressable>
+        ) : (
+          <View style={styles.flex} />
+        )}
+        <SourceLink source={source} />
+      </View>
+    </Card>
+  );
+}
+
 export function AgentCard({ agentId, name, team, status, languages, source }: AgentCardProps) {
   const styles = useStyles();
   const router = useRouter();
@@ -745,6 +824,8 @@ const useStyles = makeStyles((t) => ({
     borderRadius: t.radius.control,
   },
   fact: { flexDirection: 'row', gap: t.space.sm, paddingVertical: 2 },
+  quote: { gap: t.space.xs, borderLeftWidth: 2, borderLeftColor: t.colors.border, paddingLeft: t.space.sm },
+  matched: { backgroundColor: t.colors.selection },
   choices: { gap: t.space.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: t.space.sm, alignItems: 'center' },
   chip: {

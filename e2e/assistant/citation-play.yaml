@@ -1,0 +1,34 @@
+# AK05 (ASK-CI-40, ASK-UX-04): Ask Kora finds a call by what was said, shows the cited excerpt, and
+# "Play from" opens the replay at that moment; long-press a line there → "Ask Kora about this" sends it.
+# Needs an indexed call whose transcript mentions TERM: the web spec
+# cypress/e2e/assistant/search-citations.cy.ts leaves one (customer "Search <term>").
+# Real sign-in against the dev API, an owner account; the run uses the dev stack's real model:
+# maestro test -e EMAIL=… -e PASSWORD=… -e TERM=zorbit… e2e/assistant/citation-play.yaml
+appId: cx.kora.app.dev
+---
+- runFlow:
+    file: ../flows/sign-in.yaml
+- tapOn: 'Ask'
+- tapOn: { id: 'kora-new-thread' }
+- tapOn: { id: 'kora-input' }
+- inputText: 'Find calls where the customer mentioned their ${TERM} subscription. Show me the excerpt.'
+- tapOn: { id: 'kora-send' }
+- extendedWaitUntil:
+    visible: { id: 'kora-transcript-excerpt' }
+    timeout: 90000
+- assertVisible: { id: 'kora-citation' }
+- assertVisible: '.*${TERM} subscription was charged twice.*'
+# Play from the moment the customer said it: the replay opens there.
+- tapOn: { id: 'kora-play-from-here' }
+- extendedWaitUntil:
+    visible: { id: 'replay' }
+    timeout: 30000
+- scrollUntilVisible:
+    element: '.*${TERM} subscription was charged twice.*'
+    direction: DOWN
+# Long-press that line: Ask Kora gets it as a removable selection chip.
+- longPressOn: '.*${TERM} subscription was charged twice.*'
+- tapOn: 'Ask Kora about this'
+- assertVisible: { id: 'ask-kora' }
+- assertVisible: { id: 'kora-chip-selection' }
+- assertVisible: "What's going on in this part of the conversation?"

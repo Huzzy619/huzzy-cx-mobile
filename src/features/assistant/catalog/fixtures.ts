@@ -24,6 +24,7 @@ export const markdownFixture = parse('markdown', 'Markdown');
 export const calloutFixture = parse('callout', 'Callout');
 export const interactionCardFixture = parse('interactionCard', 'InteractionCard');
 export const interactionListFixture = parse('interactionList', 'InteractionList');
+export const transcriptExcerptFixture = parse('transcriptExcerpt', 'TranscriptExcerpt');
 export const agentCardFixture = parse('agentCard', 'AgentCard');
 export const queueStatusFixture = parse('queueStatus', 'QueueStatus');
 export const billingSummaryFixture = parse('billingSummary', 'BillingSummary');

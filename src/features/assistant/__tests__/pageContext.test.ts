@@ -8,11 +8,18 @@ jest.mock('expo-router', () => {
   return { useFocusEffect: (effect: () => void) => useEffect(effect, [effect]) };
 });
 
-const base = { page: 'replay', part: null, pinned: null, removed: [], contextOff: false } as const;
+const base = { page: 'replay', part: null, pinned: null, selection: null, removed: [], contextOff: false } as const;
 const call = { type: 'interaction', id: 'itr-1', label: 'Conversation with Ada' };
 
 beforeEach(() => {
-  usePageContextStore.setState({ page: null, part: null, pinned: null, removed: [], contextOff: false });
+  usePageContextStore.setState({
+    page: null,
+    part: null,
+    pinned: null,
+    selection: null,
+    removed: [],
+    contextOff: false,
+  });
 });
 
 describe('composeContext', () => {
@@ -56,6 +63,35 @@ describe('composeContext', () => {
     const renamed = composeContext({ ...base, part: { entity: { ...call, label: 'Conversation with Ada O.' } } });
     expect(renamed.key).toBe(one.key);
     expect(composeContext({ ...base, page: 'floor' }).key).not.toBe(one.key);
+  });
+});
+
+describe('selection (ASK-CTX-04)', () => {
+  const lines = {
+    kind: 'transcript',
+    interactionId: 'itr-1',
+    from: 42,
+    to: 42,
+    text: 'I was charged twice for December.',
+  } as const;
+
+  it('sends the long-pressed line with a chip that quotes it', () => {
+    const context = composeContext({ ...base, pinned: call, selection: lines });
+    expect(context.chips.map((chip) => chip.key)).toEqual(['page', 'entity', 'selection']);
+    expect(context.chips[2].label).toBe('“I was charged twice for December.”');
+    expect(context.envelope?.selection).toEqual(lines);
+  });
+
+  it('sends nothing of it once its chip is removed', () => {
+    const context = composeContext({ ...base, selection: lines, removed: ['selection'] });
+    expect(context.envelope?.selection).toBeUndefined();
+  });
+
+  it('caps the text and is dropped on a new screen', async () => {
+    usePageContextStore.getState().select({ ...lines, text: 'x'.repeat(5000) });
+    expect(usePageContextStore.getState().selection?.text).toHaveLength(2000);
+    await renderHook(() => usePageContext('customer'));
+    expect(usePageContextStore.getState().selection).toBeNull();
   });
 });
 

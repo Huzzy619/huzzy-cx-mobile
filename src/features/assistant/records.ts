@@ -23,3 +23,9 @@ export function recordHref(type: RecordType, id: string): Href {
 export function conversationsHref(view: 'all' | 'escalated' = 'all'): Href {
   return `/conversations?view=${view}` as Href;
 }
+
+/** A conversation's replay, playing from `seconds` when given ("play from here"). */
+export function replayHref(id: string, seconds?: number | null): Href {
+  const path = recordHref('interaction', id) as string;
+  return (seconds != null && seconds > 0 ? `${path}?t=${Math.floor(seconds)}` : path) as Href;
+}

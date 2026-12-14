@@ -69,12 +69,15 @@ export const TurnBubble = memo(function TurnBubble({
   active = false,
   query = '',
   onSeek,
+  onLongPress,
 }: {
   turn: Turn;
   /** The turn being heard right now. */
   active?: boolean;
   query?: string;
   onSeek?: (seconds: number) => void;
+  /** Opens the turn's menu, e.g. "Ask Kora about this" (ASK-UX-04). */
+  onLongPress?: (turn: Turn) => void;
 }) {
   const styles = useStyles();
   const trailing = SIDE[turn.speaker] === 'trailing';
@@ -98,7 +101,13 @@ export const TurnBubble = memo(function TurnBubble({
           </Text>
         ) : null}
       </View>
-      <View style={[styles.bubble, styles[BUBBLE_COLOR[turn.speaker]], active && styles.active]}>
+      <Pressable
+        onLongPress={onLongPress ? () => onLongPress(turn) : undefined}
+        disabled={!onLongPress}
+        accessibilityHint={onLongPress ? 'Long-press for more' : undefined}
+        style={[styles.bubble, styles[BUBBLE_COLOR[turn.speaker]], active && styles.active]}
+        testID="turn-bubble"
+      >
         <Text variant="body">
           {pieces.map((piece, index) =>
             piece.match ? (
@@ -110,7 +119,7 @@ export const TurnBubble = memo(function TurnBubble({
             ),
           )}
         </Text>
-      </View>
+      </Pressable>
     </View>
   );
 });

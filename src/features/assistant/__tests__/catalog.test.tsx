@@ -45,6 +45,11 @@ describe('every catalog component renders its shared fixture', () => {
     ['Callout', () => <kora.Callout {...fixtures.calloutFixture} />, 'kora-callout'],
     ['InteractionCard', () => <kora.InteractionCard {...fixtures.interactionCardFixture} />, 'kora-interaction-card'],
     ['InteractionList', () => <kora.InteractionList {...fixtures.interactionListFixture} />, 'kora-interaction-list'],
+    [
+      'TranscriptExcerpt',
+      () => <kora.TranscriptExcerpt {...fixtures.transcriptExcerptFixture} />,
+      'kora-transcript-excerpt',
+    ],
     ['AgentCard', () => <kora.AgentCard {...fixtures.agentCardFixture} />, 'kora-agent-card'],
     ['QueueStatus', () => <kora.QueueStatus {...fixtures.queueStatusFixture} />, 'kora-queue-status'],
     ['BillingSummary', () => <kora.BillingSummary {...fixtures.billingSummaryFixture} />, 'kora-billing-summary'],
@@ -120,6 +125,16 @@ describe('records', () => {
 
     await fireEvent.press(screen.getByText('Show all 14 in Conversations'));
     expect(mockPush).toHaveBeenLastCalledWith('/conversations?view=escalated');
+  });
+
+  it('plays a cited excerpt from where it starts; a chat excerpt has nothing to play (ASK-CI-40)', async () => {
+    const { rerender } = await render(<kora.TranscriptExcerpt {...fixtures.transcriptExcerptFixture} />);
+    expect(screen.getByText('[1]')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('kora-play-from-here'));
+    expect(mockPush).toHaveBeenLastCalledWith('/conversations/00000000-0000-4000-8000-000000000001?t=42');
+
+    await rerender(<kora.TranscriptExcerpt {...fixtures.transcriptExcerptFixture} channel="chat" />);
+    expect(screen.queryByTestId('kora-play-from-here')).toBeNull();
   });
 
   it('opens an agent and a queue', async () => {
