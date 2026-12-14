@@ -1,0 +1,42 @@
+# AK04 (ASK-UI, ASK-UX-30, ASK-UI-20): a figures question shows a server-built surface whose chart turns
+# into a table; "How I got this" lists the lookup; a vague question asks with chips and the pick goes back.
+# Real sign-in against the dev API, an owner account; the run uses the dev stack's real model:
+# maestro test -e EMAIL=… -e PASSWORD=… e2e/assistant/rich-answer.yaml
+appId: cx.kora.app.dev
+---
+- runFlow:
+    file: ../flows/sign-in.yaml
+- tapOn: 'Ask'
+- tapOn: { id: 'kora-new-thread' }
+- tapOn: { id: 'kora-input' }
+- inputText: 'Show me conversations per day over the last 7 days.'
+- tapOn: { id: 'kora-send' }
+- extendedWaitUntil:
+    visible: { id: 'kora-source-link' }
+    timeout: 90000
+- extendedWaitUntil:
+    visible: { id: 'kora-feedback' }
+    timeout: 90000
+# A figure's link opens "How I got this" with its lookup marked.
+- tapOn: { id: 'kora-source-link' }
+- assertVisible: { id: 'kora-how-entry-focused' }
+- assertVisible: 'simulated conversations left out.*'
+# Charts have a table of the same values.
+- runFlow:
+    when:
+      visible: { id: 'kora-chart-toggle' }
+    commands:
+      - tapOn: { id: 'kora-chart-toggle' }
+      - assertVisible: { id: 'kora-chart-table' }
+      - assertVisible: 'Show chart'
+# A question that could mean several periods is asked back with chips.
+- tapOn: { id: 'kora-input' }
+- inputText: 'How many conversations did we have? Check with me which period I mean first: today, this week or the last 30 days.'
+- tapOn: { id: 'kora-send' }
+- extendedWaitUntil:
+    visible: { id: 'kora-choice-chips' }
+    timeout: 90000
+- tapOn: 'This week'
+- extendedWaitUntil:
+    visible: { id: 'kora-feedback', index: 1 }
+    timeout: 90000

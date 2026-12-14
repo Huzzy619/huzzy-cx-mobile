@@ -28,6 +28,8 @@ export const icons = {
   info: { ios: 'info.circle', android: 'info' },
   offline: { ios: 'wifi.slash', android: 'wifi_off' },
   chevronRight: { ios: 'chevron.right', android: 'chevron_right' },
+  chevronDown: { ios: 'chevron.down', android: 'expand_more' },
+  chevronUp: { ios: 'chevron.up', android: 'expand_less' },
   close: { ios: 'xmark', android: 'close' },
   check: { ios: 'checkmark', android: 'check' },
   eye: { ios: 'eye', android: 'visibility' },

@@ -8,6 +8,7 @@ import { useSession } from '@/stores/session';
 
 import { useAskStore } from './askStore';
 import type { ComposedContext } from './pageContext';
+import { PROVENANCE_EVENT, readProvenance, useProvenanceStore } from './provenance';
 import { toolLabelAfter } from './toolStatus';
 import { useThreadHistory } from './useThreadHistory';
 
@@ -33,9 +34,10 @@ export function useAskChat(context: ComposedContext) {
   const [labels, setLabels] = useState<Record<string, string>>({});
   const [anchorKey, setAnchorKey] = useState(context.key);
 
-  useThreadHistory(agent, threadId, (contexts) => {
+  useThreadHistory(agent, threadId, ({ contexts, provenance }) => {
     setLabels(contexts);
     setAnchorKey(context.key);
+    useProvenanceStore.getState().load(provenance);
   });
 
   useEffect(() => {
@@ -43,6 +45,7 @@ export function useAskChat(context: ComposedContext) {
       onCustomEvent: ({ event }) => {
         const value = event.value as { message?: string } | undefined;
         if (event.name === 'kora.notice' && value?.message) setNotice(value.message);
+        if (event.name === PROVENANCE_EVENT) addProvenance(agent.messages, event.value);
         setToolLabel((current) => toolLabelAfter(current, event));
       },
       onRunFinalized: () => setToolLabel(null),
@@ -86,4 +89,11 @@ export function useAskChat(context: ComposedContext) {
     /** Where the user is now, when that differs from the conversation's last page. */
     movedTo: hasQuestions && context.key !== anchorKey ? context.label : null,
   };
+}
+
+/** A lookup belongs to the question being answered: the latest user message. */
+function addProvenance(messages: readonly { id: string; role: string }[], value: unknown) {
+  const entry = readProvenance(value);
+  const question = [...messages].reverse().find((message) => message.role === 'user');
+  if (entry && question) useProvenanceStore.getState().add(question.id, entry);
 }

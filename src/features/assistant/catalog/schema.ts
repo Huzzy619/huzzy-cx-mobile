@@ -1,10 +1,10 @@
 // Generated from huzzy-cx/src/features/assistant/catalog/schema.ts by
 // huzzy-cx/scripts/export-assistant-catalog.mts. Do not edit.
-// source-sha256: 285d58b0e6e0b21aef669cd1340408b9eb54a56a233ea89ad2a0326790a47dea
+// source-sha256: 29571f6f24a68f15b10cab779975b89dd488bcbe7a856cee664094ed079fa9e9
 /**
  * The Ask Kora component catalog: names, descriptions and prop schemas.
  *
- * This file is the single source of truth (ASK-DEC-28). It imports nothing but
+ * This file is the single source of truth (ASK-DEC-27). It imports nothing but
  * zod, so three consumers can read it:
  * - the web catalog (`web-catalog.tsx`) adds the React components;
  * - `scripts/export-assistant-catalog.mts` writes the A2UI 1.0 catalog JSON
@@ -12,13 +12,28 @@
  *   into the mobile app, which adds its native components;
  * - the gallery fixtures are checked against these schemas.
  *
- * Keep it zod 3: the React Native SDK needs zod 3 schemas.
+ * Changes inside v1 are additive only: new components and new optional props
+ * (ASK-UI-40). Keep it zod 3: the React Native SDK needs zod 3 schemas.
  */
 import { z } from "zod";
 
 export const KORA_CATALOG_ID = "https://kora.cx/a2ui/assistant/v1";
 
 const trend = z.enum(["up", "down", "flat"]);
+
+/** The tool call a figure came from; opens "How I got this" (ASK-UI-05). */
+const source = z.string().optional().describe("Tool call id of the data.");
+
+/** Records a row or card can open, the same set as the open_record tool. */
+export const recordTypes = [
+  "interaction",
+  "customer",
+  "agent",
+  "queue",
+  "campaign",
+  "voice_agent",
+] as const;
+const recordType = z.enum(recordTypes);
 
 const metricCardProps = z.object({
   label: z.string().describe("What is measured, e.g. 'Answered calls'."),
@@ -28,24 +43,37 @@ const metricCardProps = z.object({
     .optional()
     .describe("Change against the comparison period, e.g. '+4.1%'."),
   trend: trend.optional().describe("Direction of the change."),
+  good: z
+    .boolean()
+    .optional()
+    .describe("Whether the change is good news; colours the change."),
   caption: z
     .string()
     .optional()
     .describe("The period and comparison, e.g. 'Today vs yesterday'."),
+  source,
+});
+
+const statRowProps = z.object({
+  items: z.array(metricCardProps.omit({ source: true })).min(1).max(4),
+  source,
 });
 
 const chartPoint = z.object({
   x: z.string().describe("The label on the x axis, e.g. an ISO date or '09:00'."),
-  y: z.number(),
+  y: z.number().nullable().describe("Null when there is no value."),
 });
 
 const chartProps = z.object({
   title: z.string(),
-  kind: z.enum(["line", "bar"]).describe("Line for a time series, bar for categories."),
+  kind: z
+    .enum(["line", "bar", "stacked"])
+    .describe("Line for a time series, bar for categories, stacked for parts of a whole."),
   unit: z.string().optional().describe("Unit of the y values, e.g. 'calls' or '%'."),
   series: z
     .array(z.object({ name: z.string(), points: z.array(chartPoint) }))
     .min(1),
+  source,
 });
 
 const tableColumn = z.object({
@@ -54,44 +82,181 @@ const tableColumn = z.object({
   align: z.enum(["start", "end"]).optional().describe("End for numbers."),
 });
 
+const rowLink = z.object({
+  type: recordType,
+  key: z.string().describe("The row key that holds the record id."),
+});
+
 const dataTableProps = z.object({
   title: z.string().optional(),
   columns: z.array(tableColumn).min(1),
   rows: z
-    .array(z.record(z.union([z.string(), z.number()])))
+    .array(z.record(z.union([z.string(), z.number(), z.null()])))
+    .max(50)
     .describe("One object per row, keyed by column key."),
+  rowLink: rowLink.optional(),
+  totalCount: z.number().optional().describe("All matching rows, when more than shown."),
+  source,
 });
 
 const stackProps = z.object({
   gap: z.enum(["sm", "md", "lg"]).optional(),
 });
 
-/** Component definitions without the rendered component. */
+const markdownProps = z.object({
+  text: z.string().describe("Paragraphs, **bold** and '- ' bullets; no HTML."),
+});
+
+const calloutProps = z.object({
+  tone: z.enum(["info", "warning", "limit"]),
+  text: z.string(),
+});
+
+const interactionCardProps = z.object({
+  interactionId: z.string(),
+  customer: z.string().nullable().optional(),
+  channel: z.string(),
+  direction: z.string().optional(),
+  status: z.string(),
+  queue: z.string().nullable().optional(),
+  startedAt: z.string().describe("ISO date and time."),
+  disposition: z.string().nullable().optional(),
+  summary: z.string().optional(),
+});
+
+const interactionListProps = z.object({
+  title: z.string().optional(),
+  items: z.array(interactionCardProps).max(5),
+  totalCount: z.number().optional(),
+  view: z
+    .enum(["all", "escalated"])
+    .optional()
+    .describe("The Conversations view that shows them all."),
+  source,
+});
+
+const agentCardProps = z.object({
+  agentId: z.string(),
+  name: z.string(),
+  team: z.string().nullable().optional(),
+  status: z.string().optional(),
+  languages: z.array(z.string()).optional(),
+  source,
+});
+
+const queueStatusProps = z.object({
+  queueId: z.string(),
+  name: z.string(),
+  contactCentre: z.string().nullable().optional(),
+  routing: z.string().optional(),
+  maxWaitSeconds: z.number().nullable().optional(),
+  overflow: z.string().nullable().optional(),
+  active: z.boolean().optional(),
+  waiting: z.number().optional(),
+  longestWaitSeconds: z.number().optional(),
+  slaPct: z.number().optional(),
+  agentsAvailable: z.number().optional(),
+  source,
+});
+
+const billingSummaryProps = z.object({
+  balance: z.string(),
+  burnPerDay: z.string().optional(),
+  runOutDate: z.string().optional().describe("ISO date."),
+  topUsers: z.array(z.object({ label: z.string(), value: z.string() })).max(5).optional(),
+  source,
+});
+
+const choiceChipsProps = z.object({
+  question: z.string().optional(),
+  options: z
+    .array(z.object({ label: z.string(), value: z.string() }))
+    .min(2)
+    .max(6),
+  multi: z.boolean().optional(),
+});
+
+const confirmCardProps = z.object({
+  question: z.string(),
+  confirmLabel: z.string().optional(),
+  danger: z.boolean().optional(),
+});
+
+/** Component definitions without the rendered component. Descriptions are
+ * read by the model, so all of them together stay under 400 tokens. */
 export const koraComponentSchemas = {
   Stack: {
-    description:
-      "A vertical stack of other components. Put their ids in children.",
+    description: "A vertical stack of other components. Put their ids in children.",
     props: stackProps,
     slots: { children: "multiple" },
   },
   MetricCard: {
-    description:
-      "One headline number with its label, its change and the period it covers.",
+    description: "One headline number with its change and period.",
     props: metricCardProps,
   },
+  StatRow: {
+    description: "Two to four headline numbers side by side.",
+    props: statRowProps,
+  },
   Chart: {
-    description:
-      "A line chart of a time series or a bar chart of categories. Every chart also has a table view for screen readers.",
+    description: "Line chart over time, or bar chart of categories; always has a table view.",
     props: chartProps,
   },
   DataTable: {
-    description: "A table of rows with labelled columns.",
+    description: "Up to 50 rows with labelled columns; rows can open records.",
     props: dataTableProps,
+  },
+  Markdown: {
+    description: "Formatted text inside a surface.",
+    props: markdownProps,
+  },
+  Callout: {
+    description: "A short note: information, a warning or a limit of what Kora can see.",
+    props: calloutProps,
+  },
+  InteractionCard: {
+    description: "One conversation that opens in replay.",
+    props: interactionCardProps,
+  },
+  InteractionList: {
+    description: "Up to five conversations, with a link to all of them.",
+    props: interactionListProps,
+  },
+  AgentCard: {
+    description: "One person with team and status.",
+    props: agentCardProps,
+  },
+  QueueStatus: {
+    description: "One queue's set-up and health.",
+    props: queueStatusProps,
+  },
+  BillingSummary: {
+    description: "Wallet balance and spend.",
+    props: billingSummaryProps,
+  },
+  ChoiceChips: {
+    description: "Options for the user to pick from (through the choose tool).",
+    props: choiceChipsProps,
+  },
+  ConfirmCard: {
+    description: "A yes or no question (through the confirm tool).",
+    props: confirmCardProps,
   },
 } as const;
 
 export type KoraComponentName = keyof typeof koraComponentSchemas;
+export type RecordType = z.infer<typeof recordType>;
 export type MetricCardProps = z.infer<typeof metricCardProps>;
+export type StatRowProps = z.infer<typeof statRowProps>;
 export type ChartProps = z.infer<typeof chartProps>;
 export type DataTableProps = z.infer<typeof dataTableProps>;
 export type StackProps = z.infer<typeof stackProps>;
+export type MarkdownProps = z.infer<typeof markdownProps>;
+export type CalloutProps = z.infer<typeof calloutProps>;
+export type InteractionCardProps = z.infer<typeof interactionCardProps>;
+export type InteractionListProps = z.infer<typeof interactionListProps>;
+export type AgentCardProps = z.infer<typeof agentCardProps>;
+export type QueueStatusProps = z.infer<typeof queueStatusProps>;
+export type BillingSummaryProps = z.infer<typeof billingSummaryProps>;
+export type ChoiceChipsProps = z.infer<typeof choiceChipsProps>;
+export type ConfirmCardProps = z.infer<typeof confirmCardProps>;

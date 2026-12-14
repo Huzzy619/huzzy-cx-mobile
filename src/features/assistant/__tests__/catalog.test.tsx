@@ -1,16 +1,24 @@
 /**
- * AK00 gate: the native catalog components render from the shared fixtures, and the catalog registers the
- * same components as the shared schema (which the API validates server-built surfaces against).
+ * The native catalog components render the shared fixtures (the same JSON the web and the API check), the
+ * catalog registers every component of the shared schema, and the parts of a rich answer behave: the chart
+ * turns into a table, rows and cards open their records, figures open "How I got this", and clarifying
+ * questions send one answer (AK00, AK04).
  */
 import { exportA2UICatalog } from '@copilotkit/react-native/generative-ui';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
-import { chartFixture, metricFixture, tableFixture } from '../catalog/fixtures';
+import { finalAnswers } from '../answers';
+import * as fixtures from '../catalog/fixtures';
 import { koraUI } from '../catalog/native-catalog';
 import { KORA_CATALOG_ID, koraComponentSchemas } from '../catalog/schema';
-import { Chart, DataTable, MetricCard, Stack } from '../components/KoraComponents';
+import { HowIGotThis, details } from '../components/HowIGotThis';
+import * as kora from '../components/KoraComponents';
 import { PlanCard } from '../components/PlanCard';
 import { readPlanInterrupt, type PlanInterrupt } from '../plan';
+import { readProvenance, useProvenanceStore, type ProvenanceEntry } from '../provenance';
+
+const mockPush = jest.fn();
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
 
 jest.mock('expo-haptics', () => ({
   impactAsync: jest.fn(),
@@ -20,53 +28,213 @@ jest.mock('expo-haptics', () => ({
   NotificationFeedbackType: { Success: 'success', Warning: 'warning', Error: 'error' },
 }));
 
-describe('catalog components', () => {
-  it('renders a metric card with its value, change and caption', async () => {
-    await render(<MetricCard {...metricFixture} />);
-    expect(screen.getByText('1,284')).toBeTruthy();
-    expect(screen.getByText('+4.1%')).toBeTruthy();
-    expect(screen.getByTestId('kora-metric-card').props.accessibilityLabel).toBe(
-      'Answered calls, 1,284, +4.1%, Demo data',
+beforeEach(() => {
+  mockPush.mockClear();
+  useProvenanceStore.setState({ byQuestion: {}, focus: null });
+});
+
+describe('every catalog component renders its shared fixture', () => {
+  const cases: [string, () => React.ReactElement, string][] = [
+    ['MetricCard', () => <kora.MetricCard {...fixtures.metricFixture} />, 'kora-metric-card'],
+    ['StatRow', () => <kora.StatRow {...fixtures.statRowFixture} />, 'kora-stat-row'],
+    ['Chart (line)', () => <kora.Chart {...fixtures.chartFixture} />, 'kora-chart-line'],
+    ['Chart (bar)', () => <kora.Chart {...fixtures.barChartFixture} />, 'kora-chart-bar'],
+    ['Chart (stacked)', () => <kora.Chart {...fixtures.stackedChartFixture} />, 'kora-chart-stacked'],
+    ['DataTable', () => <kora.DataTable {...fixtures.tableFixture} />, 'kora-data-table'],
+    ['Markdown', () => <kora.Markdown {...fixtures.markdownFixture} />, 'kora-markdown'],
+    ['Callout', () => <kora.Callout {...fixtures.calloutFixture} />, 'kora-callout'],
+    ['InteractionCard', () => <kora.InteractionCard {...fixtures.interactionCardFixture} />, 'kora-interaction-card'],
+    ['InteractionList', () => <kora.InteractionList {...fixtures.interactionListFixture} />, 'kora-interaction-list'],
+    ['AgentCard', () => <kora.AgentCard {...fixtures.agentCardFixture} />, 'kora-agent-card'],
+    ['QueueStatus', () => <kora.QueueStatus {...fixtures.queueStatusFixture} />, 'kora-queue-status'],
+    ['BillingSummary', () => <kora.BillingSummary {...fixtures.billingSummaryFixture} />, 'kora-billing-summary'],
+    ['ChoiceChips', () => <kora.ChoiceChips {...fixtures.choiceChipsFixture} />, 'kora-choice-chips'],
+    ['ConfirmCard', () => <kora.ConfirmCard {...fixtures.confirmCardFixture} />, 'kora-confirm-card'],
+  ];
+
+  it.each(cases)('%s', async (_name, element, testID) => {
+    await render(element());
+    expect(screen.getByTestId(testID)).toBeTruthy();
+  });
+
+  it('covers every component but Stack', () => {
+    const covered = new Set(cases.map(([name]) => name.split(' ')[0]));
+    const all = Object.keys(koraComponentSchemas).filter((name) => name !== 'Stack');
+    expect(all.filter((name) => !covered.has(name))).toEqual([]);
+  });
+});
+
+describe('figures', () => {
+  it('reads a metric out with its change in words', async () => {
+    await render(<kora.MetricCard {...fixtures.metricFixture} />);
+    expect(screen.getByLabelText('Answered calls, 1,284, +4.1% (up), Demo data')).toBeTruthy();
+  });
+
+  it('opens "How I got this" from a figure', async () => {
+    await render(<kora.MetricCard {...fixtures.metricFixture} />);
+    await fireEvent.press(screen.getByTestId('kora-source-link'));
+    expect(useProvenanceStore.getState().focus).toBe('call-summary');
+  });
+});
+
+describe('charts', () => {
+  it('turns into a table of the same values, with a dash for a missing one', async () => {
+    await render(<kora.Chart {...fixtures.barChartFixture} />);
+    expect(screen.getByLabelText(/Billing agent 24.5%, Support agent 12%, Sales agent —/)).toBeTruthy();
+
+    await fireEvent.press(screen.getByTestId('kora-chart-toggle'));
+
+    expect(screen.getByTestId('kora-chart-table')).toBeTruthy();
+    expect(screen.getByText('24.5%')).toBeTruthy();
+    expect(screen.getByText('—')).toBeTruthy();
+    expect(screen.getByText('Show chart')).toBeTruthy();
+  });
+
+  it('breaks a line where a value is missing', () => {
+    expect(kora.segments([1, 2, null, 4, null, null, 7])).toEqual([[0, 1], [3], [6]]);
+  });
+
+  it('names each series of a stacked chart', async () => {
+    await render(<kora.Chart {...fixtures.stackedChartFixture} />);
+    expect(screen.getByText('AI resolved')).toBeTruthy();
+    expect(screen.getByText('Escalated')).toBeTruthy();
+  });
+});
+
+describe('records', () => {
+  it('shows table rows as rows that open their record, and how many there are in all', async () => {
+    await render(<kora.DataTable {...fixtures.tableFixture} />);
+    expect(screen.getByText('Waiting 7 · Service level 81%')).toBeTruthy();
+    expect(screen.getByText('Waiting 1 · Service level —')).toBeTruthy();
+    expect(screen.getByText('Showing 3 of 12')).toBeTruthy();
+
+    await fireEvent.press(screen.getByText('Support'));
+
+    expect(mockPush).toHaveBeenCalledWith('/floor/queues/q-2');
+  });
+
+  it('opens a conversation in replay, and the rest in Conversations on the same view', async () => {
+    await render(<kora.InteractionList {...fixtures.interactionListFixture} />);
+    await fireEvent.press(screen.getAllByTestId('kora-interaction')[0]);
+    expect(mockPush).toHaveBeenLastCalledWith('/conversations/00000000-0000-4000-8000-000000000001');
+
+    await fireEvent.press(screen.getByText('Show all 14 in Conversations'));
+    expect(mockPush).toHaveBeenLastCalledWith('/conversations?view=escalated');
+  });
+
+  it('opens an agent and a queue', async () => {
+    await render(<kora.AgentCard {...fixtures.agentCardFixture} />);
+    await fireEvent.press(screen.getByText('Tobi Adeyemi'));
+    expect(mockPush).toHaveBeenLastCalledWith('/floor/agents/00000000-0000-4000-8000-000000000010');
+
+    await render(<kora.QueueStatus {...fixtures.queueStatusFixture} />);
+    expect(screen.getByText('Longest idle')).toBeTruthy();
+    expect(screen.getByText('5m 00s')).toBeTruthy();
+  });
+});
+
+describe('text', () => {
+  it('shows bold and bullets, nothing else', async () => {
+    await render(<kora.Markdown text={'A **big** day.\n\n- one\n- two\n\n<b>raw</b>'} />);
+    expect(screen.getByText('big')).toBeTruthy();
+    expect(screen.getByText(/one/)).toBeTruthy();
+    expect(screen.getByText('<b>raw</b>')).toBeTruthy();
+  });
+});
+
+describe('clarifying questions', () => {
+  it('sends one pick, then shows it and locks the chips', async () => {
+    const onChoose = jest.fn();
+    const { rerender } = await render(<kora.ChoiceChips {...fixtures.choiceChipsFixture} onChoose={onChoose} />);
+
+    await fireEvent.press(screen.getByTestId('kora-choice-this_week'));
+    expect(onChoose).toHaveBeenCalledWith(['this_week']);
+
+    await rerender(<kora.ChoiceChips {...fixtures.choiceChipsFixture} onChoose={onChoose} chosen={['this_week']} />);
+    expect(screen.getByTestId('kora-choice-this_week').props.accessibilityState).toMatchObject({
+      selected: true,
+      disabled: true,
+    });
+    expect(screen.getByTestId('kora-choice-today').props.accessibilityState).toMatchObject({ disabled: true });
+  });
+
+  it('collects several picks before Done when more than one is allowed', async () => {
+    const onChoose = jest.fn();
+    await render(<kora.ChoiceChips {...fixtures.choiceChipsFixture} multi onChoose={onChoose} />);
+    await fireEvent.press(screen.getByTestId('kora-choice-today'));
+    await fireEvent.press(screen.getByTestId('kora-choice-last_30_days'));
+    expect(onChoose).not.toHaveBeenCalled();
+
+    await fireEvent.press(screen.getByTestId('kora-choice-done'));
+    expect(onChoose).toHaveBeenCalledWith(['today', 'last_30_days']);
+  });
+
+  it('answers a yes-or-no question and then shows the answer', async () => {
+    const onAnswer = jest.fn();
+    const { rerender } = await render(<kora.ConfirmCard {...fixtures.confirmCardFixture} onAnswer={onAnswer} />);
+    await fireEvent.press(screen.getByTestId('kora-confirm-yes'));
+    expect(onAnswer).toHaveBeenCalledWith(true);
+
+    await rerender(<kora.ConfirmCard {...fixtures.confirmCardFixture} answer />);
+    expect(screen.getByText('Include them')).toBeTruthy();
+    expect(screen.queryByTestId('kora-confirm-no')).toBeNull();
+  });
+});
+
+const lookup: ProvenanceEntry = {
+  id: 'call-agents',
+  tool: 'analytics_by_agent',
+  label: 'Compared AI agents',
+  start: '2026-11-14T00:00:00+01:00',
+  end: '2026-12-14T00:00:00+01:00',
+  filters: { channel: 'voice' },
+  count: 3,
+  read_at: '2026-12-14T10:00:00+01:00',
+  excludes_simulations: true,
+  own_only: false,
+};
+
+describe('How I got this', () => {
+  it('says what was looked up, over which days, and what was left out', () => {
+    const text = details(lookup).join(' · ');
+    // The window's end is exclusive: the last day shown is the day before.
+    // The order of day and month follows the device's locale.
+    expect(text).toMatch(
+      /^(14 Nov|Nov 14) – (13 Dec|Dec 13) · channel: voice · 3 records · simulated conversations left out · read /,
     );
   });
 
-  it('renders a chart that a screen reader can read', async () => {
-    await render(<Chart {...chartFixture} />);
-    expect(screen.getByText('Calls per hour')).toBeTruthy();
-    expect(screen.getByTestId('kora-chart').props.accessibilityLabel).toContain('Answered: 08:00 92, 10:00 188');
+  it('opens with the lookup a figure came from marked', async () => {
+    const other = { ...lookup, id: 'call-summary', label: 'Looked up headline figures' };
+    await render(<HowIGotThis entries={[other, lookup]} />);
+    expect(screen.queryByTestId('kora-how-entry')).toBeNull();
+
+    await act(() => useProvenanceStore.getState().setFocus('call-agents'));
+
+    expect(screen.getByTestId('kora-how-entry-focused')).toBeTruthy();
+    expect(screen.getByText('Compared AI agents')).toBeTruthy();
+    expect(screen.getByTestId('kora-how-toggle').props.accessibilityState).toEqual({ expanded: true });
   });
 
-  it('renders a bar chart with several series and a legend', async () => {
-    await render(
-      <Chart
-        title="Calls by queue"
-        kind="bar"
-        series={[
-          { name: 'Today', points: [{ x: 'Billing', y: 4 }] },
-          { name: 'Yesterday', points: [{ x: 'Billing', y: 6 }] },
-        ]}
-      />,
-    );
-    expect(screen.getByText('Today')).toBeTruthy();
-    expect(screen.getByText('Yesterday')).toBeTruthy();
+  it('reads provenance events and ignores anything else', () => {
+    expect(readProvenance(lookup)).toEqual(lookup);
+    expect(readProvenance({ id: 'x' })).toBeNull();
+    expect(readProvenance('nope')).toBeNull();
   });
 
-  it('renders a table with every row, by column key', async () => {
-    await render(<DataTable {...tableFixture} />);
-    expect(screen.getByText('Service level')).toBeTruthy();
-    expect(screen.getByText('Billing')).toBeTruthy();
-    expect(screen.getByText('97%')).toBeTruthy();
-  });
-
-  it('stacks its children', async () => {
-    await render(
-      <Stack gap="lg">
-        <MetricCard {...metricFixture} />
-        <DataTable {...tableFixture} />
-      </Stack>,
-    );
-    expect(screen.getByTestId('kora-metric-card')).toBeTruthy();
-    expect(screen.getByTestId('kora-data-table')).toBeTruthy();
+  it('goes under the last answer to each question', () => {
+    const messages = [
+      { id: 'q1', role: 'user', content: 'Compare agents' },
+      { id: 'a1', role: 'assistant', content: '' },
+      { id: 't1', role: 'tool', content: '{}' },
+      { id: 'a2', role: 'assistant', content: 'Billing escalates most.' },
+      { id: 'q2', role: 'user', content: 'Why?' },
+      { id: 'a3', role: 'assistant', content: 'Disputes.' },
+    ];
+    expect([...finalAnswers(messages)]).toEqual([
+      ['a2', 'q1'],
+      ['a3', 'q2'],
+    ]);
   });
 });
 

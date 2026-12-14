@@ -9,7 +9,7 @@ import {
   type ScrollViewInstance,
 } from 'react-native';
 import { onlineManager } from '@tanstack/react-query';
-import { useInterrupt } from '@copilotkit/react-native/headless';
+import { useInterrupt, useRenderToolCall } from '@copilotkit/react-native/headless';
 import { GenerativeUIActivity, isGenerativeUIActivity } from '@copilotkit/react-native/generative-ui';
 
 import { haptic } from '@/lib/haptics';
@@ -18,13 +18,16 @@ import { Button, IconButton } from '@/ui/Button';
 import { Icon } from '@/ui/Icon';
 import { Text } from '@/ui/Text';
 
+import { finalAnswers } from '../answers';
 import { useSuggestions } from '../api';
 import { useAskStore } from '../askStore';
 import { PlanCard } from '../components/PlanCard';
 import { AnswerFeedback } from '../components/AnswerFeedback';
+import { HowIGotThis } from '../components/HowIGotThis';
 import { ThreadList } from '../components/ThreadList';
 import { readPlanInterrupt } from '../plan';
 import { usePageContextStore, useComposedContext, type ComposedContext } from '../pageContext';
+import { useProvenanceStore } from '../provenance';
 import { AGENT_ID, useAskChat } from '../useAskChat';
 import { useDictation } from '../useDictation';
 
@@ -130,6 +133,8 @@ function Conversation({ chat, page }: { chat: Chat; page: string | null }) {
   const { agent } = chat;
   const suggestions = useSuggestions(page);
   const scroller = useRef<ScrollViewInstance>(null);
+  const renderToolCall = useRenderToolCall();
+  const provenance = useProvenanceStore((state) => state.byQuestion);
 
   const interrupt = useInterrupt({
     agentId: AGENT_ID,
@@ -153,6 +158,7 @@ function Conversation({ chat, page }: { chat: Chat; page: string | null }) {
       : [];
 
   const moved = movedBefore(messages, chat.labels);
+  const answers = finalAnswers(messages);
   return (
     <ScrollView
       ref={scroller}
@@ -171,6 +177,21 @@ function Conversation({ chat, page }: { chat: Chat; page: string | null }) {
         if (isGenerativeUIActivity(message)) {
           return <GenerativeUIActivity key={message.id} message={message} agent={agent} />;
         }
+        // Clarifying questions (choose, confirm) are tool calls the app draws.
+        const asks =
+          message.role === 'assistant'
+            ? (message.toolCalls ?? []).map((toolCall) =>
+                renderToolCall({
+                  toolCall,
+                  toolMessage: messages.find(
+                    (other) => other.role === 'tool' && other.toolCallId === toolCall.id,
+                  ) as Parameters<typeof renderToolCall>[0]['toolMessage'],
+                }),
+              )
+            : [];
+        if (asks.some(Boolean) && !message.content) {
+          return <View key={message.id}>{asks}</View>;
+        }
         if (message.role !== 'user' && message.role !== 'assistant') return null;
         if (typeof message.content !== 'string' || !message.content) return null;
         if (message.role === 'user') {
@@ -185,11 +206,13 @@ function Conversation({ chat, page }: { chat: Chat; page: string | null }) {
           );
         }
         const settled = !(running && message === lastAnswer);
+        const question = answers.get(message.id);
         return (
           <View key={message.id} style={styles.answer}>
             <Text variant="body" testID="kora-answer">
               {message.content}
             </Text>
+            {settled && question ? <HowIGotThis entries={provenance[question] ?? []} /> : null}
             {settled ? <AnswerFeedback messageId={message.id} page={page} /> : null}
           </View>
         );

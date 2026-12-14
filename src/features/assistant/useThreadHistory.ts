@@ -4,6 +4,17 @@ import { AppState } from 'react-native';
 import { noteDiagnostic } from '@/lib/diagnostics';
 
 import { fetchThreadHistory, type ThreadHistory } from './api';
+import type { ProvenanceEntry } from './provenance';
+
+/** What a history load gives the conversation besides its messages, by user message id. */
+export type LoadedExtras = {
+  /** The page each question was asked from. */
+  contexts: Record<string, string>;
+  /** What was looked up for each question's answer ("How I got this"). */
+  provenance: Record<string, ProvenanceEntry[]>;
+};
+
+const NO_EXTRAS: LoadedExtras = { contexts: {}, provenance: {} };
 
 /** The part of the CopilotKit agent this hook uses. */
 export type ThreadAgent = {
@@ -21,12 +32,7 @@ export type ThreadAgent = {
  *
  * A load never replaces the messages of a run in progress.
  */
-export function useThreadHistory(
-  agent: ThreadAgent,
-  threadId: string,
-  /** Called with the page each question was asked from, by message id. */
-  onLoaded?: (contexts: Record<string, string>) => void,
-) {
+export function useThreadHistory(agent: ThreadAgent, threadId: string, onLoaded?: (extras: LoadedExtras) => void) {
   const agentRef = useRef(agent);
   const onLoadedRef = useRef(onLoaded);
   useEffect(() => {
@@ -53,12 +59,12 @@ export function useThreadHistory(
       // Drop the answer if the user moved to another thread or a run started meanwhile.
       if (!history || loaded.current !== threadId || latest.isRunning) return;
       latest.setMessages(history.messages as never[]);
-      onLoadedRef.current?.(history.contexts ?? {});
+      onLoadedRef.current?.({ contexts: history.contexts ?? {}, provenance: history.provenance ?? {} });
     };
 
     if (loaded.current !== null && loaded.current !== threadId) {
       agentRef.current.setMessages([]);
-      onLoadedRef.current?.({});
+      onLoadedRef.current?.(NO_EXTRAS);
     }
     loaded.current = threadId;
     void load();

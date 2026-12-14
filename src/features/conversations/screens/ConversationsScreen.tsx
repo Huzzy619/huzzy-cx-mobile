@@ -1,5 +1,5 @@
 import { FlashList } from '@shopify/flash-list';
-import { Stack, useRouter } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useHeaderHeight } from 'expo-router/react-navigation';
 import { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, View } from 'react-native';
@@ -20,8 +20,13 @@ import {
   VIEWS,
   type Conversation,
   type ConversationFilters,
+  type ConversationView,
 } from '../api';
 import { ConversationRow } from '../components/ConversationRow';
+
+function openingView(linked: string | undefined, persona: string): ConversationView {
+  return VIEWS.find((item) => item.value === linked)?.value ?? defaultView(persona);
+}
 
 const CHANNELS = ['voice', 'whatsapp', 'webchat', 'instagram', 'discord', 'tiktok'];
 const STATUSES = ['in_progress', 'queued', 'ended', 'completed', 'abandoned', 'failed'];
@@ -37,7 +42,15 @@ export function ConversationsScreen() {
   // The header is transparent on iOS: the controls start below it, and so does the list under them.
   const headerHeight = useHeaderHeight();
   const persona = usePersona();
-  const [view, setView] = useState(defaultView(persona));
+  // A link can open a saved view, e.g. Ask Kora's "Show all in Conversations" (ASK-UI-22).
+  const { view: linkedView } = useLocalSearchParams<{ view?: string }>();
+  const [view, setView] = useState(openingView(linkedView, persona));
+  // The tab may already be open when a link asks for another view.
+  const [lastLinked, setLastLinked] = useState(linkedView);
+  if (linkedView !== lastLinked) {
+    setLastLinked(linkedView);
+    if (linkedView) setView(openingView(linkedView, persona));
+  }
   const [search, setSearch] = useState('');
   const [channel, setChannel] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);

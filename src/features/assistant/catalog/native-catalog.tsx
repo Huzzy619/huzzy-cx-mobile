@@ -1,6 +1,6 @@
 import { createGenerativeUI } from '@copilotkit/react-native/generative-ui';
 
-import { Chart, DataTable, MetricCard, Stack } from '../components/KoraComponents';
+import * as kora from '../components/KoraComponents';
 import { KORA_CATALOG_ID, koraComponentSchemas as schemas } from './schema';
 
 /**
@@ -10,9 +10,19 @@ import { KORA_CATALOG_ID, koraComponentSchemas as schemas } from './schema';
 export const koraUI = createGenerativeUI({
   id: KORA_CATALOG_ID,
   components: {
-    Stack: { ...schemas.Stack, component: Stack },
-    MetricCard: { ...schemas.MetricCard, component: MetricCard },
-    Chart: { ...schemas.Chart, component: Chart },
-    DataTable: { ...schemas.DataTable, component: DataTable },
+    Stack: { ...schemas.Stack, component: kora.Stack },
+    MetricCard: { ...schemas.MetricCard, component: kora.MetricCard },
+    StatRow: { ...schemas.StatRow, component: kora.StatRow },
+    Chart: { ...schemas.Chart, component: kora.Chart },
+    DataTable: { ...schemas.DataTable, component: kora.DataTable },
+    Markdown: { ...schemas.Markdown, component: kora.Markdown },
+    Callout: { ...schemas.Callout, component: kora.Callout },
+    InteractionCard: { ...schemas.InteractionCard, component: kora.InteractionCard },
+    InteractionList: { ...schemas.InteractionList, component: kora.InteractionList },
+    AgentCard: { ...schemas.AgentCard, component: kora.AgentCard },
+    QueueStatus: { ...schemas.QueueStatus, component: kora.QueueStatus },
+    BillingSummary: { ...schemas.BillingSummary, component: kora.BillingSummary },
+    ChoiceChips: { ...schemas.ChoiceChips, component: kora.ChoiceChips },
+    ConfirmCard: { ...schemas.ConfirmCard, component: kora.ConfirmCard },
   },
 });

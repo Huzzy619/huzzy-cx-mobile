@@ -9854,6 +9854,44 @@ export interface components {
             /** Phone Number */
             phone_number?: string | null;
         };
+        /**
+         * ProvenanceOut
+         * @description One lookup behind an answer. ``id`` is the tool call id that figures
+         *     in the answer's surfaces point at (ASK-UI-05).
+         */
+        ProvenanceOut: {
+            /** Count */
+            count?: number | null;
+            /** End */
+            end?: string | null;
+            /**
+             * Excludes Simulations
+             * @default false
+             */
+            excludes_simulations: boolean;
+            /**
+             * Filters
+             * @default {}
+             */
+            filters: {
+                [key: string]: string;
+            };
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /**
+             * Own Only
+             * @default false
+             */
+            own_only: boolean;
+            /** Read At */
+            read_at: string;
+            /** Start */
+            start?: string | null;
+            /** Tool */
+            tool: string;
+        };
         /** ProviderCatalogOutput */
         ProviderCatalogOutput: {
             /** Ambient */
@@ -11072,6 +11110,13 @@ export interface components {
             messages: {
                 [key: string]: unknown;
             }[];
+            /**
+             * Provenance
+             * @default {}
+             */
+            provenance: {
+                [key: string]: components["schemas"]["ProvenanceOut"][];
+            };
         };
         /** ThreadIn */
         ThreadIn: {
