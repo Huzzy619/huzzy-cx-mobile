@@ -10606,6 +10606,13 @@ export interface components {
             /** Revision */
             revision: number;
         };
+        /** PlanStepDetailOut */
+        PlanStepDetailOut: {
+            /** Label */
+            label: string;
+            /** Value */
+            value: string;
+        };
         /** PlanStepOut */
         PlanStepOut: {
             /** After */
@@ -10618,6 +10625,11 @@ export interface components {
             depends_on: number[];
             /** Description */
             description: string;
+            /**
+             * Details
+             * @default []
+             */
+            details: components["schemas"]["PlanStepDetailOut"][];
             /** Editable */
             editable: components["schemas"]["PlanFieldOut"][];
             /** Error Text */

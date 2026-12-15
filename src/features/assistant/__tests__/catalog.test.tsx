@@ -325,6 +325,7 @@ const draft: Plan = {
       included: true,
       status: 'draft',
       blocked_reason: '',
+      details: [],
       error_text: '',
       depends_on: [],
       editable: [{ name: 'message', label: 'Message', type: 'longtext', value: "You're covering Billing." }],

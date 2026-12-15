@@ -74,6 +74,19 @@ export function useAskChat(context: ComposedContext) {
     return true;
   };
 
+  /** Answer a pause the screen no longer holds, such as a plan still
+   * waiting after the app reopened: the run picks up where it stopped. */
+  const resume = (answer: unknown): boolean => {
+    if (!isReady || agent.isRunning) return false;
+    setNotice(null);
+    setError(null);
+    copilotkit
+      .runAgent({ agent, forwardedProps: { command: { resume: answer } } })
+      .catch(() => setError('Ask Kora could not carry on. Try again.'))
+      .finally(() => void queryClient.invalidateQueries({ queryKey: qk.assistantThreads(org) }));
+    return true;
+  };
+
   const stop = () => copilotkit.stopAgent({ agent });
   const hasQuestions = agent.messages.some((message) => message.role === 'user');
 
@@ -81,6 +94,7 @@ export function useAskChat(context: ComposedContext) {
     agent,
     isReady,
     send,
+    resume,
     stop,
     labels,
     notice,

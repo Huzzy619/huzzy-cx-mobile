@@ -162,6 +162,12 @@ function StepRow({ plan, step, editable }: { plan: Plan; step: PlanStep; editabl
           ) : step.after ? (
             <Text variant="footnote" color="textMuted">{`“${step.after}”`}</Text>
           ) : null}
+          {(step.details ?? []).map((detail) => (
+            <Text key={detail.label} variant="footnote" testID="kora-plan-step-detail">
+              <Text variant="footnote" color="textMuted">{`${detail.label}: `}</Text>
+              {detail.value}
+            </Text>
+          ))}
           {step.status === 'blocked' ? (
             <Text variant="footnote" color="critical" testID="kora-plan-step-blocked">
               {step.blocked_reason}
@@ -364,9 +370,12 @@ export function PlanCard({
           {error || pauseError}
         </Text>
       ) : null}
-      {waiting ? (
-        <Button title="Review plan" variant="ghost" onPress={() => setReviewing(true)} testID="kora-plan-review" />
-      ) : null}
+      <Button
+        title={waiting ? 'Review plan' : 'View plan'}
+        variant="ghost"
+        onPress={() => setReviewing(true)}
+        testID="kora-plan-review"
+      />
       {decisions}
       {plan.status === 'running' && pending ? (
         <Button

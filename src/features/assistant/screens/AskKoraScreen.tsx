@@ -21,6 +21,7 @@ import { Text } from '@/ui/Text';
 import { answersWithSurfaces, finalAnswers } from '../answers';
 import { useSuggestions } from '../api';
 import { useAskStore } from '../askStore';
+import { AnswerBubble } from '../components/AnswerBubble';
 import { PlanCard } from '../components/PlanCard';
 import { AnswerFeedback } from '../components/AnswerFeedback';
 import { SaveAnswer } from '../components/SaveAnswer';
@@ -165,10 +166,16 @@ function Conversation({ chat, page }: { chat: Chat; page: string | null }) {
   useEffect(() => {
     void loadPlans(threadId).catch(() => undefined);
   }, [threadId]);
-  // Decided plans stay where they were proposed, ticking as their steps run.
-  const decidedPlans = new Map<string, string>();
+  // Plans stay where they were proposed: decided ones tick as their steps
+  // run, and one still waiting (say after the app reopened) can be decided
+  // there. A thread waits on one plan at a time: while the live pause shows
+  // it, the thread doesn't show it again.
+  const paused = Boolean(interrupt);
+  const threadPlans = new Map<string, string>();
   Object.values(plans).forEach((plan) => {
-    if (plan.thread_id === threadId && plan.status !== 'awaiting_user') decidedPlans.set(plan.source_call_id, plan.id);
+    if (plan.thread_id !== threadId || !plan.source_call_id) return;
+    if (plan.status === 'awaiting_user' && paused) return;
+    threadPlans.set(plan.source_call_id, plan.id);
   });
 
   const messages = agent.messages;
@@ -215,16 +222,16 @@ function Conversation({ chat, page }: { chat: Chat; page: string | null }) {
                 }),
               )
             : [];
-        const planId = message.role === 'assistant' ? decidedPlans.get(message.toolCalls?.[0]?.id ?? '') : undefined;
+        const planId = message.role === 'assistant' ? threadPlans.get(message.toolCalls?.[0]?.id ?? '') : undefined;
         if (planId) {
+          const waiting = plans[planId]?.status === 'awaiting_user';
           return (
             <View key={message.id} style={styles.answer}>
-              {typeof message.content === 'string' && message.content ? (
-                <Text variant="body" testID="kora-answer">
-                  {message.content}
-                </Text>
-              ) : null}
-              <PlanCard planId={planId} />
+              {typeof message.content === 'string' && message.content ? <AnswerBubble text={message.content} /> : null}
+              <PlanCard
+                planId={planId}
+                onDecide={waiting && !running ? (decision) => chat.resume(decision) : undefined}
+              />
             </View>
           );
         }
@@ -238,7 +245,7 @@ function Conversation({ chat, page }: { chat: Chat; page: string | null }) {
           return (
             <View key={message.id} style={styles.question}>
               {label ? <NowLookingAt label={label} /> : null}
-              <Text variant="body" style={styles.userMessage}>
+              <Text variant="body" style={styles.userMessage} testID="kora-question">
                 {message.content}
               </Text>
             </View>
@@ -248,9 +255,7 @@ function Conversation({ chat, page }: { chat: Chat; page: string | null }) {
         const question = answers.get(message.id);
         return (
           <View key={message.id} style={styles.answer}>
-            <Text variant="body" testID="kora-answer">
-              {message.content}
-            </Text>
+            <AnswerBubble text={message.content} streaming={!settled} />
             {settled && question ? <HowIGotThis entries={provenance[question] ?? []} /> : null}
             {settled && saveable.has(message.id) ? <SaveAnswer messageId={message.id} /> : null}
             {settled ? <AnswerFeedback messageId={message.id} page={page} /> : null}
