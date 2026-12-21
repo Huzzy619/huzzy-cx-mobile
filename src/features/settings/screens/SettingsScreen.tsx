@@ -84,6 +84,13 @@ export function SettingsScreen() {
             testID="settings-ask-kora"
           />
           <ListRow
+            title="Ask Kora voice"
+            subtitle="Voice, captions and the welcome"
+            chevron
+            onPress={() => router.push('/settings/ask-kora-voice' as Href)}
+            testID="settings-ask-kora-voice"
+          />
+          <ListRow
             title="Switch organisation"
             chevron
             separator={false}

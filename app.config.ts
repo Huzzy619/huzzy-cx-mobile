@@ -67,6 +67,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     config: { usesNonExemptEncryption: false },
     infoPlist: {
       // Calls (M07): keep audio running with the screen locked, and CallKit's VoIP mode.
+      // Ask Kora voice mode (AK20) relies on the same 'audio' mode to keep its room open when locked.
       UIBackgroundModes: ['audio', 'voip'],
       NSMicrophoneUsageDescription:
         'Kora uses the microphone during calls you accept and when you dictate a question to Ask Kora.',
@@ -159,8 +160,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       'expo-image-picker',
       {
         // Asked only when the agent attaches a photo in a conversation (M06).
-        photosPermission: 'Kora uses your photos only when you choose one to send to a customer.',
-        cameraPermission: 'Kora uses the camera only when you take a photo to send to a customer.',
+        photosPermission: 'Kora uses your photos only when you choose one to send to a customer or to show Ask Kora.',
+        cameraPermission: 'Kora uses the camera only when you take a photo to send to a customer or to show Ask Kora.',
         microphonePermission: false,
       },
     ],

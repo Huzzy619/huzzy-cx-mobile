@@ -45,6 +45,7 @@ export function CustomersScreen() {
             keyExtractor={(c) => c.id}
             renderItem={({ item, index }) => (
               <ListRow
+                mark={{ record: `customer:${item.id}` }}
                 title={item.display_name || 'Unnamed customer'}
                 subtitle={item.external_reference || undefined}
                 leading={<Avatar name={item.display_name || '?'} size={36} />}

@@ -3,6 +3,7 @@ import { useCallback, useMemo } from 'react';
 import { create } from 'zustand';
 
 import registry from './assistant-pages.json';
+import { areaLabel, isEmptyArea, type Area } from './share/area';
 
 /**
  * What Ask Kora can see on the phone (ASK-CTX-11, ASK-UX-10 to -13).
@@ -44,12 +45,14 @@ export type Selection = {
 export const SELECTION_LIMIT = 2000;
 const CHIP_QUOTE = 40;
 
-export type ChipKey = 'page' | 'entity' | 'selection';
+export type ChipKey = 'page' | 'entity' | 'selection' | 'area';
 export type Chip = { key: ChipKey; label: string };
 
 export type PageContextEnvelope = {
   version: 1;
   surface: 'mobile';
+  /** 'voice' while the user is talking to Kora (AK16). */
+  modality?: 'voice';
   route: string;
   page?: string;
   entity?: EntityRef;
@@ -58,6 +61,8 @@ export type PageContextEnvelope = {
   dateRange?: { from: string; to: string; compare?: 'previous' | 'none' };
   visible?: Record<string, string>;
   selection?: Selection;
+  /** What the user drew a box round (AK19): ids and keys; the server looks the records up. */
+  area?: Area;
 };
 
 export const NO_CONTEXT_LABEL = 'No page context';
@@ -75,11 +80,14 @@ type PageContextState = {
   /** A record chosen with long-press "Ask Kora about this"; wins over the screen's own. */
   pinned: PageEntity | null;
   selection: Selection | null;
+  /** The part of the screen the user boxed, for the next message only. */
+  area: Area | null;
   removed: ChipKey[];
   contextOff: boolean;
   publish: (page: string | null, part: PagePart | null) => void;
   pin: (entity: PageEntity | null) => void;
   select: (selection: Selection | null) => void;
+  setArea: (area: Area | null) => void;
   removeChip: (key: ChipKey) => void;
   setContextOff: (off: boolean) => void;
 };
@@ -89,16 +97,22 @@ export const usePageContextStore = create<PageContextState>((set) => ({
   part: null,
   pinned: null,
   selection: null,
+  area: null,
   removed: [],
   contextOff: false,
   // A new screen starts with all its chips; a pin or a selection is for the screen it was made on.
   publish: (page, part) =>
-    set((state) => (state.page === page ? { part } : { page, part, pinned: null, selection: null, removed: [] })),
+    set((state) => (state.page === page ? { part } : { page, part, pinned: null, selection: null, area: null, removed: [] })),
   pin: (pinned) => set((state) => ({ pinned, removed: state.removed.filter((key) => key !== 'entity') })),
   select: (selection) =>
     set((state) => ({
       selection: selection && { ...selection, text: selection.text.slice(0, SELECTION_LIMIT) },
       removed: state.removed.filter((key) => key !== 'selection'),
+    })),
+  setArea: (area) =>
+    set((state) => ({
+      area: isEmptyArea(area) ? null : area,
+      removed: state.removed.filter((key) => key !== 'area'),
     })),
   removeChip: (key) => set((state) => ({ removed: [...new Set([...state.removed, key])] })),
   setContextOff: (contextOff) => set({ contextOff }),
@@ -141,6 +155,7 @@ type ComposeInput = {
   part: PagePart | null;
   pinned: PageEntity | null;
   selection: Selection | null;
+  area?: Area | null;
   removed: readonly ChipKey[];
   contextOff: boolean;
 };
@@ -154,11 +169,13 @@ export function composeContext(state: ComposeInput): ComposedContext {
   const keepEntity = entity !== null && !state.removed.includes('entity');
   const selection = state.selection;
   const keepSelection = selection !== null && !state.removed.includes('selection');
+  const area = state.area && !isEmptyArea(state.area) && !state.removed.includes('area') ? state.area : null;
 
   const chips: Chip[] = [];
   if (keepPage) chips.push({ key: 'page', label: [page.title, part.summary].filter(Boolean).join(' · ') });
   if (keepEntity) chips.push({ key: 'entity', label: entity.label ?? humanize(entity.type) });
   if (keepSelection) chips.push({ key: 'selection', label: quote(selection.text) });
+  if (area) chips.push({ key: 'area', label: areaLabel(area, false) });
   if (chips.length === 0) return { chips, envelope: null, label: NO_CONTEXT_LABEL, key: 'none' };
 
   const envelope: PageContextEnvelope = { version: 1, surface: 'mobile', route: '' };
@@ -172,12 +189,14 @@ export function composeContext(state: ComposeInput): ComposedContext {
   }
   if (keepEntity) envelope.entity = { type: entity.type, id: entity.id };
   if (keepSelection) envelope.selection = selection;
+  if (area) envelope.area = area;
 
   const label = [keepPage ? page.title : '', keepEntity ? entity.label : undefined].filter(Boolean).join(' · ');
   return {
     chips,
     envelope,
     label: label || chips.map((chip) => chip.label).join(' · '),
+    // The box is for one message, so it does not make the conversation look like it moved.
     key: `${keepPage ? page.key : ''}|${keepEntity ? `${entity.type}:${entity.id}` : ''}`,
   };
 }
@@ -188,10 +207,11 @@ export function useComposedContext(): ComposedContext {
   const part = usePageContextStore((state) => state.part);
   const pinned = usePageContextStore((state) => state.pinned);
   const selection = usePageContextStore((state) => state.selection);
+  const area = usePageContextStore((state) => state.area);
   const removed = usePageContextStore((state) => state.removed);
   const contextOff = usePageContextStore((state) => state.contextOff);
   return useMemo(
-    () => composeContext({ page, part, pinned, selection, removed, contextOff }),
-    [page, part, pinned, selection, removed, contextOff],
+    () => composeContext({ page, part, pinned, selection, area, removed, contextOff }),
+    [page, part, pinned, selection, area, removed, contextOff],
   );
 }

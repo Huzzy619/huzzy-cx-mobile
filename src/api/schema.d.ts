@@ -1410,6 +1410,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/{organisation_id}/assistant/plans/{plan_id}/spoken-decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Spoken Decision
+         * @description What the user said after a plan was read aloud: approve, reject or
+         *     other. A yes only counts for low-risk plans; the rest need a tap.
+         */
+        post: operations["apps_assistant_views_plans_spoken_decision"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/{organisation_id}/assistant/plans/{plan_id}/step-up": {
         parameters: {
             query?: never;
@@ -1512,6 +1533,47 @@ export interface paths {
         post?: never;
         /** Delete Saved Answer */
         delete: operations["apps_assistant_views_saved_answers_delete_saved_answer"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{organisation_id}/assistant/screen-actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record Screen Action
+         * @description Audit a save, undo, decline or handover Kora made on a screen.
+         */
+        post: operations["apps_assistant_views_screen_actions_record_screen_action"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{organisation_id}/assistant/screen-actions/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Screen Decision
+         * @description What the user said to "Save these changes?": approve, reject or other.
+         *     Fails closed: unsure is other.
+         */
+        post: operations["apps_assistant_views_screen_actions_screen_decision"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1656,6 +1718,148 @@ export interface paths {
          * @description Ask Kora credits per day, for the billing page.
          */
         get: operations["apps_assistant_views_assistance_ask_kora_usage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{organisation_id}/assistant/voice/greeting": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Voice Greeting
+         * @description What Kora says when voice mode opens.
+         */
+        post: operations["apps_assistant_views_voice_voice_greeting"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{organisation_id}/assistant/voice/intro/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Voice Intro
+         * @description A spoken line of the first-time welcome.
+         */
+        get: operations["apps_assistant_views_voice_voice_intro"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{organisation_id}/assistant/voice/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Voice Session
+         * @description A room to talk to Kora in, or to dictate into, and a token to join it.
+         */
+        post: operations["apps_assistant_views_voice_start_voice_session"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{organisation_id}/assistant/voice/sessions/{room}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * End Voice Session
+         * @description Close your voice session. The server times it, so the app can't
+         *     under-report, and charges its credits.
+         */
+        post: operations["apps_assistant_views_voice_end_voice_session"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{organisation_id}/assistant/voice/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Voice Settings
+         * @description Your own voice, caption and welcome settings.
+         */
+        get: operations["apps_assistant_views_voice_get_voice_settings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Patch Voice Settings */
+        patch: operations["apps_assistant_views_voice_patch_voice_settings"];
+        trace?: never;
+    };
+    "/api/v1/{organisation_id}/assistant/voice/voices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Voices
+         * @description The voices a person can pick for voice mode.
+         */
+        get: operations["apps_assistant_views_voice_list_voices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{organisation_id}/assistant/voice/voices/{slug}/sample": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Voice Sample
+         * @description A short pre-recorded clip of one voice.
+         */
+        get: operations["apps_assistant_views_voice_voice_sample"];
         put?: never;
         post?: never;
         delete?: never;
@@ -6503,6 +6707,26 @@ export interface components {
         };
         /** AssistantSettingsOut */
         AssistantSettingsOut: {
+            /**
+             * Allow Sharing
+             * @default true
+             */
+            allow_sharing: boolean;
+            /**
+             * Confirm Shared With Plan
+             * @default false
+             */
+            confirm_shared_with_plan: boolean;
+            /**
+             * Force Own Speech
+             * @default false
+             */
+            force_own_speech: boolean;
+            /**
+             * Voice Enabled
+             * @default true
+             */
+            voice_enabled: boolean;
             /** Write Roles */
             write_roles: string[];
             /** Writes Enabled */
@@ -6510,6 +6734,14 @@ export interface components {
         };
         /** AssistantSettingsPatch */
         AssistantSettingsPatch: {
+            /** Allow Sharing */
+            allow_sharing?: boolean | null;
+            /** Confirm Shared With Plan */
+            confirm_shared_with_plan?: boolean | null;
+            /** Force Own Speech */
+            force_own_speech?: boolean | null;
+            /** Voice Enabled */
+            voice_enabled?: boolean | null;
             /** Write Roles */
             write_roles?: string[] | null;
             /** Writes Enabled */
@@ -11605,6 +11837,72 @@ export interface components {
             /** Name */
             name: string;
         };
+        /**
+         * ScreenActionIn
+         * @description One save, handover or undo Kora made on a screen, for the audit log.
+         */
+        ScreenActionIn: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "click" | "form";
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "saved" | "failed" | "undone" | "declined" | "handed_over";
+            /**
+             * Page
+             * @default
+             */
+            page: string;
+            /** Target */
+            target: string;
+            /**
+             * Tier
+             * @enum {string}
+             */
+            tier: "own" | "shared" | "never";
+        };
+        /** ScreenActionOut */
+        ScreenActionOut: {
+            /** Recorded */
+            recorded: boolean;
+        };
+        /**
+         * ScreenDecisionIn
+         * @description What the user said while the app asked "Save these changes?" (AK21).
+         */
+        ScreenDecisionIn: {
+            /**
+             * Frame Attached
+             * @default false
+             */
+            frame_attached: boolean;
+            /**
+             * Summary
+             * @default
+             */
+            summary: string;
+            /** Utterance */
+            utterance: string;
+        };
+        /** ScreenDecisionOut */
+        ScreenDecisionOut: {
+            /** Allowed */
+            allowed: boolean;
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "approve" | "reject" | "other";
+            /**
+             * Reason
+             * @default
+             */
+            reason: string;
+        };
         /** ScreenPopOut */
         ScreenPopOut: {
             /** Customer Ref */
@@ -11989,6 +12287,36 @@ export interface components {
             source_type: string;
             /** Status */
             status: string;
+        };
+        /**
+         * SpokenDecisionIn
+         * @description What the user said after Kora read a plan out (AK17).
+         */
+        SpokenDecisionIn: {
+            /**
+             * Frame Attached
+             * @default false
+             */
+            frame_attached: boolean;
+            /** Revision */
+            revision: number;
+            /** Utterance */
+            utterance: string;
+        };
+        /** SpokenDecisionOut */
+        SpokenDecisionOut: {
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "approve" | "reject" | "other";
+            /**
+             * Reason
+             * @default
+             */
+            reason: string;
+            /** Spoken Allowed */
+            spoken_allowed: boolean;
         };
         /** StartSimulationSessionInput */
         StartSimulationSessionInput: {
@@ -12707,6 +13035,66 @@ export interface components {
             /** Version */
             version: number;
         };
+        /**
+         * VoiceChoiceOut
+         * @description One voice a person can pick (AK22).
+         */
+        VoiceChoiceOut: {
+            /** Character */
+            character: string;
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+        };
+        /** VoiceGreetingIn */
+        VoiceGreetingIn: {
+            /** Thread Id */
+            thread_id?: string | null;
+        };
+        /** VoiceGreetingOut */
+        VoiceGreetingOut: {
+            /** Continues */
+            continues: boolean;
+            /** Text */
+            text: string;
+        };
+        /** VoiceSessionEndOut */
+        VoiceSessionEndOut: {
+            /** Credits */
+            credits: number;
+            /** Seconds */
+            seconds: number;
+        };
+        /**
+         * VoiceSessionIn
+         * @description Start Ask Kora voice mode or dictation (AK15).
+         */
+        VoiceSessionIn: {
+            /** Language */
+            language?: string | null;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "assistant" | "dictation";
+            /** Thread Id */
+            thread_id?: string | null;
+        };
+        /** VoiceSessionOut */
+        VoiceSessionOut: {
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /** Room */
+            room: string;
+            /** Token */
+            token: string;
+            /** Url */
+            url: string;
+        };
         /** VoiceToolRunInput */
         VoiceToolRunInput: {
             /** Idempotency Key */
@@ -12722,6 +13110,27 @@ export interface components {
              * Format: uuid
              */
             voice_session_id: string;
+        };
+        /**
+         * VoiceUserSettingsOut
+         * @description One person's voice choices. The welcome is shown until it is seen.
+         */
+        VoiceUserSettingsOut: {
+            /** Captions On */
+            captions_on: boolean;
+            /** Voice Id */
+            voice_id: string;
+            /** Welcome Seen */
+            welcome_seen: boolean;
+        };
+        /** VoiceUserSettingsPatch */
+        VoiceUserSettingsPatch: {
+            /** Captions On */
+            captions_on?: boolean | null;
+            /** Voice Id */
+            voice_id?: string | null;
+            /** Welcome Seen */
+            welcome_seen?: boolean | null;
         };
         /** WebhookDeliveryRead */
         WebhookDeliveryRead: {
@@ -15112,6 +15521,32 @@ export interface operations {
             };
         };
     };
+    apps_assistant_views_plans_spoken_decision: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SpokenDecisionIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpokenDecisionOut"];
+                };
+            };
+        };
+    };
     apps_assistant_views_plans_plan_step_up: {
         parameters: {
             query?: never;
@@ -15270,6 +15705,54 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    apps_assistant_views_screen_actions_record_screen_action: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScreenActionIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScreenActionOut"];
+                };
+            };
+        };
+    };
+    apps_assistant_views_screen_actions_screen_decision: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScreenDecisionIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScreenDecisionOut"];
+                };
             };
         };
     };
@@ -15496,6 +15979,180 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AskKoraUsageOut"];
                 };
+            };
+        };
+    };
+    apps_assistant_views_voice_voice_greeting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VoiceGreetingIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoiceGreetingOut"];
+                };
+            };
+        };
+    };
+    apps_assistant_views_voice_voice_intro: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    apps_assistant_views_voice_start_voice_session: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VoiceSessionIn"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoiceSessionOut"];
+                };
+            };
+        };
+    };
+    apps_assistant_views_voice_end_voice_session: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                room: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoiceSessionEndOut"];
+                };
+            };
+        };
+    };
+    apps_assistant_views_voice_get_voice_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoiceUserSettingsOut"];
+                };
+            };
+        };
+    };
+    apps_assistant_views_voice_patch_voice_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VoiceUserSettingsPatch"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoiceUserSettingsOut"];
+                };
+            };
+        };
+    };
+    apps_assistant_views_voice_list_voices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoiceChoiceOut"][];
+                };
+            };
+        };
+    };
+    apps_assistant_views_voice_voice_sample: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

@@ -1,8 +1,9 @@
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { makeStyles, useTheme } from '@/theme';
 import { Icon } from '@/ui/Icon';
+import { useKoraMark, type Mark } from '@/ui/koraMarks';
 import { Text } from '@/ui/Text';
 
 export type ListRowProps = {
@@ -18,6 +19,8 @@ export type ListRowProps = {
   separator?: boolean;
   testID?: string;
   accessibilityHint?: string;
+  /** The record this row shows, so Ask Kora's area selection can name it (AK19). */
+  mark?: Mark;
 };
 
 /** MOB-CMP-05. Rows replace tables on mobile: the two most important fields, then detail on tap. */
@@ -32,11 +35,15 @@ export function ListRow({
   separator = true,
   testID,
   accessibilityHint,
+  mark,
 }: ListRowProps) {
   const theme = useTheme();
+  const ref = useRef<React.ComponentRef<typeof Pressable>>(null);
+  useKoraMark(ref, mark ?? null);
   const styles = useStyles();
   return (
     <Pressable
+      ref={ref}
       testID={testID}
       onPress={onPress}
       onLongPress={onLongPress}

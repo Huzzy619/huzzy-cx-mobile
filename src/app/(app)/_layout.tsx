@@ -1,6 +1,6 @@
 import { Redirect, Stack } from 'expo-router';
 import { useQuickActionRouting } from 'expo-quick-actions/router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { useApprovalsBadge } from '@/features/approvals';
 import { AssistantProvider } from '@/features/assistant';
@@ -9,6 +9,7 @@ import { CallBar, CallScreen, isBusy, RejoinPrompt, useCall } from '@/features/c
 import { PushPrompt, useInboxBadge } from '@/features/notifications';
 import { headerOptions, PersonaGateScreen, useQuickActions } from '@/features/shell';
 import { useAppLock } from '@/lib/auth/app-lock';
+import { useCallBusy } from '@/stores/callBusy';
 import { usePersona, useSession } from '@/stores/session';
 import { useTheme } from '@/theme';
 
@@ -25,6 +26,10 @@ export default function AppLayout() {
   // A ringing or live call stays reachable over the app lock (M07, M08).
   const callLive = useCall((c) => isBusy(c));
   const [unlocking, setUnlocking] = useState(false);
+  // Other features (voice mode) can't use the microphone during a call.
+  useEffect(() => {
+    useCallBusy.getState().set(callLive);
+  }, [callLive]);
   useAppLock();
   useInboxBadge();
   useApprovalsBadge();
@@ -53,6 +58,7 @@ export default function AppLayout() {
         <Stack.Screen name="settings/team" options={{ title: 'Team' }} />
         <Stack.Screen name="settings/billing" options={{ title: 'Billing' }} />
         <Stack.Screen name="settings/about" options={{ title: 'About' }} />
+        <Stack.Screen name="settings/ask-kora-voice" options={{ title: 'Ask Kora voice' }} />
         <Stack.Screen name="call/[sessionId]" options={{ presentation: 'fullScreenModal', headerShown: false }} />
         <Stack.Screen name="intervention/[id]" options={{ presentation: 'fullScreenModal', headerShown: false }} />
         <Stack.Screen name="wrap-up/[interactionId]" options={{ presentation: 'modal', title: 'Wrap-up' }} />

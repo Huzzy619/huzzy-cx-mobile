@@ -10,6 +10,7 @@ import {
   usePushState,
   type PermissionState,
 } from '@/lib/push';
+import { KoraHighlight, useKoraForm } from '@/features/assistant';
 import { haptic } from '@/lib/haptics';
 import { useSession } from '@/stores/session';
 import { makeStyles, useTheme } from '@/theme';
@@ -23,6 +24,7 @@ import {
   withQuiet,
   type NotificationPrefs,
 } from '../api';
+import { koraValues, prefsFromKora } from '../notificationForm';
 
 /** MOB-SCR-43: this phone's permission, channels, lock-screen text, quiet hours, test push. */
 export function NotificationSettingsScreen() {
@@ -32,10 +34,51 @@ export function NotificationSettingsScreen() {
   const permission = usePushState((s) => s.permission);
   const preview = useSession((s) => s.preview);
 
+  // What Ask Kora has filled in but not saved yet; the user's own toggles save at once and clear it (AK21).
+  const [draft, setDraft] = useState<NotificationPrefs | null>(null);
   const update = (next: NotificationPrefs) => {
     haptic.selection();
+    setDraft(null);
     save.mutate(next, { onError: () => toast({ kind: 'error', message: "Couldn't save. Try again." }) });
   };
+
+  // Your own channels and quiet hours: Ask Kora fills them and saves when you ask, with Undo (tier own).
+  useKoraForm(
+    prefs.data
+      ? {
+          id: 'notifications',
+          label: 'Notification settings',
+          about: 'Which channels reach you, lock-screen details and quiet hours.',
+          tier: 'own',
+          target: 'notifications',
+          fields: [
+            { name: 'push', label: 'Push', type: 'boolean', target: 'pref-push' },
+            { name: 'email', label: 'Email', type: 'boolean', target: 'pref-email' },
+            { name: 'sms', label: 'SMS', type: 'boolean', target: 'pref-sms' },
+            { name: 'lockDetails', label: 'Show details on lock screen', type: 'boolean', target: 'pref-lock-details' },
+            {
+              name: 'quiet',
+              label: 'Quiet hours',
+              type: 'select',
+              options: QUIET_PRESETS.map((preset) => ({ value: preset.value, label: preset.label })),
+              target: 'pref-quiet',
+            },
+          ],
+          values: koraValues(draft ?? prefs.data),
+          saved: koraValues(prefs.data),
+          setValues: (patch) => setDraft((current) => prefsFromKora(current ?? prefs.data, patch)),
+          submit: async (values) => {
+            try {
+              await save.mutateAsync(prefsFromKora(prefs.data, values));
+              setDraft(null);
+              return { ok: true, message: 'Notification settings saved.' };
+            } catch {
+              return { ok: false, error: "Couldn't save the notification settings." };
+            }
+          },
+        }
+      : null,
+  );
 
   return (
     <ScrollView contentInsetAdjustmentBehavior="automatic" style={styles.fill} contentContainerStyle={styles.content}>
@@ -49,7 +92,7 @@ export function NotificationSettingsScreen() {
       ) : prefs.error ? (
         <ErrorPanel error={prefs.error} onRetry={() => void prefs.refetch()} />
       ) : prefs.data ? (
-        <PreferenceSections prefs={prefs.data} onChange={update} />
+        <PreferenceSections prefs={draft ?? prefs.data} onChange={update} />
       ) : null}
     </ScrollView>
   );
@@ -153,20 +196,26 @@ function PreferenceSections({
     <>
       <Section title="Channels">
         <View style={styles.group}>
-          <ListRow
-            title="Push"
-            subtitle={prefs.push_devices ? undefined : 'No phone registered yet'}
-            trailing={toggle(!prefs.push_opt_out, (on) => onChange({ ...prefs, push_opt_out: !on }), 'pref-push')}
-          />
-          <ListRow
-            title="Email"
-            trailing={toggle(!prefs.email_opt_out, (on) => onChange({ ...prefs, email_opt_out: !on }), 'pref-email')}
-          />
-          <ListRow
-            title="SMS"
-            separator={false}
-            trailing={toggle(!prefs.sms_opt_out, (on) => onChange({ ...prefs, sms_opt_out: !on }), 'pref-sms')}
-          />
+          <KoraHighlight id="pref-push">
+            <ListRow
+              title="Push"
+              subtitle={prefs.push_devices ? undefined : 'No phone registered yet'}
+              trailing={toggle(!prefs.push_opt_out, (on) => onChange({ ...prefs, push_opt_out: !on }), 'pref-push')}
+            />
+          </KoraHighlight>
+          <KoraHighlight id="pref-email">
+            <ListRow
+              title="Email"
+              trailing={toggle(!prefs.email_opt_out, (on) => onChange({ ...prefs, email_opt_out: !on }), 'pref-email')}
+            />
+          </KoraHighlight>
+          <KoraHighlight id="pref-sms">
+            <ListRow
+              title="SMS"
+              separator={false}
+              trailing={toggle(!prefs.sms_opt_out, (on) => onChange({ ...prefs, sms_opt_out: !on }), 'pref-sms')}
+            />
+          </KoraHighlight>
         </View>
         <Text variant="footnote" color="textMuted" style={styles.note}>
           Urgent alerts and security messages still reach you.
@@ -175,18 +224,22 @@ function PreferenceSections({
 
       <Section title="Lock screen">
         <View style={styles.group}>
-          <ListRow
-            title="Show details on lock screen"
-            subtitle={
-              prefs.lock_screen_details ? 'Names and amounts are visible' : 'Notifications say only what kind they are'
-            }
-            separator={false}
-            trailing={toggle(
-              prefs.lock_screen_details,
-              (on) => onChange({ ...prefs, lock_screen_details: on }),
-              'pref-lock-details',
-            )}
-          />
+          <KoraHighlight id="pref-lock-details">
+            <ListRow
+              title="Show details on lock screen"
+              subtitle={
+                prefs.lock_screen_details
+                  ? 'Names and amounts are visible'
+                  : 'Notifications say only what kind they are'
+              }
+              separator={false}
+              trailing={toggle(
+                prefs.lock_screen_details,
+                (on) => onChange({ ...prefs, lock_screen_details: on }),
+                'pref-lock-details',
+              )}
+            />
+          </KoraHighlight>
         </View>
         {showQueueActivity ? (
           <>
@@ -212,7 +265,9 @@ function PreferenceSections({
       </Section>
 
       <Section title="Quiet hours">
-        <SegmentedControl segments={segments} value={quiet} onChange={(v) => onChange(withQuiet(prefs, v))} />
+        <KoraHighlight id="pref-quiet">
+          <SegmentedControl segments={segments} value={quiet} onChange={(v) => onChange(withQuiet(prefs, v))} />
+        </KoraHighlight>
         <Text variant="footnote" color="textMuted" style={styles.note}>
           No email, SMS or push in these hours, except urgent alerts.
         </Text>

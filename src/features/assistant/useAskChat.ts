@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as Crypto from 'expo-crypto';
 import { useAgent, useCopilotKit } from '@copilotkit/react-native/headless';
 import { useQueryClient } from '@tanstack/react-query';
@@ -7,7 +7,12 @@ import { qk } from '@/api/query-keys';
 import { useSession } from '@/stores/session';
 
 import { useAskStore } from './askStore';
-import type { ComposedContext } from './pageContext';
+import { answerWaitingQuestion } from './screen/confirm';
+import { useScreenStore } from './screen/store';
+import { markSent } from './screen/turn';
+import { messageContent, withoutPictures } from './share/frameMath';
+import { useShareStore } from './share/shareStore';
+import { usePageContextStore, type ComposedContext } from './pageContext';
 import { PROVENANCE_EVENT, readProvenance, useProvenanceStore } from './provenance';
 import { toolLabelAfter } from './toolStatus';
 import { useThreadHistory } from './useThreadHistory';
@@ -60,13 +65,21 @@ export function useAskChat(context: ComposedContext) {
     setNotice(null);
     setError(null);
     const id = Crypto.randomUUID();
+    // Kora may save for the user only in a turn the user sent (AK21, ASK-ACT-21), and a reply to
+    // "Save these changes?" is read before Kora hears it.
+    markSent(id);
+    void answerWaitingQuestion(content);
     const users = agent.messages.filter((message) => message.role === 'user');
     const previous = users.length ? labels[users[users.length - 1].id] : undefined;
     // Same page as the last question: reuse its label (maybe the server's wording), so no false line.
     const label = context.key === anchorKey ? (previous ?? context.label) : context.label;
     setLabels((current) => ({ ...current, [id]: label }));
     setAnchorKey(context.key);
-    agent.addMessage({ id, role: 'user', content });
+    // A shared photo goes with this one message and is seen once; the box is used up too (AK19).
+    const frames = useShareStore.getState().takeForMessage();
+    usePageContextStore.getState().setArea(null);
+    agent.setMessages(withoutPictures(agent.messages));
+    agent.addMessage({ id, role: 'user', content: messageContent(content, frames) });
     copilotkit
       .runAgent({ agent })
       .catch(() => setError('Ask Kora could not answer. Try again.'))
@@ -88,6 +101,18 @@ export function useAskChat(context: ComposedContext) {
   };
 
   const stop = () => copilotkit.stopAgent({ agent });
+
+  // A tap on the confirm strip tells Kora through this conversation (AK21). The hook hands the screen a
+  // stable sender that always calls the latest `send`.
+  const latestSend = useRef(send);
+  useEffect(() => {
+    latestSend.current = send;
+  });
+  useEffect(() => {
+    const sender = (text: string) => latestSend.current(text);
+    useScreenStore.setState({ sender });
+    return () => useScreenStore.setState((state) => (state.sender === sender ? { sender: null } : state));
+  }, []);
   const hasQuestions = agent.messages.some((message) => message.role === 'user');
 
   return {

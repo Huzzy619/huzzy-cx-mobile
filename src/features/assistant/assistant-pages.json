@@ -1,5 +1,417 @@
 {
   "version": 1,
+  "navigation": [
+    {
+      "key": "home",
+      "title": "Overview",
+      "about": "The home page: how today is going. Overview, dashboard, start page.",
+      "web_route": "/app",
+      "mobile_route": "/(app)/(tabs)/home"
+    },
+    {
+      "key": "ask",
+      "title": "Ask Kora",
+      "about": "The full Ask Kora page with all your conversations and plans.",
+      "web_route": "/app/ask",
+      "mobile_route": "/(app)/(tabs)/ask"
+    },
+    {
+      "key": "ask_memory",
+      "title": "What Kora remembers",
+      "about": "What Ask Kora remembers about you, to review or delete. Memory.",
+      "web_route": "/app/ask/memory",
+      "mobile_route": "/(app)/settings/ask-kora"
+    },
+    {
+      "key": "ask_voice",
+      "title": "Ask Kora voice",
+      "about": "Your voice for Ask Kora, live captions, and the voice welcome. On the web these are on My profile.",
+      "web_route": "/app/profile",
+      "mobile_route": "/(app)/settings/ask-kora-voice"
+    },
+    {
+      "key": "conversations",
+      "title": "Conversations",
+      "about": "Every call and message: search, filter, replay. Interactions, calls, chats.",
+      "web_route": "/app/interactions",
+      "mobile_route": "/(app)/(tabs)/conversations"
+    },
+    {
+      "key": "customers",
+      "title": "Customers",
+      "about": "People who contact you and their history. Contacts, customer records.",
+      "web_route": "/app/customers",
+      "mobile_route": "/(app)/(tabs)/customers"
+    },
+    {
+      "key": "reports",
+      "title": "Reports",
+      "about": "Charts and figures: volume, escalations, wait times, cost. Analytics.",
+      "web_route": "/app/reports",
+      "mobile_route": "/(app)/reports"
+    },
+    {
+      "key": "daily_insights",
+      "title": "Daily insights",
+      "about": "The morning summary of what changed. Insights digest.",
+      "web_route": "/app/settings/insights",
+      "mobile_route": "/(app)/reports/insights"
+    },
+    {
+      "key": "notifications",
+      "title": "Notifications",
+      "about": "Alerts and things waiting for you. Inbox, alerts.",
+      "web_route": "/app/notifications",
+      "mobile_route": "/(app)/(tabs)/alerts"
+    },
+    {
+      "key": "profile",
+      "title": "My profile",
+      "about": "Your own details and sign-in. Account, me.",
+      "web_route": "/app/profile",
+      "mobile_route": "/(app)/(tabs)/me"
+    },
+    {
+      "key": "floor",
+      "title": "Floor",
+      "about": "Live view of queues, agents and calls right now. Supervisor, wallboard.",
+      "web_route": "/app/supervisor",
+      "mobile_route": "/(app)/(tabs)/floor"
+    },
+    {
+      "key": "floor_agents",
+      "title": "Agents on the floor",
+      "about": "Your human agents and how they are doing. Staff, team members.",
+      "web_route": "/app/supervisor/agents",
+      "mobile_route": null
+    },
+    {
+      "key": "floor_queues",
+      "title": "Queues",
+      "about": "Queues and their waiting customers. Waiting lines.",
+      "web_route": "/app/supervisor/queues",
+      "mobile_route": null
+    },
+    {
+      "key": "approvals",
+      "title": "Approvals",
+      "about": "Requests waiting for someone to approve or reject. My approvals.",
+      "web_route": "/app/supervisor/approvals",
+      "mobile_route": "/(app)/(tabs)/approvals"
+    },
+    {
+      "key": "quality_reviews",
+      "title": "Quality reviews",
+      "about": "Grading and reviewing conversations. QA, QA studio, scorecards.",
+      "web_route": "/app/supervisor/qa-studio",
+      "mobile_route": "/(app)/quality"
+    },
+    {
+      "key": "escalation_desk",
+      "title": "Escalation desk",
+      "about": "Where handed-over conversations arrive for a human. Desk, inbox, omnichannel.",
+      "web_route": "/app/workspace/omnichannel",
+      "mobile_route": "/(app)/(tabs)/desk"
+    },
+    {
+      "key": "my_history",
+      "title": "My history",
+      "about": "Conversations you handled.",
+      "web_route": "/app/workspace/history",
+      "mobile_route": null
+    },
+    {
+      "key": "my_performance",
+      "title": "My performance",
+      "about": "How you are doing: your own figures.",
+      "web_route": "/app/workspace/performance",
+      "mobile_route": null
+    },
+    {
+      "key": "voice_agents",
+      "title": "Voice agents",
+      "about": "Your AI agents: build, edit, test and publish them. AI agents, bots.",
+      "web_route": "/app/designer/voice-agents",
+      "mobile_route": "/(app)/agents"
+    },
+    {
+      "key": "agent_templates",
+      "title": "Agent templates",
+      "about": "Ready-made AI agents to start from.",
+      "web_route": "/app/designer/voice-agents/templates",
+      "mobile_route": null
+    },
+    {
+      "key": "workflows",
+      "title": "Workflows",
+      "about": "Automations that run when something happens. Flows, automations.",
+      "web_route": "/app/designer/workflows",
+      "mobile_route": null
+    },
+    {
+      "key": "campaigns",
+      "title": "Campaigns",
+      "about": "Outbound calling campaigns. Dialling lists, outreach.",
+      "web_route": "/app/designer/campaigns",
+      "mobile_route": "/(app)/campaigns"
+    },
+    {
+      "key": "new_campaign",
+      "title": "New campaign",
+      "about": "Start a new outbound campaign.",
+      "web_route": "/app/designer/campaigns/new",
+      "mobile_route": null
+    },
+    {
+      "key": "api_keys",
+      "title": "API keys",
+      "about": "Keys for the developer API. Developer, tokens.",
+      "web_route": "/app/developer/api-keys",
+      "mobile_route": null
+    },
+    {
+      "key": "webhooks",
+      "title": "Webhooks",
+      "about": "Send events to your own systems. Developer, callbacks.",
+      "web_route": "/app/developer/webhooks",
+      "mobile_route": null
+    },
+    {
+      "key": "settings",
+      "title": "Settings",
+      "about": "The settings hub.",
+      "web_route": "/app/settings",
+      "mobile_route": "/(app)/settings"
+    },
+    {
+      "key": "settings_organisation",
+      "title": "Organisation settings",
+      "about": "Your organisation's name, time zone and details. Company.",
+      "web_route": "/app/settings/organisation",
+      "mobile_route": null
+    },
+    {
+      "key": "settings_team",
+      "title": "Team",
+      "about": "People in your organisation, roles and invites. Users, staff, members.",
+      "web_route": "/app/settings/team",
+      "mobile_route": "/(app)/(tabs)/team"
+    },
+    {
+      "key": "settings_security",
+      "title": "Security settings",
+      "about": "Passwords, two-step sign-in, sessions. MFA, 2FA.",
+      "web_route": "/app/settings/security",
+      "mobile_route": "/(app)/settings/security"
+    },
+    {
+      "key": "settings_contact_centres",
+      "title": "Contact centres",
+      "about": "Your contact centres, hours and queues setup. Business hours.",
+      "web_route": "/app/settings/contact-centres",
+      "mobile_route": null
+    },
+    {
+      "key": "settings_telephony",
+      "title": "Telephony",
+      "about": "Phone numbers and call routing. Numbers, SIP, trunks.",
+      "web_route": "/app/settings/telephony",
+      "mobile_route": null
+    },
+    {
+      "key": "settings_messaging",
+      "title": "Messaging",
+      "about": "WhatsApp, SMS and email channels.",
+      "web_route": "/app/settings/messaging",
+      "mobile_route": null
+    },
+    {
+      "key": "settings_integrations",
+      "title": "Integrations",
+      "about": "Connect other tools and your own systems. CRM, MCP, OpenAPI.",
+      "web_route": "/app/settings/integrations",
+      "mobile_route": null
+    },
+    {
+      "key": "billing",
+      "title": "Billing",
+      "about": "Credits, invoices, plan and usage. Payments, top up, subscription.",
+      "web_route": "/app/settings/billing",
+      "mobile_route": "/(app)/(tabs)/billing"
+    },
+    {
+      "key": "settings_compliance",
+      "title": "Compliance",
+      "about": "Recording, consent, retention and privacy rules. GDPR, data retention.",
+      "web_route": "/app/settings/compliance",
+      "mobile_route": null
+    },
+    {
+      "key": "settings_calls",
+      "title": "Call readiness",
+      "about": "Check your phone is ready to take calls: microphone, notifications.",
+      "web_route": null,
+      "mobile_route": "/(app)/settings/calls"
+    },
+    {
+      "key": "settings_notifications",
+      "title": "Notification settings",
+      "about": "Choose which alerts you get and how.",
+      "web_route": null,
+      "mobile_route": "/(app)/settings/notifications"
+    },
+    {
+      "key": "about_app",
+      "title": "About the app",
+      "about": "App version and licences.",
+      "web_route": null,
+      "mobile_route": "/(app)/settings/about"
+    }
+  ],
+  "web_excluded": [
+    {
+      "route": "/app/activity",
+      "reason": "Redirects to Conversations."
+    },
+    {
+      "route": "/app/designer",
+      "reason": "Redirects to Workflows."
+    },
+    {
+      "route": "/app/developer",
+      "reason": "Redirects to Webhooks."
+    },
+    {
+      "route": "/app/workspace",
+      "reason": "Redirects to the Escalation desk."
+    },
+    {
+      "route": "/app/[section]",
+      "reason": "Placeholder for sections still being built."
+    },
+    {
+      "route": "/app/[section]/[id]",
+      "reason": "Placeholder for sections still being built."
+    },
+    {
+      "route": "/app/[section]/[id]/[...rest]",
+      "reason": "Placeholder for sections still being built."
+    },
+    {
+      "route": "/app/customers/[id]",
+      "reason": "A record: Kora opens it with open_record."
+    },
+    {
+      "route": "/app/interactions/[id]",
+      "reason": "A record: Kora opens it with open_record."
+    },
+    {
+      "route": "/app/supervisor/agents/[id]",
+      "reason": "A record: open_record."
+    },
+    {
+      "route": "/app/supervisor/queues/[id]",
+      "reason": "A record: open_record."
+    },
+    {
+      "route": "/app/supervisor/approvals/[id]",
+      "reason": "A record: open_record."
+    },
+    {
+      "route": "/app/supervisor/qa-studio/[id]",
+      "reason": "A record: open_record."
+    },
+    {
+      "route": "/app/supervisor/intervene/[id]",
+      "reason": "Only reached from a live call."
+    },
+    {
+      "route": "/app/designer/voice-agents/[id]",
+      "reason": "A record: open_record."
+    },
+    {
+      "route": "/app/designer/campaigns/[id]",
+      "reason": "A record: open_record."
+    },
+    {
+      "route": "/app/designer/workflows/[id]",
+      "reason": "A record: open_record."
+    },
+    {
+      "route": "/app/designer/workflows/[id]/runs",
+      "reason": "Reached from a workflow."
+    }
+  ],
+  "mobile_excluded": [
+    {
+      "route": "/(app)/ask-sheet",
+      "reason": "Ask Kora's own sheet."
+    },
+    {
+      "route": "/(app)/start",
+      "reason": "First-run start screen."
+    },
+    {
+      "route": "/(app)/settings/billing",
+      "reason": "Reached from Settings; same page as Billing."
+    },
+    {
+      "route": "/(app)/settings/team",
+      "reason": "Reached from Settings; same page as Team."
+    },
+    {
+      "route": "/(app)/notifications",
+      "reason": "Same as the Alerts tab."
+    },
+    {
+      "route": "/(app)/call/[sessionId]",
+      "reason": "Only reached from a call."
+    },
+    {
+      "route": "/(app)/intervention/[id]",
+      "reason": "Only reached from a live call."
+    },
+    {
+      "route": "/(app)/wrap-up/[interactionId]",
+      "reason": "Only reached after a call."
+    },
+    {
+      "route": "/(app)/agents/[id]",
+      "reason": "A record: open_record."
+    },
+    {
+      "route": "/(app)/approvals/[id]",
+      "reason": "A record: open_record."
+    },
+    {
+      "route": "/(app)/campaigns/[id]",
+      "reason": "A record: open_record."
+    },
+    {
+      "route": "/(app)/conversations/[id]",
+      "reason": "A record: open_record."
+    },
+    {
+      "route": "/(app)/conversations/[id]/thread",
+      "reason": "Part of a conversation."
+    },
+    {
+      "route": "/(app)/customers/[id]",
+      "reason": "A record: open_record."
+    },
+    {
+      "route": "/(app)/floor/agents/[id]",
+      "reason": "A record: open_record."
+    },
+    {
+      "route": "/(app)/floor/queues/[id]",
+      "reason": "A record: open_record."
+    },
+    {
+      "route": "/(app)/quality/[id]",
+      "reason": "A record: open_record."
+    }
+  ],
   "pages": [
     {
       "key": "home",

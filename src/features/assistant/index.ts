@@ -6,3 +6,8 @@ export { ASK_ABOUT_LABEL, useAskAbout } from './useAskAbout';
 export { useAskStore } from './askStore';
 export { SavedAnswers } from './components/SavedAnswers';
 export { MemoryScreen } from './screens/MemoryScreen';
+export { VoiceSettingsScreen } from './screens/VoiceSettingsScreen';
+export { KoraHighlight } from './screen/KoraHighlight';
+export { useKoraAction } from './screen/useKoraAction';
+export { useKoraForm } from './screen/useKoraForm';
+export type { SubmitOutcome } from './screen/operate';

@@ -9,7 +9,7 @@ import { humanize } from '@/core/format';
 import { useDebounced } from '@/lib/hooks/useDebounced';
 import { usePersona } from '@/stores/session';
 import { makeStyles, useTheme } from '@/theme';
-import { ASK_ABOUT_LABEL, useAskAbout, usePageContext } from '@/features/assistant';
+import { ASK_ABOUT_LABEL, useAskAbout, useKoraAction, usePageContext } from '@/features/assistant';
 import { Button, Icon, Screen, SearchField, SegmentedControl, Sheet, showActions, Text } from '@/ui';
 
 import {
@@ -80,6 +80,35 @@ export function ConversationsScreen() {
         },
       ],
     });
+  // Ask Kora may switch the saved view: it only changes what is shown (AK21, tier view).
+  useKoraAction({
+    id: 'view-mine',
+    label: 'Show my conversations',
+    tier: 'view',
+    target: 'view',
+    run: () => setView('mine'),
+  });
+  useKoraAction({
+    id: 'view-all',
+    label: 'Show all conversations',
+    tier: 'view',
+    target: 'view',
+    run: () => setView('all'),
+  });
+  useKoraAction({
+    id: 'view-escalated',
+    label: 'Show escalated conversations',
+    tier: 'view',
+    target: 'view',
+    run: () => setView('escalated'),
+  });
+  useKoraAction({
+    id: 'view-simulations',
+    label: 'Show test conversations',
+    tier: 'view',
+    target: 'view',
+    run: () => setView('simulations'),
+  });
   usePageContext('conversations', { filters: { view: [view] }, summary: view === 'mine' ? 'Mine' : undefined });
   const filterCount = activeFilterCount(filters);
 

@@ -32,7 +32,10 @@ import { loadPlans, readPlanInterrupt, usePlanStore } from '../plan';
 import { usePageContextStore, useComposedContext, type ComposedContext } from '../pageContext';
 import { useProvenanceStore } from '../provenance';
 import { AGENT_ID, useAskChat } from '../useAskChat';
+import { PhotoChip, ShareControl } from '../share/ShareControl';
 import { useDictation } from '../useDictation';
+import { VoicePanel } from '../voice/VoicePanel';
+import { useVoiceStore } from '../voice/voiceStore';
 
 function useOnline() {
   return useSyncExternalStore(
@@ -99,7 +102,8 @@ export function AskKoraScreen() {
             </View>
           ) : null}
           <ContextChips context={context} />
-          <Composer chat={chat} disabled={!online} />
+          <PhotoChip />
+          <ComposerOrVoice chat={chat} disabled={!online} />
         </>
       )}
     </KeyboardAvoidingView>
@@ -329,13 +333,32 @@ function ContextChips({ context }: { context: ComposedContext }) {
   );
 }
 
+/** The message box, or voice mode in its place while it is on. */
+function ComposerOrVoice({ chat, disabled }: { chat: Chat; disabled: boolean }) {
+  const styles = useStyles();
+  const voice = useVoiceStore((s) => s.requested);
+  const error = useVoiceStore((s) => s.error);
+  if (voice) return <VoicePanel />;
+  return (
+    <View>
+      {error ? (
+        <Text variant="footnote" color="textMuted" style={styles.dictationError} testID="kora-voice-error">
+          {error}
+        </Text>
+      ) : null}
+      <Composer chat={chat} disabled={disabled} />
+    </View>
+  );
+}
+
 /** Return sends; dictation fills the box and never sends on its own (ASK-UX-15, ASK-MOB-20). */
 function Composer({ chat, disabled }: { chat: Chat; disabled: boolean }) {
   const styles = useStyles();
   const theme = useTheme();
   const draft = useAskStore((s) => s.draft);
   const setDraft = useAskStore((s) => s.setDraft);
-  const dictation = useDictation(setDraft);
+  const dictation = useDictation(draft, setDraft);
+  const startVoice = useVoiceStore((s) => s.start);
   const running = chat.agent.isRunning;
 
   const send = () => {
@@ -368,12 +391,20 @@ function Composer({ chat, disabled }: { chat: Chat; disabled: boolean }) {
           style={styles.input}
           testID="kora-input"
         />
+        <ShareControl disabled={disabled || running} />
         <IconButton
           icon={dictation.listening ? 'micOff' : 'mic'}
           accessibilityLabel={dictation.listening ? 'Stop dictation' : 'Dictate'}
           disabled={disabled}
           onPress={() => (dictation.listening ? dictation.stop() : void dictation.start())}
           testID="kora-dictate"
+        />
+        <IconButton
+          icon="waveform"
+          accessibilityLabel="Talk to Kora"
+          disabled={disabled || !chat.isReady || running}
+          onPress={startVoice}
+          testID="kora-talk"
         />
         {running ? (
           <IconButton icon="hold" accessibilityLabel="Stop" onPress={chat.stop} testID="kora-stop" />

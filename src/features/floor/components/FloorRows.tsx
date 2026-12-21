@@ -26,6 +26,7 @@ export function QueueRow({
   ].filter(Boolean);
   return (
     <ListRow
+      mark={{ record: `queue:${queue.id}` }}
       title={queue.name}
       subtitle={parts.join(' · ')}
       trailing={breached ? <Badge label="Past target" tone="critical" /> : undefined}
@@ -59,6 +60,7 @@ export function LiveRow({
   const parts = [enumLabel('channel', row.channel), row.queue, who, row.started_at ? timeAgo(row.started_at) : null];
   return (
     <ListRow
+      mark={{ record: `interaction:${row.interaction_id}` }}
       title={maskPII(row.customer ?? 'Customer')}
       subtitle={parts.filter(Boolean).join(' · ')}
       trailing={row.handled_by === 'waiting' ? <Badge label="Waiting" tone="degraded" /> : undefined}
@@ -95,6 +97,7 @@ export function PersonRow({
   const open = person.active_interactions;
   return (
     <ListRow
+      mark={{ record: `agent:${person.agent_id}` }}
       title={person.name}
       subtitle={`${enumLabel('presence', person.presence)}${open ? ` · ${open} open` : ''}`}
       leading={<PresenceDot presence={DOT[person.presence] ?? 'offline'} />}

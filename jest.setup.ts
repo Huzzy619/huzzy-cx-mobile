@@ -87,6 +87,7 @@ jest.mock('expo-image-picker', () => ({
 // Ask Kora dictation (AK03): the native speech recogniser.
 jest.mock('expo-speech-recognition', () => ({
   ExpoSpeechRecognitionModule: {
+    isRecognitionAvailable: jest.fn(() => true),
     requestPermissionsAsync: jest.fn(async () => ({ granted: false })),
     start: jest.fn(),
     stop: jest.fn(),

@@ -1,9 +1,10 @@
-import { memo } from 'react';
+import { memo, useRef } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { formatDuration, timeAgo } from '@/core/format';
 import { enumLabel } from '@/core/labels';
 import { makeStyles } from '@/theme';
+import { useKoraMark } from '@/ui/koraMarks';
 import { Badge, Icon, StatusBadge, Text } from '@/ui';
 import type { IconName } from '@/ui';
 
@@ -23,12 +24,15 @@ export const ConversationRow = memo(function ConversationRow({
   onLongPress?: (row: Conversation) => void;
 }) {
   const styles = useStyles();
+  const ref = useRef<React.ComponentRef<typeof Pressable>>(null);
+  useKoraMark(ref, { record: `interaction:${row.id}` });
   const seconds = durationSeconds(row);
   const meta = [enumLabel('channel', row.channel), row.queue?.name, seconds != null ? formatDuration(seconds) : null]
     .filter(Boolean)
     .join(' · ');
   return (
     <Pressable
+      ref={ref}
       onPress={() => onPress(row.id)}
       onLongPress={onLongPress ? () => onLongPress(row) : undefined}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}

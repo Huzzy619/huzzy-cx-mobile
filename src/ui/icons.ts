@@ -51,6 +51,7 @@ export const icons = {
   skipBack: { ios: 'gobackward.10', android: 'replay_10' },
   skipForward: { ios: 'goforward.10', android: 'forward_10' },
   waveform: { ios: 'waveform', android: 'graphic_eq' },
+  captions: { ios: 'captions.bubble.fill', android: 'closed_caption' },
   brain: { ios: 'brain', android: 'psychology' },
   cpu: { ios: 'cpu', android: 'memory' },
   filter: { ios: 'line.3.horizontal.decrease.circle', android: 'filter_list' },

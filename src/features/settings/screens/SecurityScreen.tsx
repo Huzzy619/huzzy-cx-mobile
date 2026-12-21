@@ -4,6 +4,7 @@ import { Linking, ScrollView, View } from 'react-native';
 
 import { ApiError } from '@/api';
 import { qk } from '@/api/query-keys';
+import { KoraHighlight, useKoraForm } from '@/features/assistant';
 import { haptic } from '@/lib/haptics';
 import { usePreferences } from '@/stores/preferences';
 import { useSession } from '@/stores/session';
@@ -53,6 +54,27 @@ export function SecurityScreen() {
   const [passwordOpen, setPasswordOpen] = useState(false);
   const [totpOpen, setTotpOpen] = useState(false);
 
+  // Passwords are never Ask Kora's to type or save: it only shows where to go (AK21, tier never).
+  useKoraForm(
+    preview
+      ? null
+      : {
+          id: 'password',
+          label: 'Change password',
+          about: 'Your current and new password.',
+          tier: 'never',
+          target: 'password',
+          fields: [
+            { name: 'currentPassword', label: 'Current password', type: 'text' },
+            { name: 'newPassword', label: 'New password', type: 'text' },
+          ],
+          values: {},
+          saved: {},
+          setValues: () => undefined,
+          submit: async () => ({ ok: false, error: 'Passwords are changed by the user.' }),
+        },
+  );
+
   return (
     <ScrollView contentInsetAdjustmentBehavior="automatic" style={styles.fill} contentContainerStyle={styles.content}>
       <Section title="App lock">
@@ -74,13 +96,15 @@ export function SecurityScreen() {
         <>
           <Section title="Password">
             <View style={styles.group}>
-              <ListRow
-                title="Change password"
-                chevron
-                separator={false}
-                onPress={() => setPasswordOpen(true)}
-                testID="change-password"
-              />
+              <KoraHighlight id="password">
+                <ListRow
+                  title="Change password"
+                  chevron
+                  separator={false}
+                  onPress={() => setPasswordOpen(true)}
+                  testID="change-password"
+                />
+              </KoraHighlight>
             </View>
           </Section>
           <MfaSection onAddTotp={() => setTotpOpen(true)} />
