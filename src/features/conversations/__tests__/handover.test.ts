@@ -44,7 +44,9 @@ describe('handover checks', () => {
   });
 
   it('names the decision and who made it', () => {
-    expect(decisionLabel([single])).toBe('Handed over to a person');
+    expect(decisionLabel([single])).toBe('Chose a person');
+    expect(decisionLabel([{ ...single, outcome: 'AGENT_RESERVED' }])).toBe('Handed over to a person');
+    expect(decisionLabel([{ ...single, outcome: 'OVERFLOW' }])).toBe('Chose a person, but no one was free');
     expect(decisionLabel([{ route: 'continue' }, { route: 'handoff' }])).toBe('Mixed');
     expect(decisionLabel([{ route: 'park_call' }])).toBe('Park call');
     expect(decidedByLabel([single])).toBe('Language model');

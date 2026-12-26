@@ -3026,6 +3026,108 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/{organisation_id}/direct-calls": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start Call */
+        post: operations["apps_telephony_views_direct_calls_start_call"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{organisation_id}/direct-calls/active": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Active */
+        get: operations["apps_telephony_views_direct_calls_get_active"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{organisation_id}/direct-calls/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Options */
+        get: operations["apps_telephony_views_direct_calls_get_options"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{organisation_id}/direct-calls/{call_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Call */
+        get: operations["apps_telephony_views_direct_calls_get_call"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{organisation_id}/direct-calls/{call_id}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End Call */
+        post: operations["apps_telephony_views_direct_calls_end_call"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{organisation_id}/direct-calls/{call_id}/wrap-up": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Wrap Up Call */
+        post: operations["apps_telephony_views_direct_calls_wrap_up_call"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/{organisation_id}/integrations/knowledge/formats": {
         parameters: {
             query?: never;
@@ -3365,6 +3467,43 @@ export interface paths {
         put?: never;
         /** Post Disable */
         post: operations["apps_integrations_views_sources_post_disable"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{organisation_id}/integrations/sources/{source_id}/tools/{tool_id}/suggest-wording": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Suggest Wording */
+        post: operations["apps_integrations_views_sources_post_suggest_wording"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{organisation_id}/integrations/tool-labels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Tool Labels
+         * @description Names people see in call history. Any signed-in member may read them.
+         */
+        get: operations["apps_integrations_views_sources_list_tool_labels"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4437,6 +4576,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/{organisation_id}/internal/voice/sessions/{voice_session_id}/call-outcome": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Call Outcome
+         * @description What happened on a call that a person placed themselves.
+         */
+        post: operations["apps_voice_agents_views_internal_call_outcome"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/{organisation_id}/internal/voice/sessions/{voice_session_id}/dial-outcome": {
         parameters: {
             query?: never;
@@ -5364,6 +5523,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/{organisation_id}/voice-agents/describe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Describe Agent
+         * @description Write a starting setup from the person's own words. Saves nothing.
+         */
+        post: operations["apps_activation_views_describe_agent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/{organisation_id}/voice-agents/from-template": {
         parameters: {
             query?: never;
@@ -5659,6 +5838,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/{organisation_id}/voice-agents/{agent_id}/starts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record Start
+         * @description Count that an existing agent was filled in again from the studio.
+         */
+        post: operations["apps_activation_views_record_start"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/{organisation_id}/voice-agents/{agent_id}/suite-runs": {
         parameters: {
             query?: never;
@@ -5856,6 +6055,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/{organisation_id}/workflows/agent-versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Agent Versions */
+        get: operations["apps_workflows_views_get_agent_versions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/{organisation_id}/workflows/definitions": {
         parameters: {
             query?: never;
@@ -5885,6 +6101,26 @@ export interface paths {
         get: operations["apps_workflows_views_get_definition"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{organisation_id}/workflows/definitions/{definition_id}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Check
+         * @description Check the drawing sent here; nothing is saved.
+         */
+        post: operations["apps_workflows_views_post_check"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6488,6 +6724,10 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** ActiveDirectCallOut */
+        ActiveDirectCallOut: {
+            call?: components["schemas"]["DirectCallOut"] | null;
+        };
         /** AgentProfileCreate */
         AgentProfileCreate: {
             /**
@@ -6533,6 +6773,48 @@ export interface components {
             status: string;
             /** Team Id */
             team_id?: string | null;
+        };
+        /**
+         * AgentSetup
+         * @description What an agent starts with: its words and what it can do.
+         */
+        AgentSetup: {
+            /** Greeting */
+            greeting: string;
+            /** Integration Tools */
+            integration_tools?: string[];
+            /** System Prompt */
+            system_prompt: string;
+            /** Tools */
+            tools?: string[];
+        };
+        /** AgentStartInput */
+        AgentStartInput: {
+            /** Template Key */
+            template_key: string;
+        };
+        /** AgentVersionOut */
+        AgentVersionOut: {
+            /**
+             * Agent Id
+             * Format: uuid
+             */
+            agent_id: string;
+            /** Agent Name */
+            agent_name: string;
+            /** Live Version */
+            live_version: number | null;
+            /** Live Version Id */
+            live_version_id: string | null;
+            /** Status */
+            status: string;
+            /** Version */
+            version: number;
+            /**
+             * Version Id
+             * Format: uuid
+             */
+            version_id: string;
         };
         /** ApprovalDetailOut */
         ApprovalDetailOut: {
@@ -6605,6 +6887,11 @@ export interface components {
             /** Policy Version */
             policy_version?: number | null;
             /**
+             * Reference
+             * @default
+             */
+            reference: string;
+            /**
              * Request Reason
              * @default
              */
@@ -6665,6 +6952,11 @@ export interface components {
              * @default desk
              */
             origin: string;
+            /**
+             * Reference
+             * @default
+             */
+            reference: string;
             /**
              * Required Roles
              * @default []
@@ -7061,6 +7353,44 @@ export interface components {
             starter_suite_id?: string | null;
             /** Template Key */
             template_key: string;
+        };
+        /** CallFromOption */
+        CallFromOption: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Label */
+            label: string;
+            /** Number */
+            number: string;
+        };
+        /**
+         * CallOutcomeInput
+         * @description What happened on a call a person placed. ``ended`` follows ``answered``.
+         */
+        CallOutcomeInput: {
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "answered" | "busy" | "no_answer" | "failed" | "cancelled" | "ended";
+        };
+        /** CallPhoneOption */
+        CallPhoneOption: {
+            /**
+             * Blocked Reason
+             * @default
+             */
+            blocked_reason: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Label */
+            label: string;
         };
         /** CallStateOut */
         CallStateOut: {
@@ -7757,11 +8087,8 @@ export interface components {
             session_id: string;
             /** Token */
             token: string;
-            /**
-             * Voice Agent Id
-             * Format: uuid
-             */
-            voice_agent_id: string;
+            /** Voice Agent Id */
+            voice_agent_id: string | null;
         };
         /** CreditLedgerEntryRead */
         CreditLedgerEntryRead: {
@@ -7891,6 +8218,25 @@ export interface components {
             masked: string;
             /** Verified */
             verified: boolean;
+        };
+        /**
+         * CustomerListItem
+         * @description One row of the customers list: who, how often, and when last in touch.
+         */
+        CustomerListItem: {
+            /** Conversation Count */
+            conversation_count: number;
+            /** Display Name */
+            display_name: string;
+            /** External Reference */
+            external_reference: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Last Contact At */
+            last_contact_at: string | null;
         };
         /** CustomerRead */
         CustomerRead: {
@@ -8146,6 +8492,19 @@ export interface components {
              * @default
              */
             name: string;
+        };
+        /** DescribeAgentInput */
+        DescribeAgentInput: {
+            /** Description */
+            description: string;
+        };
+        /** DescribeAgentOutput */
+        DescribeAgentOutput: {
+            setup: components["schemas"]["AgentSetup"];
+            /** Still Needed */
+            still_needed: string[];
+            /** Suggested Name */
+            suggested_name: string;
         };
         /** DeskAttachmentOut */
         DeskAttachmentOut: {
@@ -8477,6 +8836,80 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /** DirectCallOptionsOut */
+        DirectCallOptionsOut: {
+            /** From Numbers */
+            from_numbers: components["schemas"]["CallFromOption"][];
+            /** Name */
+            name: string;
+            /** Phones */
+            phones: components["schemas"]["CallPhoneOption"][];
+        };
+        /** DirectCallOut */
+        DirectCallOut: {
+            /** Answered At */
+            answered_at?: string | null;
+            /** Customer Id */
+            customer_id?: string | null;
+            /** Ended At */
+            ended_at?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Media Url
+             * @default
+             */
+            media_url: string;
+            /** Name */
+            name: string;
+            /** Phone Label */
+            phone_label: string;
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "ringing" | "live" | "wrap_up" | "ended" | "busy" | "no_answer" | "failed" | "cancelled";
+            /**
+             * Token
+             * @default
+             */
+            token: string;
+        };
+        /**
+         * DirectCallStart
+         * @description One of ``customer_id`` and ``contact_id``.
+         */
+        DirectCallStart: {
+            /** Contact Id */
+            contact_id?: string | null;
+            /** Customer Id */
+            customer_id?: string | null;
+            /**
+             * From Number Id
+             * Format: uuid
+             */
+            from_number_id: string;
+            /** Phone Id */
+            phone_id?: string | null;
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+        };
+        /** DirectCallWrapUp */
+        DirectCallWrapUp: {
+            /** Code */
+            code: string;
+            /**
+             * Notes
+             * @default
+             */
+            notes: string;
+        };
         /** DispatchIn */
         DispatchIn: {
             /**
@@ -8791,12 +9224,18 @@ export interface components {
         };
         /** FromTemplateInput */
         FromTemplateInput: {
+            /** Contact Centre Id */
+            contact_centre_id?: string | null;
             /**
              * Name
              * @default
              */
             name: string;
-            /** Template Key */
+            setup?: components["schemas"]["AgentSetup"] | null;
+            /**
+             * Template Key
+             * @default blank
+             */
             template_key: string;
         };
         /** FromTemplateOutput */
@@ -9260,6 +9699,11 @@ export interface components {
             capabilities: components["schemas"]["InteractionCapabilities"];
             /** Channel */
             channel: string;
+            /**
+             * Contact Name
+             * @default
+             */
+            contact_name: string;
             customer?: components["schemas"]["CustomerSummary"] | null;
             /** Direction */
             direction: string;
@@ -9285,6 +9729,11 @@ export interface components {
              * @default false
              */
             is_simulation: boolean;
+            /**
+             * Placed By
+             * @default
+             */
+            placed_by: string;
             queue?: components["schemas"]["QueueSummary"] | null;
             /** Started At */
             started_at?: string | null;
@@ -10446,12 +10895,12 @@ export interface components {
             /** Page Size */
             page_size: number;
         };
-        /** PagedCustomerRead */
-        PagedCustomerRead: {
+        /** PagedCustomerListItem */
+        PagedCustomerListItem: {
             /** Count */
             count: number;
             /** Items */
-            items: components["schemas"]["CustomerRead"][];
+            items: components["schemas"]["CustomerListItem"][];
             /** Page */
             page: number;
             /** Page Size */
@@ -10628,6 +11077,17 @@ export interface components {
             count: number;
             /** Items */
             items: components["schemas"]["SourceRead"][];
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
+        /** PagedSuppressionRead */
+        PagedSuppressionRead: {
+            /** Count */
+            count: number;
+            /** Items */
+            items: components["schemas"]["SuppressionRead"][];
             /** Page */
             page: number;
             /** Page Size */
@@ -11460,8 +11920,12 @@ export interface components {
              * @default
              */
             current_prompt: string;
+            /** Enabled Tools */
+            enabled_tools?: string[];
             /** Instruction */
             instruction: string;
+            /** Passage */
+            passage?: string | null;
         };
         /** RefinePromptOutput */
         RefinePromptOutput: {
@@ -11475,6 +11939,8 @@ export interface components {
              * @default
              */
             message: string;
+            /** Passage */
+            passage?: string | null;
             /** System Prompt */
             system_prompt: string;
         };
@@ -11761,6 +12227,8 @@ export interface components {
             assertions?: components["schemas"]["Assertions"] | null;
             /** Critical */
             critical?: boolean | null;
+            /** Expectation */
+            expectation?: string | null;
             /** Goal */
             goal?: string | null;
             /** Judge Enabled */
@@ -11789,6 +12257,8 @@ export interface components {
             created_at: string;
             /** Critical */
             critical: boolean;
+            /** Expectation */
+            expectation: string;
             /** Goal */
             goal: string;
             /**
@@ -12485,6 +12955,29 @@ export interface components {
              */
             source: string;
         };
+        /** SuppressionRead */
+        SuppressionRead: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Expires At */
+            expires_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Active */
+            is_active: boolean;
+            /** Phone Number */
+            phone_number: string;
+            /** Reason */
+            reason: string;
+            /** Source */
+            source: string;
+        };
         /** SuspendOut */
         SuspendOut: {
             /**
@@ -12537,10 +13030,14 @@ export interface components {
         };
         /** TemplateRead */
         TemplateRead: {
+            /** Category */
+            category: string;
             /** Connect Later */
             connect_later: string[];
             /** Escalation */
             escalation: string;
+            /** Featured */
+            featured: boolean;
             /** Greeting */
             greeting: string;
             /** Industry */
@@ -12557,6 +13054,8 @@ export interface components {
             starter_suite_size: number;
             /** Summary */
             summary: string;
+            /** System Prompt */
+            system_prompt: string;
             /** Tools */
             tools: string[];
         };
@@ -12676,6 +13175,13 @@ export interface components {
             /** Items */
             items: components["schemas"]["TimelineItemOut"][];
         };
+        /** ToolLabel */
+        ToolLabel: {
+            /** Label */
+            label: string;
+            /** Name */
+            name: string;
+        };
         /** ToolRead */
         ToolRead: {
             /** Action Tier */
@@ -12687,6 +13193,11 @@ export interface components {
             classification_locked: boolean;
             /** Description */
             description: string;
+            /**
+             * Display Name
+             * @default
+             */
+            display_name: string;
             /**
              * Hra Code
              * @default
@@ -12718,15 +13229,31 @@ export interface components {
             speech_hint: string;
             /** Status */
             status: string;
+            /**
+             * Summary
+             * @default
+             */
+            summary: string;
         };
         /** ToolUpdate */
         ToolUpdate: {
             /** Action Tier */
             action_tier?: ("read" | "write" | "high_risk") | null;
+            /** Display Name */
+            display_name?: string | null;
             /** Hra Code */
             hra_code?: string | null;
             /** Requires Idv */
             requires_idv?: boolean | null;
+            /** Summary */
+            summary?: string | null;
+        };
+        /** ToolWording */
+        ToolWording: {
+            /** Display Name */
+            display_name: string;
+            /** Summary */
+            summary: string;
         };
         /**
          * TopIssueOut
@@ -12821,7 +13348,7 @@ export interface components {
              * Role
              * @enum {string}
              */
-            role: "assistant" | "user";
+            role: "assistant" | "agent" | "user";
             /** Text */
             text: string;
         };
@@ -16693,7 +17220,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Pageddict"];
+                    "application/json": components["schemas"]["PagedSuppressionRead"];
                 };
             };
         };
@@ -17625,7 +18152,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PagedCustomerRead"];
+                    "application/json": components["schemas"]["PagedCustomerListItem"];
                 };
             };
         };
@@ -18027,6 +18554,143 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WebhookHealthRead"];
+                };
+            };
+        };
+    };
+    apps_telephony_views_direct_calls_start_call: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DirectCallStart"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DirectCallOut"];
+                };
+            };
+        };
+    };
+    apps_telephony_views_direct_calls_get_active: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActiveDirectCallOut"];
+                };
+            };
+        };
+    };
+    apps_telephony_views_direct_calls_get_options: {
+        parameters: {
+            query?: {
+                customer_id?: string | null;
+                contact_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DirectCallOptionsOut"];
+                };
+            };
+        };
+    };
+    apps_telephony_views_direct_calls_get_call: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                call_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DirectCallOut"];
+                };
+            };
+        };
+    };
+    apps_telephony_views_direct_calls_end_call: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                call_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DirectCallOut"];
+                };
+            };
+        };
+    };
+    apps_telephony_views_direct_calls_wrap_up_call: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                call_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DirectCallWrapUp"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DirectCallOut"];
                 };
             };
         };
@@ -18622,6 +19286,49 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ToolRead"];
+                };
+            };
+        };
+    };
+    apps_integrations_views_sources_post_suggest_wording: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: string;
+                tool_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolWording"];
+                };
+            };
+        };
+    };
+    apps_integrations_views_sources_list_tool_labels: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolLabel"][];
                 };
             };
         };
@@ -20191,6 +20898,34 @@ export interface operations {
             };
         };
     };
+    apps_voice_agents_views_internal_call_outcome: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                voice_session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CallOutcomeInput"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
     apps_voice_agents_views_internal_dial_outcome: {
         parameters: {
             query?: never;
@@ -21698,6 +22433,30 @@ export interface operations {
             };
         };
     };
+    apps_activation_views_describe_agent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DescribeAgentInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DescribeAgentOutput"];
+                };
+            };
+        };
+    };
     apps_activation_views_create_from_template: {
         parameters: {
             query?: never;
@@ -22140,6 +22899,30 @@ export interface operations {
             };
         };
     };
+    apps_activation_views_record_start: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                agent_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgentStartInput"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     apps_voice_agents_views_studio_list_suite_runs: {
         parameters: {
             query?: {
@@ -22512,6 +23295,28 @@ export interface operations {
             };
         };
     };
+    apps_workflows_views_get_agent_versions: {
+        parameters: {
+            query: {
+                ids: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentVersionOut"][];
+                };
+            };
+        };
+    };
     apps_workflows_views_get_definitions: {
         parameters: {
             query?: {
@@ -22571,6 +23376,34 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    apps_workflows_views_post_check: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                definition_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DraftIn"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {

@@ -598,6 +598,18 @@
       "mobile_route": null
     },
     {
+      "key": "workflow",
+      "title": "Workflow",
+      "web_route": "/app/designer/workflows/[id]",
+      "entity_types": [
+        "workflow"
+      ],
+      "frontend_tools": [
+        "open_record"
+      ],
+      "mobile_route": null
+    },
+    {
       "key": "billing",
       "title": "Billing",
       "web_route": "/app/settings/billing",

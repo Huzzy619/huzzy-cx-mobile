@@ -7,6 +7,7 @@ const at = (minutes: number) => new Date(NOW + minutes * 60_000).toISOString();
 function approval(overrides: Partial<ApprovalSummary> = {}): ApprovalSummary {
   return {
     id: 'a1',
+    reference: '4821-0937',
     code: 'refund',
     status: 'pending_approval',
     amount: '45000.00',

@@ -10,6 +10,8 @@ import { plainWords } from './plain-words';
 
 export type HandoverCheck = {
   route?: string;
+  /** What a "handoff" decision led to, once the queue was asked for a person. */
+  outcome?: string;
   source?: string;
   /** When the check ran; older calls didn't record it. */
   at?: string;
@@ -21,8 +23,19 @@ export type Signal = [key: string, score: number];
 
 const DECISION: Record<string, string> = {
   continue: 'Stayed with the AI agent',
-  handoff: 'Handed over to a person',
+  handoff: 'Chose a person',
 };
+
+const HANDOFF_OUTCOME: Record<string, string> = {
+  AGENT_RESERVED: 'Handed over to a person',
+  OVERFLOW: 'Chose a person, but no one was free',
+};
+
+function decisionText(check: HandoverCheck): string {
+  const route = check.route ?? 'unknown';
+  if (route === 'handoff' && check.outcome) return HANDOFF_OUTCOME[check.outcome] ?? DECISION.handoff;
+  return DECISION[route] ?? plainWords(route);
+}
 
 const DECIDED_BY: Record<string, string> = {
   jev: 'Fast classifier',
@@ -83,10 +96,8 @@ export function signalTone(score: number): Tone {
 
 /** "Stayed with the AI agent", or "Mixed" when the checks disagree. */
 export function decisionLabel(checks: HandoverCheck[]): string {
-  const routes = new Set(checks.map((check) => check.route ?? 'unknown'));
-  if (routes.size !== 1) return 'Mixed';
-  const [route] = routes;
-  return DECISION[route] ?? plainWords(route);
+  const decisions = new Set(checks.map(decisionText));
+  return decisions.size === 1 ? [...decisions][0] : 'Mixed';
 }
 
 export function decidedByLabel(checks: HandoverCheck[]): string {

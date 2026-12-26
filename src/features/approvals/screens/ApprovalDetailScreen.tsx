@@ -71,6 +71,11 @@ function Detail({ approval }: { approval: ApprovalDetail }) {
               </Text>
             </>
           )}
+          {approval.reference ? (
+            <Text variant="footnote" color="textSecondary" selectable testID="approval-reference">
+              Reference {approval.reference}
+            </Text>
+          ) : null}
           <View style={styles.badges}>
             <Badge label={STATUS_WORD[approval.status] ?? approval.status} />
             {left ? <Badge label={left} tone={left === 'Overdue' ? 'critical' : 'neutral'} /> : null}

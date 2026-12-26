@@ -8,7 +8,7 @@ import { useSession } from '@/stores/session';
 export type Customer = components['schemas']['CustomerRead'];
 export type CustomerDetail = components['schemas']['CustomerDetailRead'];
 export type CustomerIdentifier = components['schemas']['CustomerIdentifierOut'];
-type CustomerPage = components['schemas']['PagedCustomerRead'];
+type CustomerPage = components['schemas']['PagedCustomerListItem'];
 
 const PAGE_SIZE = 40;
 
