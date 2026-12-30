@@ -90,20 +90,28 @@ export function AcceptInviteScreen() {
           {preview.email}
         </Text>
       </Card>
-      <Input label="Your name" value={name} onChangeText={setName} autoComplete="name" textContentType="name" />
+      {preview.has_account ? null : (
+        <Input label="Your name" value={name} onChangeText={setName} autoComplete="name" textContentType="name" />
+      )}
       <PasswordInput
-        label="Create a password"
+        label={preview.has_account ? 'Your Kora password' : 'Create a password'}
         value={password}
         onChangeText={setPassword}
-        autoComplete="new-password"
-        textContentType="newPassword"
+        autoComplete={preview.has_account ? 'current-password' : 'new-password'}
+        textContentType={preview.has_account ? 'password' : 'newPassword'}
       />
       {error ? (
         <Text variant="footnote" color="critical">
           {error}
         </Text>
       ) : null}
-      <Button title="Join" size="lg" onPress={accept} loading={busy} disabled={!password || !name.trim()} />
+      <Button
+        title="Join"
+        size="lg"
+        onPress={accept}
+        loading={busy}
+        disabled={!password || (!preview.has_account && !name.trim())}
+      />
     </AuthScaffold>
   );
 }

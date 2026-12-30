@@ -87,8 +87,9 @@ export function AskKoraScreen() {
       </View>
       {view === 'threads' ? (
         <View style={styles.threads}>
-          <ThreadList onPicked={() => setView('chat')} />
-          <MyPlans onPicked={() => setView('chat')} />
+          <ThreadList onPicked={() => setView('chat')}>
+            <MyPlans onPicked={() => setView('chat')} />
+          </ThreadList>
         </View>
       ) : (
         <>

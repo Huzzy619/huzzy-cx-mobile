@@ -39,9 +39,16 @@
     {
       "key": "customers",
       "title": "Customers",
-      "about": "People who contact you and their history. Contacts, customer records.",
+      "about": "People who contact you and their history. Contacts, customer records, import from a file or CSV.",
       "web_route": "/app/customers",
       "mobile_route": "/(app)/(tabs)/customers"
+    },
+    {
+      "key": "tickets",
+      "title": "Tickets",
+      "about": "Complaints and requests raised for the team, and whether each one reached the help desk.",
+      "web_route": "/app/tickets",
+      "mobile_route": null
     },
     {
       "key": "reports",
@@ -205,6 +212,13 @@
       "mobile_route": "/(app)/settings/security"
     },
     {
+      "key": "settings_identity_check",
+      "title": "Identity check",
+      "about": "Whether agents check who a customer is, and how: a code by text, their customer number or their phone number. Verification, OTP, KYC.",
+      "web_route": "/app/settings/identity-check",
+      "mobile_route": null
+    },
+    {
       "key": "settings_contact_centres",
       "title": "Contact centres",
       "about": "Your contact centres, hours and queues setup. Business hours.",
@@ -228,8 +242,15 @@
     {
       "key": "settings_integrations",
       "title": "Integrations",
-      "about": "Connect other tools and your own systems. CRM, MCP, OpenAPI.",
+      "about": "Connect your CRM, your help desk and your own systems. HubSpot, Zoho, MCP, OpenAPI, Freshdesk, ticket types.",
       "web_route": "/app/settings/integrations",
+      "mobile_route": null
+    },
+    {
+      "key": "settings_connected_apps",
+      "title": "Connected apps",
+      "about": "AI apps that can use Kora, such as Claude, ChatGPT and Cursor. Allow or disconnect them.",
+      "web_route": "/app/settings/connected-apps",
       "mobile_route": null
     },
     {
@@ -269,6 +290,10 @@
     }
   ],
   "web_excluded": [
+    {
+      "route": "/app/settings/integrations/crm",
+      "reason": "Only reached when a CRM sign-in finishes."
+    },
     {
       "route": "/app/activity",
       "reason": "Redirects to Conversations."

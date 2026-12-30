@@ -10,6 +10,7 @@ import { secondsLeft } from '../model';
 
 const VERIFICATION: Record<string, { label: string; tone: 'verified' | 'degraded' | 'neutral' }> = {
   cleared: { label: 'ID&V cleared', tone: 'verified' },
+  by_number: { label: 'Known by number', tone: 'neutral' },
   failed: { label: 'ID&V failed', tone: 'degraded' },
   partial: { label: 'ID&V partial', tone: 'degraded' },
   unknown: { label: 'ID&V not done', tone: 'neutral' },

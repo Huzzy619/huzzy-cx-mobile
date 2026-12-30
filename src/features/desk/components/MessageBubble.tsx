@@ -10,7 +10,9 @@ import { Icon, Text, toast } from '@/ui';
 import { attachmentUrl, type ThreadMessage } from '../api';
 import { DELIVERY_LABEL, deliveryOf } from '../model';
 
-export type Bubble = ThreadMessage & { local?: boolean };
+const ATTACHMENT_NAME: Record<string, string> = { image: 'Photo', audio: 'Voice note', video: 'Video' };
+
+export type Bubble = Omit<ThreadMessage, 'transcript'> & { transcript?: string; local?: boolean };
 
 /**
  * MOB-CMP-21: customer on the left, agent on the right, with delivery state. Failed messages
@@ -41,11 +43,12 @@ export const MessageBubble = memo(function MessageBubble({
             interactionId={interactionId}
             id={attachment.id}
             kind={attachment.kind}
-            name={attachment.filename || (attachment.kind === 'image' ? 'Photo' : 'Document')}
+            name={attachment.filename || ATTACHMENT_NAME[attachment.kind] || 'Document'}
             local={!!message.local}
           />
         ))}
         {message.body ? <Text variant="body">{maskPII(message.body)}</Text> : null}
+        {message.transcript ? <Text variant="body">{maskPII(message.transcript)}</Text> : null}
       </View>
       <View style={[styles.meta, mine && styles.metaRight]}>
         {time ? (

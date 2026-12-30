@@ -1,11 +1,10 @@
 import { useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import Svg, { Polyline, Rect } from 'react-native-svg';
 
 import { formatDate, formatDateTime, formatDuration, humanize } from '@/core/format';
 import { haptic } from '@/lib/haptics';
-import { makeStyles, useTheme, type Theme } from '@/theme';
+import { makeStyles, useTheme } from '@/theme';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { Icon } from '@/ui/Icon';
@@ -34,6 +33,7 @@ import type {
 import { useProvenanceStore } from '../provenance';
 import { conversationsHref, recordHref, replayHref } from '../records';
 import { useLiveQueue } from './LiveCallCard';
+import { formatValue, seriesColors, TimePlot } from './TimePlot';
 
 export { LiveCallCard } from './LiveCallCard';
 
@@ -139,42 +139,12 @@ export function StatRow({ items, source }: StatRowProps) {
 
 // Charts ------------------------------------------------------------------------
 
-const CHART_WIDTH = 300;
-const CHART_HEIGHT = 120;
-const PAD = 4;
-
-function seriesColors(theme: Theme): string[] {
-  return [theme.colors.brand, theme.colors.info, theme.colors.ai, theme.colors.verified];
-}
-
-export function formatValue(value: number | null | undefined, unit?: string) {
-  if (value == null) return '—';
-  const text = Number.isInteger(value) ? value.toLocaleString() : value.toFixed(1);
-  return unit === '%' ? `${text}%` : text;
-}
-
 /** A screen reader hears the values, not the drawing. */
 function describeChart({ title, unit, series }: ChartProps): string {
   const values = series.map(
     (line) => `${line.name}: ${line.points.map((point) => `${point.x} ${formatValue(point.y, unit)}`).join(', ')}`,
   );
   return [title, ...values].join('. ');
-}
-
-/** Runs of indexes with a value: a line has a gap where a value is missing. */
-export function segments(values: (number | null)[]): number[][] {
-  const runs: number[][] = [];
-  let run: number[] = [];
-  values.forEach((value, index) => {
-    if (value == null) {
-      if (run.length) runs.push(run);
-      run = [];
-    } else {
-      run.push(index);
-    }
-  });
-  if (run.length) runs.push(run);
-  return runs;
 }
 
 /** One row per category, so long labels stay readable. */
@@ -217,59 +187,6 @@ function CategoryBars({ series, unit }: Pick<ChartProps, 'series' | 'unit'>) {
         </View>
       ))}
     </View>
-  );
-}
-
-/** Lines over time, with gaps for missing values, or stacked columns for parts of a whole. */
-function PlotOverTime({ kind, series }: Pick<ChartProps, 'kind' | 'series'>) {
-  const theme = useTheme();
-  const colors = seriesColors(theme);
-  const count = Math.max(1, ...series.map((line) => line.points.length));
-  const slot = CHART_WIDTH / count;
-  const totals = Array.from({ length: count }, (_, index) =>
-    series.reduce((sum, line) => sum + (line.points[index]?.y ?? 0), 0),
-  );
-  const max = Math.max(
-    1,
-    ...(kind === 'stacked' ? totals : series.flatMap((line) => line.points.map((point) => point.y ?? 0))),
-  );
-  const y = (value: number) => CHART_HEIGHT - PAD - (value / max) * (CHART_HEIGHT - 2 * PAD);
-
-  return (
-    <Svg width="100%" height={CHART_HEIGHT} viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`}>
-      {kind === 'stacked'
-        ? totals.map((_, index) => {
-            let base = 0;
-            return series.map((line, lineIndex) => {
-              const value = line.points[index]?.y ?? 0;
-              const top = base + value;
-              const rect = (
-                <Rect
-                  key={`${line.name}-${index}`}
-                  x={slot * index + slot * 0.15}
-                  y={y(top)}
-                  width={slot * 0.7}
-                  height={y(base) - y(top)}
-                  fill={colors[lineIndex % colors.length]}
-                />
-              );
-              base = top;
-              return rect;
-            });
-          })
-        : series.flatMap((line, lineIndex) =>
-            segments(line.points.map((point) => point.y)).map((run) => (
-              <Polyline
-                key={`${line.name}-${run[0]}`}
-                points={run.map((index) => `${slot * index + slot / 2},${y(line.points[index].y ?? 0)}`).join(' ')}
-                fill="none"
-                stroke={colors[lineIndex % colors.length]}
-                strokeWidth={run.length === 1 ? 4 : 2}
-                strokeLinecap="round"
-              />
-            )),
-          )}
-    </Svg>
   );
 }
 
@@ -337,7 +254,11 @@ export function Chart(props: ChartProps) {
         <ChartTable unit={unit} series={series} />
       ) : (
         <View accessible accessibilityLabel={describeChart(props)} testID={`kora-chart-${kind}`}>
-          {kind === 'bar' ? <CategoryBars series={series} unit={unit} /> : <PlotOverTime kind={kind} series={series} />}
+          {kind === 'bar' ? (
+            <CategoryBars series={series} unit={unit} />
+          ) : (
+            <TimePlot kind={kind} series={series} unit={unit} />
+          )}
         </View>
       )}
       {series.length > 1 && !asTable ? (

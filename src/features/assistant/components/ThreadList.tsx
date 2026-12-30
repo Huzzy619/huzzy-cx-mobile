@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 
 import { haptic } from '@/lib/haptics';
@@ -23,9 +23,9 @@ function failed() {
 /**
  * The user's Ask Kora conversations (ASK-UX-24), pinned first. Tap opens one; long-press renames, pins or
  * deletes it. Offline the list is the copy saved on the device. Search finds conversations by name or by
- * what was said in them (AK11).
+ * what was said in them (AK11). `children` go above the chats, so everything shares one scroll.
  */
-export function ThreadList({ onPicked }: { onPicked: () => void }) {
+export function ThreadList({ onPicked, children }: { onPicked: () => void; children?: ReactNode }) {
   const styles = useStyles();
   const threads = useAssistantThreads();
   const current = useAskStore((s) => s.threadId);
@@ -87,6 +87,10 @@ export function ThreadList({ onPicked }: { onPicked: () => void }) {
         }}
         testID="kora-thread-new"
       />
+      {children}
+      <Text variant="caption" color="textMuted" accessibilityRole="header" style={styles.heading}>
+        Recent chats
+      </Text>
       {(shown ?? []).map((thread) => (
         <ListRow
           key={thread.id}
@@ -139,6 +143,7 @@ function RenameField({ thread, onDone }: { thread: AssistantThread; onDone: () =
 
 const useStyles = makeStyles((t) => ({
   content: { padding: t.space.lg, gap: t.space.xs },
+  heading: { paddingTop: t.space.md },
   rename: { gap: t.space.sm, paddingBottom: t.space.md },
   renameActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: t.space.sm },
 }));

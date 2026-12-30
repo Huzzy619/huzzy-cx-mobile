@@ -3,17 +3,19 @@ import { Pressable, View } from 'react-native';
 
 import { makeStyles } from '@/theme';
 import { Badge } from '@/ui/Badge';
+import { ListRow } from '@/ui/ListRow';
 import { Text } from '@/ui/Text';
 
 import { useAskStore } from '../askStore';
 import { PLAN_STATUS_LABEL, loadPlans, usePlanStore } from '../plan';
 
-/** "My plans" (ASK-PLAN-UX-50): the plans Ask Kora drafted for you; one opens its conversation. */
+/** "My plans" (ASK-PLAN-UX-50): the plans Ask Kora drafted for you. Closed until you tap it; a plan opens its conversation. */
 export function MyPlans({ onPicked }: { onPicked?: () => void }) {
   const styles = useStyles();
   const selectThread = useAskStore((state) => state.selectThread);
   const plans = usePlanStore((state) => state.plans);
   const [loaded, setLoaded] = useState(false);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     loadPlans()
@@ -27,15 +29,13 @@ export function MyPlans({ onPicked }: { onPicked?: () => void }) {
 
   return (
     <View style={styles.root} testID="kora-my-plans">
-      <Text variant="caption" color="textMuted" accessibilityRole="header">
-        My plans
-      </Text>
-      {loaded && !shown.length ? (
+      <ListRow title="My plans" onPress={() => setOpen((value) => !value)} testID="kora-my-plans-open" />
+      {open && loaded && !shown.length ? (
         <Text variant="footnote" color="textMuted">
           No plans yet.
         </Text>
       ) : null}
-      {shown.map((plan) => (
+      {(open ? shown : []).map((plan) => (
         <Pressable
           key={plan.id}
           accessibilityRole="button"
@@ -57,7 +57,7 @@ export function MyPlans({ onPicked }: { onPicked?: () => void }) {
 }
 
 const useStyles = makeStyles((t) => ({
-  root: { gap: t.space.xs, paddingHorizontal: t.space.md, paddingVertical: t.space.sm },
+  root: { gap: t.space.xs },
   row: { flexDirection: 'row', alignItems: 'center', gap: t.space.sm, paddingVertical: t.space.xs },
   title: { flex: 1 },
 }));

@@ -15,6 +15,7 @@ import { koraUI } from '../catalog/native-catalog';
 import { KORA_CATALOG_ID, koraComponentSchemas } from '../catalog/schema';
 import { HowIGotThis, details } from '../components/HowIGotThis';
 import * as kora from '../components/KoraComponents';
+import { scale, segments } from '../components/TimePlot';
 import { PlanCard, fromLocalText, toLocalText } from '../components/PlanCard';
 import { readPlanInterrupt, settledNotice, usePlanStore, type Plan, type PlanInterrupt } from '../plan';
 import { readProvenance, useProvenanceStore, type ProvenanceEntry } from '../provenance';
@@ -132,7 +133,25 @@ describe('charts', () => {
   });
 
   it('breaks a line where a value is missing', () => {
-    expect(kora.segments([1, 2, null, 4, null, null, 7])).toEqual([[0, 1], [3], [6]]);
+    expect(segments([1, 2, null, 4, null, null, 7])).toEqual([[0, 1], [3], [6]]);
+  });
+
+  it('has a scale of round numbers that covers the highest value', () => {
+    expect(scale(16)).toEqual([0, 5, 10, 15, 20]);
+    expect(scale(0)).toEqual([0, 1]);
+    expect(scale(100)).toEqual([0, 50, 100]);
+  });
+
+  it('shows the highest value, then the figures of the day you touch', async () => {
+    const points = [3, 0, 16, 2].map((y, index) => ({ x: `${index + 6} Dec`, y }));
+    await render(<kora.Chart title="Conversations" kind="line" series={[{ name: 'Conversations', points }]} />);
+    expect(screen.getByText('Highest: 8 Dec · Conversations 16')).toBeTruthy();
+
+    const plot = screen.getByTestId('kora-chart-plot');
+    await fireEvent(plot, 'layout', { nativeEvent: { layout: { width: 200 } } });
+    await fireEvent(plot, 'responderGrant', { nativeEvent: { locationX: 10 } });
+
+    expect(screen.getByText('6 Dec · Conversations 3')).toBeTruthy();
   });
 
   it('names each series of a stacked chart', async () => {

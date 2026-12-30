@@ -800,6 +800,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/demo-agents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Demo Agents */
+        get: operations["apps_public_demo_views_list_demo_agents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/demo-agents/{slug}/calls": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start Demo Call */
+        post: operations["apps_public_demo_views_start_demo_call"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/demo-calls/{call_id}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End Demo Call */
+        post: operations["apps_public_demo_views_end_demo_call"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/demo-voices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Demo Voices */
+        get: operations["apps_public_demo_views_list_demo_voices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/demo-voices/{slug}/sample": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Demo Voice Sample */
+        get: operations["apps_public_demo_views_demo_voice_sample"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/public/leads": {
         parameters: {
             query?: never;
@@ -2692,6 +2777,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/{organisation_id}/connected-apps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Connected Apps */
+        get: operations["apps_connected_apps_views_list_connected_apps"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Switch Connected Apps */
+        patch: operations["apps_connected_apps_views_switch_connected_apps"];
+        trace?: never;
+    };
+    "/api/v1/{organisation_id}/connected-apps/connect/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve Sign In */
+        post: operations["apps_connected_apps_views_approve_sign_in"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{organisation_id}/connected-apps/connect/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check Sign In */
+        post: operations["apps_connected_apps_views_check_sign_in"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{organisation_id}/connected-apps/{app_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Disconnect App */
+        delete: operations["apps_connected_apps_views_disconnect_app"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/{organisation_id}/contact-centres": {
         parameters: {
             query?: never;
@@ -3122,6 +3276,93 @@ export interface paths {
         put?: never;
         /** Wrap Up Call */
         post: operations["apps_telephony_views_direct_calls_wrap_up_call"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{organisation_id}/help-desk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Help Desk */
+        get: operations["apps_tickets_views_help_desk_get_help_desk"];
+        /** Save Help Desk */
+        put: operations["apps_tickets_views_help_desk_save_help_desk"];
+        post?: never;
+        /** Disconnect */
+        delete: operations["apps_tickets_views_help_desk_disconnect"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{organisation_id}/help-desk/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm Code */
+        post: operations["apps_tickets_views_help_desk_confirm_code"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{organisation_id}/help-desk/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Options */
+        get: operations["apps_tickets_views_help_desk_options"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{organisation_id}/help-desk/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send Test Ticket */
+        post: operations["apps_tickets_views_help_desk_send_test_ticket"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{organisation_id}/help-desk/tools": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ticket Tools */
+        get: operations["apps_tickets_views_help_desk_ticket_tools"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4236,7 +4477,7 @@ export interface paths {
         patch: operations["apps_interactions_views_internal_patch_status"];
         trace?: never;
     };
-    "/api/v1/{organisation_id}/internal/messaging/decide-guardrails": {
+    "/api/v1/{organisation_id}/internal/messaging/close": {
         parameters: {
             query?: never;
             header?: never;
@@ -4245,15 +4486,15 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Decide Guardrails */
-        post: operations["apps_messaging_views_internal_decide_guardrails"];
+        /** Close */
+        post: operations["apps_messaging_views_internal_close"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/{organisation_id}/internal/messaging/decide-route": {
+    "/api/v1/{organisation_id}/internal/messaging/offer": {
         parameters: {
             query?: never;
             header?: never;
@@ -4262,15 +4503,15 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Decide Route */
-        post: operations["apps_messaging_views_internal_decide_route"];
+        /** Offer To People */
+        post: operations["apps_messaging_views_internal_offer_to_people"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/{organisation_id}/internal/messaging/escalate": {
+    "/api/v1/{organisation_id}/internal/messaging/turn": {
         parameters: {
             query?: never;
             header?: never;
@@ -4279,15 +4520,15 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Escalate */
-        post: operations["apps_messaging_views_internal_escalate"];
+        /** Answer Customer */
+        post: operations["apps_messaging_views_internal_answer_customer"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/{organisation_id}/internal/messaging/reply": {
+    "/api/v1/{organisation_id}/internal/messaging/turn-failed": {
         parameters: {
             query?: never;
             header?: never;
@@ -4296,25 +4537,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Reply */
-        post: operations["apps_messaging_views_internal_reply"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/{organisation_id}/internal/messaging/trace": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Trace */
-        post: operations["apps_messaging_views_internal_trace"];
+        /** Give Up Turn */
+        post: operations["apps_messaging_views_internal_give_up_turn"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4948,7 +5172,7 @@ export interface paths {
         head?: never;
         /**
          * Patch Channel Orchestration
-         * @description Optional workflow bind. Clear to keep DigitalAgentWorkflow simple path.
+         * @description Choose what answers this channel: a workflow or an agent.
          */
         patch: operations["apps_messaging_views_channels_patch_channel_orchestration"];
         trace?: never;
@@ -5505,6 +5729,111 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/{organisation_id}/ticket-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Types */
+        get: operations["apps_tickets_views_ticket_types_list_types"];
+        put?: never;
+        /** Add Type */
+        post: operations["apps_tickets_views_ticket_types_add_type"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{organisation_id}/ticket-types/{type_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change Type */
+        put: operations["apps_tickets_views_ticket_types_change_type"];
+        post?: never;
+        /** Delete Type */
+        delete: operations["apps_tickets_views_ticket_types_delete_type"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{organisation_id}/tickets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Tickets */
+        get: operations["apps_tickets_views_tickets_list_tickets"];
+        put?: never;
+        /** Raise Ticket */
+        post: operations["apps_tickets_views_tickets_raise_ticket"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{organisation_id}/tickets/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Draft */
+        get: operations["apps_tickets_views_tickets_draft"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{organisation_id}/tickets/{ticket_id}/arrived": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark Arrived */
+        post: operations["apps_tickets_views_tickets_mark_arrived"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{organisation_id}/tickets/{ticket_id}/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send Again */
+        post: operations["apps_tickets_views_tickets_send_again"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/{organisation_id}/voice-agents": {
         parameters: {
             query?: never;
@@ -6047,6 +6376,23 @@ export interface paths {
         };
         /** Diff Versions */
         get: operations["apps_voice_agents_views_studio_diff_versions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{organisation_id}/voice-channels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Voice Channels */
+        get: operations["apps_contact_centres_views_voice_channels_list_voice_channels"];
         put?: never;
         post?: never;
         delete?: never;
@@ -6816,6 +7162,23 @@ export interface components {
              */
             version_id: string;
         };
+        /**
+         * AiMessagingUsage
+         * @description AI messaging credits used this month, and how many the plan includes.
+         */
+        AiMessagingUsage: {
+            /** Included */
+            included: number;
+            /** Used */
+            used: number;
+        };
+        /** Answer */
+        Answer: {
+            /** Answer */
+            answer: string;
+            /** Question */
+            question: string;
+        };
         /** ApprovalDetailOut */
         ApprovalDetailOut: {
             /** Amount */
@@ -6964,6 +7327,14 @@ export interface components {
             required_roles: string[];
             /** Status */
             status: string;
+        };
+        /** ArrivedIn */
+        ArrivedIn: {
+            /**
+             * Number
+             * @default
+             */
+            number: string;
         };
         /** AskKoraDayOut */
         AskKoraDayOut: {
@@ -7431,6 +7802,10 @@ export interface components {
             preferred_at?: string | null;
             /** Queue Id */
             queue_id?: string | null;
+            /** Variables */
+            variables?: {
+                [key: string]: string;
+            };
             /** Voice Agent Id */
             voice_agent_id?: string | null;
         };
@@ -7965,6 +8340,29 @@ export interface components {
              */
             email: string;
         };
+        /** CloseInput */
+        CloseInput: {
+            /**
+             * Correlation Id
+             * @default
+             */
+            correlation_id: string;
+            /**
+             * Interaction Id
+             * Format: uuid
+             */
+            interaction_id: string;
+            /**
+             * Organisation Id
+             * Format: uuid
+             */
+            organisation_id: string;
+            /**
+             * Reason
+             * @default idle
+             */
+            reason: string;
+        };
         /** CodeFactorStartInput */
         CodeFactorStartInput: {
             /** Phone Number */
@@ -7978,6 +8376,11 @@ export interface components {
             factor_id: string;
             /** Method */
             method: string;
+        };
+        /** CodeIn */
+        CodeIn: {
+            /** Code */
+            code: string;
         };
         /** CodeInput */
         CodeInput: {
@@ -7995,6 +8398,61 @@ export interface components {
             at: string;
             /** Summary */
             summary: string;
+        };
+        /** ConnectedAppOut */
+        ConnectedAppOut: {
+            /**
+             * Connected At
+             * Format: date-time
+             */
+            connected_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Mine */
+            is_mine: boolean;
+            /** Last Used At */
+            last_used_at: string | null;
+            /** Name */
+            name: string;
+            /** Person */
+            person: string;
+        };
+        /** ConnectedAppsIn */
+        ConnectedAppsIn: {
+            /** Enabled */
+            enabled: boolean;
+        };
+        /** ConnectedAppsOut */
+        ConnectedAppsOut: {
+            /** Apps */
+            apps: components["schemas"]["ConnectedAppOut"][];
+            /** Can Manage */
+            can_manage: boolean;
+            /** Enabled */
+            enabled: boolean;
+            /** Server Url */
+            server_url: string;
+        };
+        /** Contact */
+        Contact: {
+            /**
+             * Email
+             * @default
+             */
+            email: string;
+            /**
+             * Name
+             * @default
+             */
+            name: string;
+            /**
+             * Phone
+             * @default
+             */
+            phone: string;
         };
         /**
          * ContactAddInput
@@ -8052,6 +8510,24 @@ export interface components {
             name: string;
             /** Timezone */
             timezone: string;
+        };
+        /** ConversationInput */
+        ConversationInput: {
+            /**
+             * Correlation Id
+             * @default
+             */
+            correlation_id: string;
+            /**
+             * Interaction Id
+             * Format: uuid
+             */
+            interaction_id: string;
+            /**
+             * Organisation Id
+             * Format: uuid
+             */
+            organisation_id: string;
         };
         /** CredentialInput */
         CredentialInput: {
@@ -8124,6 +8600,7 @@ export interface components {
         };
         /** CreditsRead */
         CreditsRead: {
+            ai_messaging?: components["schemas"]["AiMessagingUsage"] | null;
             /** Balance */
             balance: number;
             /**
@@ -8467,6 +8944,37 @@ export interface components {
             /** Tiers */
             tiers?: components["schemas"]["TierIn"][] | null;
         };
+        /** DemoAgentRead */
+        DemoAgentRead: {
+            /** Business */
+            business: string;
+            /** Description */
+            description: string;
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
+            /** Suggestions */
+            suggestions: string[];
+            /** Voice */
+            voice: string;
+        };
+        /** DemoAgentsRead */
+        DemoAgentsRead: {
+            /** Agents */
+            agents: components["schemas"]["DemoAgentRead"][];
+            /** Max Call Seconds */
+            max_call_seconds: number;
+        };
+        /** DemoVoiceRead */
+        DemoVoiceRead: {
+            /** Character */
+            character: string;
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+        };
         /** DeriveIn */
         DeriveIn: {
             /**
@@ -8580,6 +9088,11 @@ export interface components {
             id: string;
             /** Status */
             status: string;
+            /**
+             * Transcript
+             * @default
+             */
+            transcript: string;
         };
         /** DeskSendOut */
         DeskSendOut: {
@@ -8598,6 +9111,18 @@ export interface components {
             locale: string;
             /** Name */
             name: string;
+        };
+        /** Destination */
+        Destination: {
+            /** Group */
+            group?: number | null;
+            /** Priority */
+            priority?: number | null;
+            /**
+             * Type
+             * @default
+             */
+            type: string;
         };
         /** DeviceOut */
         DeviceOut: {
@@ -8746,96 +9271,6 @@ export interface components {
             /** Workflow Definition Id */
             workflow_definition_id?: string | null;
         };
-        /** DigitalDecideInput */
-        DigitalDecideInput: {
-            /**
-             * Body
-             * @default
-             */
-            body: string;
-            /**
-             * Organisation Id
-             * Format: uuid
-             */
-            organisation_id: string;
-        };
-        /** DigitalEscalateInput */
-        DigitalEscalateInput: {
-            /**
-             * Correlation Id
-             * @default
-             */
-            correlation_id: string;
-            /**
-             * Interaction Id
-             * Format: uuid
-             */
-            interaction_id: string;
-            /**
-             * Organisation Id
-             * Format: uuid
-             */
-            organisation_id: string;
-            /** Queue Id */
-            queue_id?: string | null;
-            /**
-             * Reason
-             * @default
-             */
-            reason: string;
-        };
-        /** DigitalReplyInput */
-        DigitalReplyInput: {
-            /**
-             * Body
-             * @default
-             */
-            body: string;
-            /**
-             * Correlation Id
-             * @default
-             */
-            correlation_id: string;
-            /**
-             * Idempotency Key
-             * @default
-             */
-            idempotency_key: string;
-            /**
-             * Interaction Id
-             * Format: uuid
-             */
-            interaction_id: string;
-            /**
-             * Organisation Id
-             * Format: uuid
-             */
-            organisation_id: string;
-            /** Template Name */
-            template_name?: string | null;
-        };
-        /** DigitalTraceInput */
-        DigitalTraceInput: {
-            /**
-             * Correlation Id
-             * @default
-             */
-            correlation_id: string;
-            /**
-             * Interaction Id
-             * Format: uuid
-             */
-            interaction_id: string;
-            /**
-             * Organisation Id
-             * Format: uuid
-             */
-            organisation_id: string;
-            /** Trace */
-            trace: {
-                [key: string]: unknown;
-            };
-        };
         /** DirectCallOptionsOut */
         DirectCallOptionsOut: {
             /** From Numbers */
@@ -8977,6 +9412,11 @@ export interface components {
              * Format: email
              */
             email: string;
+        };
+        /** EndDemoCallInput */
+        EndDemoCallInput: {
+            /** End Token */
+            end_token: string;
         };
         /** EndSimulationSessionInput */
         EndSimulationSessionInput: {
@@ -9332,6 +9772,67 @@ export interface components {
              * @enum {string}
              */
             status: "AGENT_RESERVED" | "OVERFLOW" | "rejected";
+        };
+        /** HelpDeskIn */
+        HelpDeskIn: {
+            /**
+             * Account
+             * @default
+             */
+            account: string;
+            /**
+             * Api Key
+             * @default
+             */
+            api_key: string;
+            /** Field Map */
+            field_map?: {
+                [key: string]: {
+                    [key: string]: string;
+                };
+            };
+            /**
+             * Provider
+             * @enum {string}
+             */
+            provider: "freshdesk" | "email" | "own_system";
+            /** Tool Id */
+            tool_id?: string | null;
+        };
+        /** HelpDeskOptionsOut */
+        HelpDeskOptionsOut: {
+            /** Groups */
+            groups?: components["schemas"]["OptionOut"][];
+            /** Priorities */
+            priorities?: components["schemas"]["OptionOut"][];
+            /** Types */
+            types?: components["schemas"]["OptionOut"][];
+        };
+        /** HelpDeskOut */
+        HelpDeskOut: {
+            /** Account */
+            account: string;
+            /** Field Map */
+            field_map: {
+                [key: string]: unknown;
+            };
+            /** Last Error */
+            last_error: string;
+            /** Last Sent At */
+            last_sent_at: string | null;
+            /** Provider */
+            provider: string;
+            /** Status */
+            status: string;
+            /** Tool Id */
+            tool_id: string | null;
+        };
+        /**
+         * HelpDeskState
+         * @description ``help_desk`` is null until one is connected.
+         */
+        HelpDeskState: {
+            help_desk: components["schemas"]["HelpDeskOut"] | null;
         };
         /** HomeOut */
         HomeOut: {
@@ -9889,6 +10390,8 @@ export interface components {
             email: string;
             /** Full Name */
             full_name: string;
+            /** Has Account */
+            has_account: boolean;
             /** Organisation Name */
             organisation_name: string;
             /** Organisation Slug */
@@ -10393,15 +10896,29 @@ export interface components {
         /** MessagingChannelOrchestrationPatch */
         MessagingChannelOrchestrationPatch: {
             /**
+             * Clear Agent
+             * @default false
+             */
+            clear_agent: boolean;
+            /**
              * Clear Workflow
              * @default false
              */
             clear_workflow: boolean;
+            /** Voice Agent Id */
+            voice_agent_id?: string | null;
             /** Workflow Definition Id */
             workflow_definition_id?: string | null;
         };
         /** MessagingChannelRead */
         MessagingChannelRead: {
+            /** Answering Agent Id */
+            answering_agent_id?: string | null;
+            /**
+             * Answering Agent Name
+             * @default
+             */
+            answering_agent_name: string;
             /** Channel Type */
             channel_type: string;
             /**
@@ -10440,6 +10957,8 @@ export interface components {
             provider_type: string;
             /** Status */
             status: string;
+            /** Voice Agent Id */
+            voice_agent_id?: string | null;
             /**
              * Waba Id
              * @default
@@ -10698,6 +11217,13 @@ export interface components {
              * @default api
              */
             source: string;
+        };
+        /** OptionOut */
+        OptionOut: {
+            /** Label */
+            label: string;
+            /** Value */
+            value: number | string;
         };
         /** OrganisationChoice */
         OrganisationChoice: {
@@ -11104,6 +11630,17 @@ export interface components {
             /** Page Size */
             page_size: number;
         };
+        /** PagedTicketOut */
+        PagedTicketOut: {
+            /** Count */
+            count: number;
+            /** Items */
+            items: components["schemas"]["TicketOut"][];
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
         /** PagedToolRead */
         PagedToolRead: {
             /** Count */
@@ -11132,6 +11669,17 @@ export interface components {
             count: number;
             /** Items */
             items: components["schemas"]["VoiceAgentRead"][];
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
+        /** PagedVoiceChannelRead */
+        PagedVoiceChannelRead: {
+            /** Count */
+            count: number;
+            /** Items */
+            items: components["schemas"]["VoiceChannelRead"][];
             /** Page */
             page: number;
             /** Page Size */
@@ -12474,6 +13022,16 @@ export interface components {
             /** Page Size */
             page_size: number;
         };
+        /** SentTestOut */
+        SentTestOut: {
+            help_desk: components["schemas"]["HelpDeskOut"];
+            /** Needs Code */
+            needs_code: boolean;
+            /** Number */
+            number: string;
+            /** Url */
+            url: string;
+        };
         /** SessionEndInput */
         SessionEndInput: {
             /**
@@ -12584,6 +13142,37 @@ export interface components {
              * Format: uuid
              */
             voice_session_id: string;
+        };
+        /** SignInApprovedOut */
+        SignInApprovedOut: {
+            /** Redirect To */
+            redirect_to: string;
+        };
+        /** SignInCheckOut */
+        SignInCheckOut: {
+            /** Can Draft */
+            can_draft: string[];
+            /** Can Read */
+            can_read: string[];
+            /** Cancel Url */
+            cancel_url: string;
+            /** Enabled */
+            enabled: boolean;
+        };
+        /** SignInRequestIn */
+        SignInRequestIn: {
+            /** Client Id */
+            client_id: string;
+            /** Code Challenge */
+            code_challenge: string;
+            /** Code Challenge Method */
+            code_challenge_method: string;
+            /** Redirect Uri */
+            redirect_uri: string;
+            /** Response Type */
+            response_type: string;
+            /** State */
+            state: string;
         };
         /** SignalIn */
         SignalIn: {
@@ -12788,6 +13377,30 @@ export interface components {
             /** Spoken Allowed */
             spoken_allowed: boolean;
         };
+        /** StartDemoCallInput */
+        StartDemoCallInput: {
+            /**
+             * Voice
+             * @default
+             */
+            voice: string;
+        };
+        /** StartDemoCallOutput */
+        StartDemoCallOutput: {
+            /**
+             * Call Id
+             * Format: uuid
+             */
+            call_id: string;
+            /** End Token */
+            end_token: string;
+            /** Max Call Seconds */
+            max_call_seconds: number;
+            /** Media Url */
+            media_url: string;
+            /** Room Token */
+            room_token: string;
+        };
         /** StartSimulationSessionInput */
         StartSimulationSessionInput: {
             /**
@@ -12931,6 +13544,11 @@ export interface components {
         SupportCaseOutput: {
             /** Created Via */
             created_via: string;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
             /** Reference */
             reference: string;
             /** Status */
@@ -12988,7 +13606,10 @@ export interface components {
         };
         /** SwitchOrganisationInput */
         SwitchOrganisationInput: {
-            /** Organisation Id */
+            /**
+             * Organisation Id
+             * Format: uuid
+             */
             organisation_id: string;
         };
         /**
@@ -13137,6 +13758,136 @@ export interface components {
             pinned?: boolean | null;
             /** Title */
             title?: string | null;
+        };
+        /** TicketDraftOut */
+        TicketDraftOut: {
+            contact: components["schemas"]["Contact"];
+            /** Description */
+            description: string;
+        };
+        /** TicketIn */
+        TicketIn: {
+            /** Answers */
+            answers?: components["schemas"]["Answer"][];
+            contact?: components["schemas"]["Contact"];
+            /** Customer Id */
+            customer_id?: string | null;
+            /** Description */
+            description: string;
+            /** Interaction Id */
+            interaction_id?: string | null;
+            /** Subject */
+            subject: string;
+            /**
+             * Ticket Type Id
+             * Format: uuid
+             */
+            ticket_type_id: string;
+        };
+        /** TicketOut */
+        TicketOut: {
+            /** Answers */
+            answers: components["schemas"]["Answer"][];
+            /** Contact */
+            contact: {
+                [key: string]: unknown;
+            };
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Customer Id */
+            customer_id: string | null;
+            /** Customer Name */
+            customer_name: string;
+            /** Delivery Error */
+            delivery_error: string;
+            /** Delivery Status */
+            delivery_status: string;
+            /** Description */
+            description: string;
+            /** External Reference */
+            external_reference: string;
+            /** External Status */
+            external_status: string;
+            /** External Updated At */
+            external_updated_at: string | null;
+            /** External Url */
+            external_url: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Interaction Id */
+            interaction_id: string | null;
+            /** Provider */
+            provider: string;
+            /** Raised By */
+            raised_by: string;
+            /** Reference */
+            reference: string;
+            /** Status */
+            status: string;
+            /** Subject */
+            subject: string;
+            /** Ticket Type */
+            ticket_type: string;
+        };
+        /** TicketToolField */
+        TicketToolField: {
+            /** Description */
+            description: string;
+            /** Name */
+            name: string;
+            /** Required */
+            required: boolean;
+        };
+        /** TicketToolOut */
+        TicketToolOut: {
+            /** Fields */
+            fields: components["schemas"]["TicketToolField"][];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Source Name */
+            source_name: string;
+        };
+        /** TicketTypeIn */
+        TicketTypeIn: {
+            destination?: components["schemas"]["Destination"];
+            /** Name */
+            name: string;
+            /** Questions */
+            questions?: string[];
+            /**
+             * When To Use
+             * @default
+             */
+            when_to_use: string;
+        };
+        /** TicketTypeOut */
+        TicketTypeOut: {
+            /** Destination */
+            destination: {
+                [key: string]: unknown;
+            };
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Questions */
+            questions: string[];
+            /** When To Use */
+            when_to_use: string;
         };
         /** TierIn */
         TierIn: {
@@ -13395,6 +14146,26 @@ export interface components {
             /** Source */
             source: string;
         };
+        /** TurnInput */
+        TurnInput: {
+            /**
+             * Correlation Id
+             * @default
+             */
+            correlation_id: string;
+            /**
+             * Interaction Id
+             * Format: uuid
+             */
+            interaction_id: string;
+            /**
+             * Organisation Id
+             * Format: uuid
+             */
+            organisation_id: string;
+            /** Turn Key */
+            turn_key: string;
+        };
         /** TwilioConnectRequest */
         TwilioConnectRequest: {
             /** Account Sid */
@@ -13532,6 +14303,8 @@ export interface components {
             } | null;
             /** Latest Version Id */
             latest_version_id?: string | null;
+            /** Live Version */
+            live_version?: number | null;
             /** Name */
             name: string;
             /** Status */
@@ -13561,6 +14334,21 @@ export interface components {
             status: string;
             /** Version */
             version: number;
+        };
+        /**
+         * VoiceChannelRead
+         * @description A number calls can be made from. Leaves out who provides it.
+         */
+        VoiceChannelRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Phone Number */
+            phone_number: string;
+            /** Status */
+            status: string;
         };
         /**
          * VoiceChoiceOut
@@ -15110,6 +15898,116 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["BillingPlanRead"][];
                 };
+            };
+        };
+    };
+    apps_public_demo_views_list_demo_agents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DemoAgentsRead"];
+                };
+            };
+        };
+    };
+    apps_public_demo_views_start_demo_call: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartDemoCallInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StartDemoCallOutput"];
+                };
+            };
+        };
+    };
+    apps_public_demo_views_end_demo_call: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                call_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EndDemoCallInput"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    apps_public_demo_views_list_demo_voices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DemoVoiceRead"][];
+                };
+            };
+        };
+    };
+    apps_public_demo_views_demo_voice_sample: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -17962,6 +18860,118 @@ export interface operations {
             };
         };
     };
+    apps_connected_apps_views_list_connected_apps: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectedAppsOut"];
+                };
+            };
+        };
+    };
+    apps_connected_apps_views_switch_connected_apps: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConnectedAppsIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectedAppsOut"];
+                };
+            };
+        };
+    };
+    apps_connected_apps_views_approve_sign_in: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignInRequestIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInApprovedOut"];
+                };
+            };
+        };
+    };
+    apps_connected_apps_views_check_sign_in: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignInRequestIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInCheckOut"];
+                };
+            };
+        };
+    };
+    apps_connected_apps_views_disconnect_app: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                app_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     apps_contact_centres_views_centres_list_contact_centres: {
         parameters: {
             query?: {
@@ -18691,6 +19701,152 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DirectCallOut"];
+                };
+            };
+        };
+    };
+    apps_tickets_views_help_desk_get_help_desk: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HelpDeskState"];
+                };
+            };
+        };
+    };
+    apps_tickets_views_help_desk_save_help_desk: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HelpDeskIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HelpDeskOut"];
+                };
+            };
+        };
+    };
+    apps_tickets_views_help_desk_disconnect: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    apps_tickets_views_help_desk_confirm_code: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CodeIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HelpDeskOut"];
+                };
+            };
+        };
+    };
+    apps_tickets_views_help_desk_options: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HelpDeskOptionsOut"];
+                };
+            };
+        };
+    };
+    apps_tickets_views_help_desk_send_test_ticket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SentTestOut"];
+                };
+            };
+        };
+    };
+    apps_tickets_views_help_desk_ticket_tools: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketToolOut"][];
                 };
             };
         };
@@ -20383,7 +21539,7 @@ export interface operations {
             };
         };
     };
-    apps_messaging_views_internal_decide_guardrails: {
+    apps_messaging_views_internal_close: {
         parameters: {
             query?: never;
             header?: never;
@@ -20392,7 +21548,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["DigitalDecideInput"];
+                "application/json": components["schemas"]["CloseInput"];
             };
         };
         responses: {
@@ -20409,7 +21565,7 @@ export interface operations {
             };
         };
     };
-    apps_messaging_views_internal_decide_route: {
+    apps_messaging_views_internal_offer_to_people: {
         parameters: {
             query?: never;
             header?: never;
@@ -20418,7 +21574,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["DigitalDecideInput"];
+                "application/json": components["schemas"]["ConversationInput"];
             };
         };
         responses: {
@@ -20435,7 +21591,7 @@ export interface operations {
             };
         };
     };
-    apps_messaging_views_internal_escalate: {
+    apps_messaging_views_internal_answer_customer: {
         parameters: {
             query?: never;
             header?: never;
@@ -20444,7 +21600,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["DigitalEscalateInput"];
+                "application/json": components["schemas"]["TurnInput"];
             };
         };
         responses: {
@@ -20461,7 +21617,7 @@ export interface operations {
             };
         };
     };
-    apps_messaging_views_internal_reply: {
+    apps_messaging_views_internal_give_up_turn: {
         parameters: {
             query?: never;
             header?: never;
@@ -20470,33 +21626,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["DigitalReplyInput"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-        };
-    };
-    apps_messaging_views_internal_trace: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DigitalTraceInput"];
+                "application/json": components["schemas"]["TurnInput"];
             };
         };
         responses: {
@@ -22386,6 +23516,218 @@ export interface operations {
             };
         };
     };
+    apps_tickets_views_ticket_types_list_types: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketTypeOut"][];
+                };
+            };
+        };
+    };
+    apps_tickets_views_ticket_types_add_type: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TicketTypeIn"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketTypeOut"];
+                };
+            };
+        };
+    };
+    apps_tickets_views_ticket_types_change_type: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                type_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TicketTypeIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketTypeOut"];
+                };
+            };
+        };
+    };
+    apps_tickets_views_ticket_types_delete_type: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                type_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    apps_tickets_views_tickets_list_tickets: {
+        parameters: {
+            query?: {
+                q?: string;
+                delivery?: ("kept" | "sending" | "sent" | "failed" | "check") | null;
+                interaction_id?: string | null;
+                customer_id?: string | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagedTicketOut"];
+                };
+            };
+        };
+    };
+    apps_tickets_views_tickets_raise_ticket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TicketIn"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketOut"];
+                };
+            };
+        };
+    };
+    apps_tickets_views_tickets_draft: {
+        parameters: {
+            query?: {
+                interaction_id?: string | null;
+                customer_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketDraftOut"];
+                };
+            };
+        };
+    };
+    apps_tickets_views_tickets_mark_arrived: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticket_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ArrivedIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketOut"];
+                };
+            };
+        };
+    };
+    apps_tickets_views_tickets_send_again: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticket_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketOut"];
+                };
+            };
+        };
+    };
     apps_voice_agents_views_agents_list_agents: {
         parameters: {
             query?: {
@@ -23291,6 +24633,29 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+        };
+    };
+    apps_contact_centres_views_voice_channels_list_voice_channels: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagedVoiceChannelRead"];
                 };
             };
         };
